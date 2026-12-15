@@ -1,0 +1,60 @@
+import { api, checkResult, type ApiResult } from '../../../shared/api/client'
+
+export interface LibraryDocument {
+  id: string
+  fileName: string
+  sizeBytes: number
+  uploadedAt: string
+}
+
+export type DocumentScopeRequest =
+  | { mode: 'all' }
+  | { mode: 'selected'; documentIds: string[] }
+
+export interface DocumentScope {
+  mode: 'all' | 'selected'
+  documents: { id: string; fileName: string; available: boolean }[]
+}
+
+const documentsPath = '/file/documents'
+
+export async function listDocuments(signal: AbortSignal) {
+  const { data } = await api.get<ApiResult & { documents: LibraryDocument[] }>(documentsPath, { signal })
+  checkResult(data, '无法加载资料库')
+  return data.documents
+}
+
+export async function uploadDocument(file: File, signal: AbortSignal) {
+  const form = new FormData()
+  form.append('file', file)
+  const { data } = await api.post<ApiResult & { document: LibraryDocument }>(documentsPath, form, { signal })
+  checkResult(data, '上传失败')
+  return data.document
+}
+
+export async function readDocument(id: string, signal: AbortSignal) {
+  const { data } = await api.get<ApiResult & { document: LibraryDocument; content: string }>(
+    documentsPath + '/' + encodeURIComponent(id), { signal },
+  )
+  checkResult(data, '无法打开资料')
+  return data
+}
+
+export async function deleteDocument(id: string, signal: AbortSignal) {
+  const { data } = await api.delete<ApiResult>(documentsPath + '/' + encodeURIComponent(id), { signal })
+  checkResult(data, '删除失败')
+}
+
+function scopePath(sessionId: string) {
+  return '/AI/chat/sessions/' + encodeURIComponent(sessionId) + '/document-scope'
+}
+
+export async function getDocumentScope(sessionId: string, signal: AbortSignal) {
+  const { data } = await api.get<DocumentScope>(scopePath(sessionId), { signal })
+  return data
+}
+
+export async function saveDocumentScope(sessionId: string, scope: DocumentScopeRequest, signal: AbortSignal) {
+  const { data } = await api.put<DocumentScope>(scopePath(sessionId), scope, { signal })
+  return data
+}

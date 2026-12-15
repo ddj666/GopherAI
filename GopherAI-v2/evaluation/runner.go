@@ -1,0 +1,318 @@
+package evaluation
+
+import (
+	"GopherAI/common/metrics"
+	"GopherAI/common/mysql"
+	"GopherAI/config"
+	"GopherAI/internal/app"
+	chatapp "GopherAI/internal/application/chat"
+	mysqlstore "GopherAI/internal/data/mysql"
+	"GopherAI/internal/domain/memory"
+	"GopherAI/model"
+	"GopherAI/utils/myjwt"
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"mime/multipart"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"regexp"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+	"github.com/mark3labs/mcp-go/mcp"
+	"github.com/mark3labs/mcp-go/server"
+	"gorm.io/gorm"
+)
+
+type Database struct {
+	Name, Host, User string
+	Port             int
+}
+
+var evalDatabase = regexp.MustCompile(`^gopherai_eval_[a-z0-9_]{1,40}$`)
+
+// Run uses a private router, a temporary image directory and an explicitly named evaluation database.
+func Run(ctx context.Context, database Database, cases []Case) (Report, error) {
+	return run(ctx, database, cases, nil)
+}
+
+func run(ctx context.Context, database Database, cases []Case, plan *Performance) (Report, error) {
+	if !evalDatabase.MatchString(database.Name) {
+		return Report{}, fmt.Errorf("验收数据库名必须以 gopherai_eval_ 开头")
+	}
+	if err := config.InitConfig(); err != nil {
+		return Report{}, err
+	}
+	conf := config.GetConfig()
+	conf.MysqlDatabaseName = database.Name
+	if database.Host != "" {
+		conf.MysqlHost = database.Host
+	}
+	if database.Port != 0 {
+		conf.MysqlPort = database.Port
+	}
+	if database.User != "" {
+		conf.MysqlUser = database.User
+		conf.MysqlPassword = os.Getenv("GOPHERAI_EVAL_DB_PASSWORD")
+	}
+	conf.Key = uuid.NewString() + uuid.NewString()
+	conf.ExpireDuration = 24
+
+	gin.SetMode(gin.ReleaseMode)
+	gin.DefaultWriter = io.Discard
+	databaseHandle, err := mysql.InitMysql()
+	if databaseHandle != nil {
+		pool, poolErr := databaseHandle.DB()
+		if poolErr != nil {
+			return Report{}, poolErr
+		}
+		defer pool.Close()
+	}
+	if err != nil {
+		return Report{}, err
+	}
+	dir, err := os.MkdirTemp("", "gopherai-ai-eval-")
+	if err != nil {
+		return Report{}, err
+	}
+	defer os.RemoveAll(dir)
+	if err := os.Setenv("CHAT_IMAGE_DIR", dir); err != nil {
+		return Report{}, err
+	}
+
+	handler, closeHandler := app.NewHTTPHandler(databaseHandle)
+	defer closeHandler()
+	r := runner{app: handler, db: databaseHandle}
+	weather := r.weather()
+	defer weather.Close()
+	if err := os.Setenv("MCP_WEATHER_URL", weather.URL); err != nil {
+		return Report{}, err
+	}
+
+	report := Report{Performance: plan, GeneratedAt: time.Now().UTC()}
+	for _, test := range cases {
+		if err := ctx.Err(); err != nil {
+			return report, err
+		}
+		if plan != nil {
+			if err := r.measure(ctx, test, &report); err != nil {
+				return report, err
+			}
+		} else {
+			report.add(r.runCase(ctx, test))
+		}
+	}
+	return report, nil
+}
+
+type runner struct {
+	db        *gorm.DB
+	app       http.Handler
+	account   string
+	token     string
+	weatherMu sync.Mutex
+	cities    []string
+}
+
+func (r *runner) weather() *httptest.Server {
+	mcpServer := server.NewMCPServer("evaluation-weather", "1")
+	mcpServer.AddTool(mcp.NewTool("get_weather", mcp.WithString("city", mcp.Required())),
+		func(_ context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			city, err := request.RequireString("city")
+			if err != nil {
+				return mcp.NewToolResultError("缺少城市"), nil
+			}
+			r.weatherMu.Lock()
+			r.cities = append(r.cities, city)
+			r.weatherMu.Unlock()
+			switch city {
+			case "杭州":
+				return mcp.NewToolResultText("城市: Hangzhou\n温度: 17.0°C\n天气: 小雨\n湿度: 76%\n风速: 13.0 km/h"), nil
+			case "上海":
+				return mcp.NewToolResultText("城市: Shanghai\n温度: 24.0°C\n天气: 晴\n湿度: 52%\n风速: 8.0 km/h"), nil
+			default:
+				return mcp.NewToolResultError("没有这个城市的固定天气"), nil
+			}
+		})
+	return httptest.NewServer(server.NewStreamableHTTPServer(mcpServer, server.WithStateLess(true)))
+}
+
+func (r *runner) runCase(ctx context.Context, test Case) Result {
+	result := Result{Case: test}
+	r.account = "ai-eval-" + uuid.NewString()
+	user := model.User{Username: r.account, Name: "AI evaluation"}
+	if err := r.db.WithContext(ctx).Create(&user).Error; err != nil {
+		result.ExecutionError = err.Error()
+		return result
+	}
+	var err error
+	r.token, err = myjwt.GenerateToken(user.ID, r.account)
+	if err != nil {
+		result.ExecutionError = err.Error()
+		return result
+	}
+	saved, err := r.execute(ctx, test, &result)
+	result.Answer = saved
+	if err != nil {
+		result.ExecutionError = err.Error()
+	}
+	return result
+}
+
+func (r *runner) execute(ctx context.Context, test Case, result *Result) (chatapp.AutoResult, error) {
+	req := chatapp.AutoRequest{ModelType: "auto", RequestID: uuid.NewString(), Question: test.Question}
+	if test.Setup == "restricted" {
+		if _, err := r.document(ctx, "报名须知.txt"); err != nil {
+			return chatapp.AutoResult{}, err
+		}
+	}
+	if test.Scope {
+		if _, err := r.document(ctx, "活动变更通知.md"); err != nil {
+			return chatapp.AutoResult{}, err
+		}
+	}
+	if len(test.Documents) > 0 {
+		req.DocumentScope = &mysqlstore.DocumentScopeRequest{Mode: "selected"}
+		for _, name := range test.Documents {
+			id, err := r.document(ctx, name)
+			if err != nil {
+				return chatapp.AutoResult{}, err
+			}
+			req.DocumentScope.DocumentIDs = append(req.DocumentScope.DocumentIDs, id)
+		}
+	}
+	var err error
+	switch test.Setup {
+	case "retry":
+		err = r.retryFixture(ctx, &req)
+	case "old", "updated", "expand", "frontend", "topics", "short", "deleted", "database":
+		req.SessionID, err = r.seedHistory(ctx, test.Setup)
+		if err == nil && test.Setup == "deleted" {
+			err = r.deletedPreference(ctx, req.SessionID)
+		}
+	case "image", "follow":
+		req.ImageID, err = r.uploadImage(ctx)
+		if err == nil && test.Setup == "follow" {
+			seed := chatapp.AutoRequest{ModelType: "auto", RequestID: uuid.NewString(), Question: "概括这张图片。", ImageID: req.ImageID}
+			var saved chatapp.AutoResult
+			saved, err = r.send(ctx, seed, false)
+			if err == nil {
+				req.SessionID, req.ImageID = saved.SessionID, ""
+			}
+		}
+	}
+	if err != nil {
+		return chatapp.AutoResult{}, err
+	}
+	r.weatherMu.Lock()
+	r.cities = nil
+	r.weatherMu.Unlock()
+	observed := metrics.ObserveChat(ctx, func(values map[string]any) { result.Metrics = values })
+	if test.Suite == "performance" {
+		var cancel context.CancelFunc
+		observed, cancel = context.WithTimeout(observed, 2*time.Minute)
+		defer cancel()
+	}
+	saved, err := r.send(observed, req, test.Stream)
+	result.TimedOut = observed.Err() == context.DeadlineExceeded
+	if result.TimedOut && err == nil {
+		err = context.DeadlineExceeded
+	}
+	r.weatherMu.Lock()
+	result.WeatherCities = slices.Clone(r.cities)
+	r.weatherMu.Unlock()
+	if err == nil && test.Setup == "deleted" {
+		var turn model.ChatTurn
+		err = r.db.WithContext(ctx).Select("memory_snapshot", "memory_snapshot_version").Where("request_id = ? AND user_name = ?", req.RequestID, r.account).Take(&turn).Error
+		if err == nil {
+			snapshot, ok, decodeErr := memory.DecodeSnapshot(turn.MemorySnapshot, turn.MemorySnapshotVersion)
+			if decodeErr != nil || !ok || len(snapshot.Items) != 0 {
+				result.Failures = append(result.Failures, "删除偏好后未得到空记忆快照")
+			}
+		}
+	}
+	return saved, err
+}
+
+func (r *runner) document(ctx context.Context, name string) (string, error) {
+	data, err := dataset.ReadFile("fixtures/" + name)
+	if err != nil {
+		return "", err
+	}
+	var out struct{ Document struct{ ID string } }
+	if err := r.upload(ctx, "/file/documents", "file", name, data, &out); err != nil {
+		return "", err
+	}
+	if out.Document.ID == "" {
+		return "", fmt.Errorf("验收资料缺少编号")
+	}
+	return out.Document.ID, nil
+}
+
+func (r *runner) send(ctx context.Context, payload chatapp.AutoRequest, stream bool) (chatapp.AutoResult, error) {
+	data, err := json.Marshal(payload)
+	if err != nil {
+		return chatapp.AutoResult{}, err
+	}
+	path := "/AI/chat/auto"
+	if stream {
+		path += "/stream"
+	}
+	response := r.request(ctx, http.MethodPost, path, "application/json", data)
+	var saved chatapp.AutoResult
+	if !stream || !strings.HasPrefix(response.Header().Get("Content-Type"), "text/event-stream") {
+		_ = json.Unmarshal(response.Body.Bytes(), &saved)
+	} else {
+		persisted := r.request(ctx, http.MethodGet, "/AI/chat/requests/"+payload.RequestID, "", nil)
+		_ = json.Unmarshal(persisted.Body.Bytes(), &saved)
+		if !strings.Contains(response.Body.String(), "\nevent: done\n") && saved.Status == model.ChatCompleted {
+			return saved, fmt.Errorf("流式缺少完成事件")
+		}
+	}
+	if response.Code != http.StatusOK || saved.RequestID != payload.RequestID || saved.Status != model.ChatCompleted {
+		return saved, fmt.Errorf("聊天 HTTP %d，状态 %s。%s", response.Code, saved.Status, saved.Error)
+	}
+	if strings.TrimSpace(saved.Content) == "" {
+		return saved, fmt.Errorf("最终回答为空")
+	}
+	return saved, nil
+}
+
+func (r *runner) upload(ctx context.Context, path, field, filename string, data []byte, output any) error {
+	var body bytes.Buffer
+	form := multipart.NewWriter(&body)
+	part, err := form.CreateFormFile(field, filename)
+	if err != nil {
+		return err
+	}
+	if _, err := part.Write(data); err != nil {
+		return err
+	}
+	if err := form.Close(); err != nil {
+		return err
+	}
+	reply := r.request(ctx, http.MethodPost, path, form.FormDataContentType(), body.Bytes())
+	if reply.Code != http.StatusOK && reply.Code != http.StatusCreated {
+		return fmt.Errorf("%s 上传 HTTP %d", path, reply.Code)
+	}
+	return json.Unmarshal(reply.Body.Bytes(), output)
+}
+
+func (r *runner) request(ctx context.Context, method, path, contentType string, body []byte) *httptest.ResponseRecorder {
+	req := httptest.NewRequestWithContext(ctx, method, "/api/v1"+path, bytes.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+r.token)
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
+	}
+	res := httptest.NewRecorder()
+	r.app.ServeHTTP(res, req)
+	return res
+}

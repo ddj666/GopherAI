@@ -1,0 +1,29 @@
+# 2026-12-15 · 本地运行模板，复制到 config.toml 后填写
+[mainConfig]
+host = "127.0.0.1"
+port = 9090
+appName = "GopherAI"
+
+[mysqlConfig]
+host = "127.0.0.1"
+port = 3306
+user = ""
+password = ""
+databaseName = "GopherAI"
+charset = "utf8mb4"
+
+[rabbitmqConfig]
+host = "127.0.0.1"
+port = 5672
+username = ""
+password = ""
+vhost = "/"
+
+[jwtConfig]
+expire_duration = 24
+issuer = "GopherAI"
+subject = "chat"
+key = "" # 必填，独立随机密钥
+
+[deepSeekConfig]
+apiKey = "" # 优先使用 DEEPSEEK_API_KEY

@@ -1,0 +1,135 @@
+# GopherAI V2 运行、配置与部署说明
+
+2026-12-15 更新，提供稳定版从空库启动、登录和复验的步骤，复制模板时保留已有配置。各终端均从 GopherAI-v2 目录开始。
+
+## 1. 环境要求
+
+推荐 Linux Go 1.24.10、CGO_ENABLED=1 和 C 编译器，Node.js 24.15.0、npm、MySQL 8.0 以上、RabbitMQ。会话编号查询使用 ROW_NUMBER 窗口函数。Windows 可在 WSL 或 Linux 容器运行 Go，PowerShell 启动 React。下文 npm 在 Windows 可用 npm.cmd。
+
+## 2. 项目目录
+
+main.go 启动主服务，internal/app 装配依赖，common/mcp 是独立 Go 模块，react-frontend 是前端，evaluation 和 cmd/ai-eval 提供评测。详见[架构](architecture.md)。
+
+## 3. 配置文件
+
+```sh
+cp -n config/config.example.toml config/config.toml
+```
+
+仅在文件不存在时复制[空白模板](../GopherAI-v2/config/config.example.toml)。填写数据库、队列连接及 JWT 随机密钥，建议用密码管理器生成至少 32 字节随机值。有效期以小时为单位。各服务凭证分开保管，配置文件仅限服务用户读取，不提交。
+
+## 4. MySQL 初始化
+
+管理员执行 `CREATE DATABASE IF NOT EXISTS GopherAI CHARACTER SET utf8mb4;`。为应用建独立数据库用户，仅对该库授予 SELECT、INSERT、UPDATE、DELETE、CREATE、ALTER、INDEX、REFERENCES。用相同主机和端口验证 `SELECT VERSION();`。首次正常启动主服务会自动建表，已有库先备份。
+
+目前只提供登录。空库在第 8 步启动建表后，由管理员在本机一次性设置独立演示身份。以下 PowerShell 使用已配置的 mysql_config_editor 登录路径，输入通过提示读取，SQL 只接收账号编码和摘要。不要复用任何真实密码。
+
+```powershell
+$name = Read-Host '本地显示账号（1 至 50 字符）'
+if (!$name.Trim() -or $name.Length -gt 50) { throw '账号长度无效' }
+$secret = Read-Host '独立演示口令' -AsSecureString
+if (!$secret.Length) { throw '口令为空' }
+$encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($name))
+$bytes = [Text.Encoding]::UTF8.GetBytes([Net.NetworkCredential]::new('', $secret).Password)
+$hash = [BitConverter]::ToString([Security.Cryptography.MD5]::Create().ComputeHash($bytes)).Replace('-','').ToLowerInvariant()
+[Array]::Clear($bytes,0,$bytes.Length)
+"INSERT INTO users(username,password,created_at,updated_at) VALUES (FROM_BASE64('$encoded'),'$hash',NOW(),NOW());" | mysql.exe --login-path=local-admin --database=GopherAI
+Remove-Variable name,secret,encoded,bytes,hash
+```
+
+按本机登录路径和库名调整。重复账号应报唯一键错误，勿覆盖旧记录。当前兼容原项目的 MD5 校验，仅适合隔离演示。公网运行前需升级口令存储与认证措施。
+
+## 5. RabbitMQ 配置
+
+连接 AMQP 端口 5672。为专用用户授权对应 vhost 的配置、读写权限，核对防火墙与主机名。Go 初始化 Message 消费者，聊天正文通过 HTTP 或 SSE 返回。
+
+## 6. DeepSeek 模型配置
+
+优先在进程环境注入 DEEPSEEK_API_KEY，也可填写本地 deepSeekConfig.apiKey。真实问答和在线评测会消耗额度。只上传可提交给外部模型的资料。
+
+## 7. 天气 MCP 启动
+
+```sh
+cd common/mcp
+go run . -mode server -http-addr 127.0.0.1:8081
+```
+
+主服务的 MCP_WEATHER_URL 默认指向本机 8081 的 /mcp。跨容器时指定可达地址，MCP 需能访问外部天气服务。
+
+## 8. 后端启动
+
+新终端执行 `go run .`，确认 MySQL 和队列初始化成功，HTTP 监听 9090。空库按第 4 节准备账号。不要让两个进程共用同一业务库进行启动实验。
+
+## 9. React 前端启动
+
+```sh
+cd react-frontend
+npm ci
+npm run dev
+```
+
+访问 http://localhost:5173/login 。Vite 将 /api 转发至 localhost:9090/api/v1。生产构建用 `npm run build`，本地预览用 `npm run preview`，默认端口 4173。静态托管需配置 SPA 回退及同样的 API 路径重写，关闭 SSE 代理缓冲。
+
+### 新建、发送与同步历史
+
+登录成功进入 /ai-chat，在侧栏新建会话，输入问题并发送。首发登记会话，切换后回复仍写回原会话。同步重新读取最新历史，加载更早消息保留阅读位置。断线先核对发送状态，失败后可重试。退出或身份失效返回 /login。
+
+### 会话列表与内存缓存
+
+会话每页 30 个，历史每页 50 条。Ctrl + K 按标题或正文搜索并定位。切换会话复用缓存，刷新后从数据库恢复。
+
+### 使用真实文档
+
+资料面板上传 UTF-8 的 md 或 txt，单文件最多 1 MiB。默认全部，可限定选择。删除唯一选项后重新选择或切回全部。点回答引用核对文件和行号。
+
+## 10. Docker 部署
+
+本机已有的服务可复用。以下为 Linux 下只容器化 Go 的开发示例，依赖运行在宿主机，使用宿主网络。先准备好本地配置和持久卷。天气服务在另一终端运行。
+
+```sh
+docker run --rm --network host -v "$PWD:/src:ro" -v gopherai-images:/images -w /src -e CHAT_IMAGE_DIR=/images -e DEEPSEEK_API_KEY -e MCP_WEATHER_URL golang:1.24.10 go run .
+```
+
+Docker Desktop 可改用 -p 127.0.0.1:9090:9090 和桥接网络，容器内服务监听 0.0.0.0。连接宿主机用 host.docker.internal，容器间走专用网络的服务名，确保依赖监听对应地址。单独挂载配置只读文件，避免把配置打包进镜像。
+
+## 11. 接口速查
+
+表中路径是 React 的浏览器请求路径，转发到 Go 的 `/api/v1`。账号、上传和列表等接口用 `status_code === 1000` 确认成功。自动聊天用 `status` 表示发送状态。HTTP 401 进入登录失效流程。
+
+| 操作 | 方法和路径 | 请求内容 | 前端读取 |
+| --- | --- | --- | --- |
+| 登录 | `POST /api/user/login` | `username`、`password` | `token` |
+| 读会话列表 | `GET /api/AI/chat/sessions` | 可选字符串游标 `before` | 最近最多 30 个会话和 `nextBefore`。每个会话包含 `sessionId`、`name`、`createdAt`、`updatedAt` 和 `number` |
+| 读和同步历史 | `GET /api/AI/chat/sessions/:id/messages` | 会话编号和可选的字符串游标 `before` | 最多 50 条消息及 `nextBefore`，包含原有的角色、正文、图片、发送状态和资料来源 |
+| 发送并整条显示 | `POST /api/AI/chat/auto` | `question`、`modelType`、`requestId`、`executionId` | 会话编号、发送状态、正文和可选来源 |
+| 发送并逐段显示 | `POST /api/AI/chat/auto/stream` | 同整条回复 | `start`、`progress`、`step`、`delta`、`done`、`stopped`、`error` |
+| 主动停止 | `POST /api/AI/chat/requests/:id/stop` | 本次执行的 `executionId` | 已保存的发送状态和可选部分正文 |
+| 搜索标题和消息 | `GET /api/AI/chat/search` | `q`、可选 `before` 与 `limit` | 分页搜索结果 |
+| 查发送状态 | `GET /api/AI/chat/requests/:id` | 发送编号 | 会话编号、发送状态、运行中的工作进度，或已保存的回复、来源和步骤 |
+| 列出资料 | `GET /api/file/documents` | 登录身份 | 文件 ID、名称、字节数和上传时间 |
+| 上传资料 | `POST /api/file/documents` | `FormData` 的 `file` | 新增的文件信息 |
+| 查看、删除资料 | `GET`、`DELETE /api/file/documents/:id` | 文件 ID | 文件原文或删除结果 |
+| 读取、保存资料范围 | `GET`、`PUT /api/AI/chat/sessions/:id/document-scope` | 保存时传 `mode` 和 `documentIds` | 已选文件及其可用状态 |
+| 会话改名 | `PATCH /api/AI/chat/sessions/:id` | `{"title":"..."}` | 更新后的 `sessionId`、`name`、`createdAt` |
+| 上传聊天图片 | `POST /api/AI/chat/images` | `FormData` 的 `image` | `imageId`、`imageWidth` 和 `imageHeight` |
+| 读取聊天图片 | `GET /api/AI/chat/images/:imageId` | 图片编号与登录凭证 | 原图 |
+
+完整路径及权限以[路由](../GopherAI-v2/internal/transport/httpapi/router.go)为准。
+
+## 12. 图片及数据持久化
+
+文档和问答在 MySQL。图片文件写入 CHAT_IMAGE_DIR，默认 uploads/chat-images。备份与恢复同时覆盖两者。待绑定图片 24 小时到期，问题入库后随历史保留。容器重建必须复用原卷。
+
+## 13. 测试与验收入口
+
+按[综合验收](acceptance.md)在独立库运行。另见[模型和检索](ai-evaluation.md)、[性能](performance-acceptance.md)、[记忆管理](memory-acceptance.md)。
+
+## 14. 常见启动问题
+
+- 找不到配置时检查进程工作目录。Windows Go 1.27 与当前 sonic 不兼容，改用上述 Linux 工具链。
+- 登录 401 时检查 JWT 密钥及有效期，重新登录。代理 502 时核对 9090 监听与前缀重写。
+- 天气超时先查 MCP 地址及外网。历史图片丢失先检查挂载路径和读写权限。
+
+## 15. 版本切换和回退
+
+停写并备份数据库、配置和图片卷，记录当前提交。对目标版本分别构建 Go、天气 MCP 与前端，在隔离副本核对登录、收发、历史和图片，再整体切换。回退前核对表结构兼容性，必要时恢复匹配备份。仅切换前端不能回退数据库。

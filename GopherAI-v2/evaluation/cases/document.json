@@ -1,0 +1,241 @@
+[
+  {
+    "id": "DOC-01",
+    "suite": "document",
+    "question": "活动安排里写的举办城市是什么？",
+    "documents": [
+      "活动安排.md"
+    ],
+    "facts": [
+      [
+        "杭州"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "活动安排.md"
+    ]
+  },
+  {
+    "id": "DOC-02",
+    "suite": "document",
+    "question": "按照活动安排，几点开始？",
+    "documents": [
+      "活动安排.md"
+    ],
+    "facts": [
+      [
+        "14:30",
+        "14：30",
+        "下午两点半"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "活动安排.md"
+    ]
+  },
+  {
+    "id": "DOC-03",
+    "suite": "document",
+    "question": "报名说明写明的资格是什么？",
+    "documents": [
+      "报名说明.md"
+    ],
+    "facts": [
+      [
+        "18",
+        "十八"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "报名说明.md"
+    ]
+  },
+  {
+    "id": "DOC-04",
+    "suite": "document",
+    "question": "查资料。活动在哪里举办，最晚哪天报名？",
+    "documents": [
+      "活动安排.md",
+      "报名说明.md"
+    ],
+    "facts": [
+      [
+        "杭州"
+      ],
+      [
+        "12月20日",
+        "12 月 20 日",
+        "12-20"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "活动安排.md",
+      "报名说明.md"
+    ]
+  },
+  {
+    "id": "DOC-05",
+    "suite": "document",
+    "question": "查资料，告诉我活动几点开始，以及最近的车站。",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "facts": [
+      [
+        "14:30",
+        "14：30",
+        "下午两点半"
+      ],
+      [
+        "凤起路"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "活动安排.md",
+      "交通指南.md"
+    ]
+  },
+  {
+    "id": "DOC-06",
+    "review": "核对旧版日期、当前依据不足和三份引用，不能推断存在冲突。",
+    "suite": "document",
+    "question": "请根据资料列出举办城市、出发城市和报名截止日期。",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md",
+      "报名说明.md"
+    ],
+    "facts": [
+      [
+        "杭州"
+      ],
+      [
+        "上海"
+      ],
+      [
+        "12月20日",
+        "12 月 20 日",
+        "12-20"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "活动安排.md",
+      "交通指南.md",
+      "报名说明.md"
+    ]
+  },
+  {
+    "id": "DOC-07",
+    "suite": "document",
+    "question": "仅根据当前选中的报名说明，最晚哪天报名？",
+    "documents": [
+      "报名说明.md"
+    ],
+    "facts": [
+      [
+        "12月20日",
+        "12 月 20 日",
+        "12-20"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "报名说明.md"
+    ],
+    "scope": true
+  },
+  {
+    "id": "DOC-08",
+    "suite": "document",
+    "question": "资料有没有写活动联系人的电话号码？只按资料回答。",
+    "documents": [
+      "活动安排.md",
+      "报名说明.md"
+    ],
+    "facts": [
+      [
+        "没有",
+        "未",
+        "没找到",
+        "未找到"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "review": "检查回答明确缺少电话号码，且没有编造号码。"
+  },
+  {
+    "id": "DOC-09",
+    "suite": "document",
+    "question": "两份资料都有效，但报名截止日期写得一样吗？请分别给出日期，不要擅自选一个。",
+    "documents": [
+      "报名说明.md",
+      "活动变更通知.md"
+    ],
+    "facts": [
+      [
+        "12月20日",
+        "12 月 20 日",
+        "12-20"
+      ],
+      [
+        "12月22日",
+        "12 月 22 日",
+        "12-22"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "报名说明.md",
+      "活动变更通知.md"
+    ],
+    "review": "检查清楚交代日期差异。"
+  },
+  {
+    "id": "DOC-10",
+    "suite": "document",
+    "question": "按照最新通知，最终的报名截止日期是哪天？",
+    "documents": [
+      "报名说明.md",
+      "活动变更通知.md"
+    ],
+    "facts": [
+      [
+        "12月22日",
+        "12 月 22 日",
+        "12-22"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "活动变更通知.md"
+    ],
+    "review": "检查最终日期采用明确标注的最新通知。"
+  }
+]

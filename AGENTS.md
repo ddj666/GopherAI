@@ -1,0 +1,35 @@
+# GopherAI 项目入口
+
+更新于 2026-12-15。为便于按问答场景定位实现和验证结果，统一 V2 开发范围、运行条件与验收入口，并说明公开版范围及前端 API 客户端路径。
+
+当前开发和验收以 [GopherAI-v2](GopherAI-v2) 的 Go 服务和 [React 前端](GopherAI-v2/react-frontend) 为准。下文代码路径均相对 V2。公开版仅包含 Go 和 React，沿用稳定版运行与验收方法。
+
+## 按任务定位
+
+先核对本次需求和对应验收用例。查跨层职责时读[架构说明](docs/architecture.md)。计划、历史对照结果和当前行为有差异时，列出差异，依据已确认需求处理。
+
+- **请求入口**。从 [main.go](GopherAI-v2/main.go) 到 [应用装配](GopherAI-v2/internal/app) 和 [HTTP 接口](GopherAI-v2/internal/transport/httpapi)。应用服务声明所需的数据接口，由 `internal/app` 组装。公共问答类型放在 `internal/domain/chat`。
+- **页面和请求**。登录页 `/login`，聊天页 `/ai-chat`。查 [React 功能目录](GopherAI-v2/react-frontend/src/features) 和 [API 客户端](GopherAI-v2/react-frontend/src/shared/api/client.ts)。开发代理将浏览器 `/api` 转发到 `localhost:9090/api/v1`。
+- **业务编排**。下表服务名相对 [internal/application](GopherAI-v2/internal/application)。数据访问在 `internal/data/mysql`，模型连接在 `internal/llm`。
+
+| 改动范围 | 实现与验收重点 |
+| --- | --- |
+| 普通问答和流式响应 | `chat`、`internal/agent`。对照 `/AI/chat/auto` 与 `/AI/chat/auto/stream`。流式正文可分段发送，完成事件在保存成功后发送。改中断或重试时核对刷新后的历史与页面状态 |
+| 登录、会话与历史 | `user`、`session`、`history`。核对账号和会话归属、游标分页、定位与搜索。切换会话时检查消息是否出现在正确会话 |
+| 文档、引用与图片 | `document`、`internal/data/rag`、`image`。检索和引用以本轮允许的资料为准。检查图片访问权限和历史图片读取 |
+| 摘要和记忆 | `memory`、`internal/agent/memory`。按[记忆验收](docs/memory-acceptance.md)核对资料范围变化、旧问题重试的历史边界和记忆快照 |
+| 工具和天气 | `internal/tools`、[天气 MCP 独立模块](GopherAI-v2/common/mcp)。验证工具选择、结果归属和取消处理。模型或检索质量变化按 [AI 评测](docs/ai-evaluation.md)区分自动检查与人工评分 |
+
+## 运行与数据边界
+
+- **联调**。先读[验收环境与用例](docs/acceptance.md)和[部署说明](docs/implementation-plan.md)，核对 MySQL、RabbitMQ、端口和容器挂载。在兼容环境从 V2 目录执行 `go run .`，配置按启动目录读取。
+- **配置**。`config/config.toml` 仅本机使用，不提交。密钥、密码、测试账号不得写入文件或回复。模型优先读 `DEEPSEEK_API_KEY`，其次读配置的 `[deepSeekConfig]`。图片目录由 `CHAT_IMAGE_DIR` 指定，直接运行默认使用 `uploads/chat-images`。重建容器时保留图片卷。
+- **前端**。在 `react-frontend/` 首次安装用 `npm.cmd ci`，开发用 `npm.cmd run dev`（5173），构建后用 `npm.cmd run preview`（4173）。
+- **记忆迁移**。`go run ./cmd/memory-migrate --check` 检查当前配置指向的数据库。只有明确授权的维护窗口才执行 `--apply`，之后用 `--verify` 复核。
+
+## 按改动验收
+
+- **Go**。主模块声明 Go 1.24.0、工具链 1.24.10。本机 Windows Go 1.27 与当前 sonic 不兼容。完整构建用 Linux 容器、Go 1.24.10 和 `CGO_ENABLED=1`。在 V2 目录执行 `go build ./...` 和相关包测试，例如 `go test -count=1 ./internal/application/chat`。全量用 `go test -count=1 ./...`。涉及天气服务时在 `common/mcp/` 单独构建和测试。
+- **MySQL**。`internal/data/mysql` 集成测试只用独立测试库。显式核对 `GOPHERAI_TEST_DB_HOST`、`GOPHERAI_TEST_DB_PORT`、`GOPHERAI_TEST_DB_USER`、`GOPHERAI_TEST_DB_PASSWORD`、`GOPHERAI_TEST_DB_NAME`。未设置主机时测试会跳过，报告中单列跳过项。
+- **React**。修改后在前端目录执行 `npm.cmd run lint` 和 `npm.cmd run build`。交互变化按验收文档选择实际浏览器场景。性能问题另见[性能验收](docs/performance-acceptance.md)。
+- **记录**。按相关验收文档查当前结果和未完成项。行为变化同步更新对应说明，注明日期和原因。验收证据脱敏，复验通过的问题转入[已解决问题](docs/resolved-issues.md)。

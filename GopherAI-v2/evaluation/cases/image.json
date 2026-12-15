@@ -1,0 +1,28 @@
+[
+  {
+    "id": "IMG-01",
+    "suite": "image",
+    "question": "图片底色是什么颜色？只回答颜色。",
+    "facts": [
+      [
+        "蓝"
+      ]
+    ],
+    "review": "区分图片失败和识别错误。",
+    "setup": "image"
+  },
+  {
+    "id": "IMG-02",
+    "suite": "image",
+    "question": "我刚才发的图片里有几个黄色圆形？",
+    "facts": [
+      [
+        "2",
+        "两",
+        "二"
+      ]
+    ],
+    "review": "核对追问仍使用图片。",
+    "setup": "follow"
+  }
+]

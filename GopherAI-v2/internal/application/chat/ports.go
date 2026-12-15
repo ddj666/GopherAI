@@ -1,0 +1,24 @@
+package chat
+
+import (
+	mysqlstore "GopherAI/internal/data/mysql"
+	"GopherAI/internal/domain/chat"
+	"GopherAI/model"
+	"context"
+)
+
+type PrepareTurnInput = mysqlstore.PrepareTurnInput
+type PreparedTurn = mysqlstore.PreparedTurn
+
+// TurnStore 是问答事务的数据接口：准备问答、保存回答和记忆快照。
+// 实现由数据层提供（`internal/data/mysql.ChatStore`），问答服务不直接持有数据库连接。
+type TurnStore interface {
+	PrepareTurn(ctx context.Context, userName string, req PrepareTurnInput, prepared *PreparedTurn, imageExists func(owner, id string) error) (model.ChatTurn, model.Message, bool, error)
+	ReadTurn(ctx context.Context, userName, requestID string) (model.ChatTurn, error)
+	ReadTurnMessage(ctx context.Context, id uint) (model.Message, error)
+	ReadTurnSession(ctx context.Context, userName, sessionID string) (model.Session, error)
+	SaveReply(ctx context.Context, userName, content string, status chat.TurnStatus, turn *model.ChatTurn, conversation *model.Session) error
+	FailTurn(ctx context.Context, turn *model.ChatTurn, message string) error
+	CheckTurnMemory(context.Context, *model.ChatTurn, uint64, []string) ([]string, error)
+	SaveTurnMemorySnapshot(ctx context.Context, turn *model.ChatTurn, snapshot string, version int, revision uint64, groups []string) ([]string, error)
+}

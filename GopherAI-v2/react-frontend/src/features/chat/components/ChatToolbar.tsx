@@ -1,0 +1,39 @@
+import type { RefObject } from 'react'
+import { Switch } from 'antd'
+import type { DocumentScope } from '../../documents/api/documents'
+import { ChatImagePicker } from '../../images/ChatImage'
+import { DocumentLibrary } from '../../documents/DocumentLibrary'
+import { isDraft } from '../../sessions/useChatSessions'
+
+interface Props {
+  documentTrigger: RefObject<HTMLButtonElement | null>
+  imageTrigger: RefObject<HTMLInputElement | null>
+  activeId: string
+  draftScope?: DocumentScope
+  image?: File
+  busy: boolean
+  streaming: boolean
+  onScopeChange: (scope: DocumentScope) => void
+  onDocumentsChange: (ids: string[]) => void
+  onImageChange: (image?: File) => void
+  onStreamingChange: (enabled: boolean) => void
+}
+
+export function ChatToolbar({
+  documentTrigger, imageTrigger, activeId, draftScope, image, busy, streaming, onScopeChange, onDocumentsChange, onImageChange, onStreamingChange,
+}: Props) {
+  return (
+    <div className="chat-tools">
+      <DocumentLibrary trigger={documentTrigger} key={'documents:' + activeId} sessionId={isDraft(activeId) ? undefined : activeId}
+        draftScope={draftScope}
+        onDraftScopeChange={onScopeChange}
+        onDocumentsChange={onDocumentsChange} />
+      <ChatImagePicker trigger={imageTrigger} key={'image:' + activeId} file={image} disabled={busy}
+        onChange={onImageChange} />
+      <label className="chat-streaming" htmlFor="chat-streaming">
+        <Switch id="chat-streaming" checked={streaming} onChange={onStreamingChange} />
+        流式输出
+      </label>
+    </div>
+  )
+}

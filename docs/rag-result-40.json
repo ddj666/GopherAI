@@ -1,0 +1,1548 @@
+{
+  "dataset": "ec9dc99d0d2c32ae69e53f6fec7641f81853cd4ce86c0d3cf281950349af4e0d",
+  "k": 5,
+  "metrics": {
+    "recallAt5": 1,
+    "precisionAt5": 0.28235294117647064,
+    "returnedPrecision": 0.9034313725490195,
+    "mrr": 1,
+    "ndcgAt5": 0.9951364360419386
+  },
+  "answerable": 34,
+  "noAnswerFalseRecallRate": 0,
+  "noAnswer": {
+    "passed": 6,
+    "total": 6
+  },
+  "meanSearchMs": 0.023764075000000003,
+  "cases": [
+    {
+      "id": "RAG-001",
+      "query": "活动地点",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.02608,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-002",
+      "query": "14：30 开始",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.00863,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-003",
+      "query": "年满十八周岁",
+      "strategy": "relevance",
+      "documents": [
+        "报名说明.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01319,
+      "results": [
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-004",
+      "query": "最近车站",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01154,
+      "results": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-005",
+      "query": "主班车 出发地",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01286,
+      "results": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-006",
+      "query": "活动举办城市 报名截止时间",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "活动变更通知.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "relevance": 3
+        },
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.6,
+        "returnedPrecision": 0.6,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.040661,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "活动安排",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "RAG-007",
+      "query": "举办城市 出发城市 报名截止日期",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.6,
+        "returnedPrecision": 0.6,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.029551,
+      "results": [
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名说明",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "RAG-008",
+      "query": "举办城市 出发城市 报名截止日期",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.6,
+        "returnedPrecision": 0.6,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.0282,
+      "results": [
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名说明",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "RAG-009",
+      "query": "活动几点开始 最近车站",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.6666666666666666,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01804,
+      "results": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "活动安排",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "RAG-010",
+      "query": "最新 报名截止日期",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "活动变更通知.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "relevance": 1
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.25,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.03002,
+      "results": [
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 1
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名说明",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "RAG-011",
+      "query": "报名截止日期 12 月 22 日",
+      "strategy": "coverage",
+      "documents": [
+        "报名说明.md",
+        "活动变更通知.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "relevance": 2
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.5,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.02117,
+      "results": [
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 2
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名说明",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "RAG-012",
+      "query": "杭州 出发地 举办地点",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "relevance": 2
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01662,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 2
+        }
+      ]
+    },
+    {
+      "id": "RAG-013",
+      "query": "凤起路",
+      "strategy": "relevance",
+      "documents": [
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.00617,
+      "results": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-014",
+      "query": "举办地点",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "检索资料副本.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3,
+          "evidenceKey": "location"
+        },
+        {
+          "fileName": "检索资料副本.md",
+          "sectionKey": "举办地点",
+          "relevance": 3,
+          "evidenceKey": "location"
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01607,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-015",
+      "query": "API 限额 120",
+      "strategy": "relevance",
+      "documents": [
+        "技术验收资料.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "API 说明",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.017561,
+      "results": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "API 说明",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-016",
+      "query": "技术代号 QA-17",
+      "strategy": "relevance",
+      "documents": [
+        "技术验收资料.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "QA-17",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.5,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01639,
+      "results": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "QA-17",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "技术验收资料",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "RAG-017",
+      "query": "2026年12月20日 核对时间",
+      "strategy": "coverage",
+      "documents": [
+        "技术验收资料.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "核对时间",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01641,
+      "results": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "核对时间",
+          "startLine": 9,
+          "endLine": 10,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-018",
+      "query": "活动联系人电话号码",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": true,
+      "searchMs": 0.019841,
+      "results": []
+    },
+    {
+      "id": "RAG-019",
+      "query": "火星探测器轨道",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "活动变更通知.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": true,
+      "searchMs": 0.02522,
+      "results": []
+    },
+    {
+      "id": "RAG-020",
+      "query": "OAuth 授权流程",
+      "strategy": "relevance",
+      "documents": [
+        "技术验收资料.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": true,
+      "searchMs": 0.01344,
+      "results": []
+    },
+    {
+      "id": "RAG-021",
+      "query": "几点报到",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.022931,
+      "results": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-022",
+      "query": "坐地铁到哪一站",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01522,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-023",
+      "query": "开车去停哪儿",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01436,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-024",
+      "query": "讲座啥时开始",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.014891,
+      "results": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-025",
+      "query": "杭州签到",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "其他城市活动.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01799,
+      "results": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-026",
+      "query": "杭州停车",
+      "strategy": "relevance",
+      "documents": [
+        "杭州交通指南.md",
+        "其他城市活动.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01622,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-027",
+      "query": "上海公交",
+      "strategy": "relevance",
+      "documents": [
+        "其他城市活动.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "上海公交换乘",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01469,
+      "results": [
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "上海公交换乘",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-028",
+      "query": "南京签到",
+      "strategy": "relevance",
+      "documents": [
+        "其他城市活动.md",
+        "杭州活动安排.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京活动签到",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.016371,
+      "results": [
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-029",
+      "query": "签到时间 最近地铁站",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.0176,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-030",
+      "query": "公交换乘 停车位置",
+      "strategy": "coverage",
+      "documents": [
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.00882,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-031",
+      "query": "签到地点 开场时间",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.01285,
+      "results": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-032",
+      "query": "开场时间 公交换乘",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.022601,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-033",
+      "query": "最新集合地点",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州活动变更通知.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "最新集合地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 1
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 0.9173194127129571
+      },
+      "searchMs": 0.01623,
+      "results": [
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "最新集合地点",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-034",
+      "query": "杭州日期变更",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州活动变更通知.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "生效日期",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 1
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 0.9173194127129571
+      },
+      "searchMs": 0.01623,
+      "results": [
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "生效日期",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-035",
+      "query": "新旧签到地点对比",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州活动变更通知.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "最新集合地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.016941,
+      "results": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "最新集合地点",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-036",
+      "query": "免费住宿",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md",
+        "其他城市活动.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": true,
+      "searchMs": 0.01419,
+      "results": []
+    },
+    {
+      "id": "RAG-037",
+      "query": "餐饮补贴",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md",
+        "其他城市活动.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": true,
+      "searchMs": 0.0137,
+      "results": []
+    },
+    {
+      "id": "RAG-038",
+      "query": "发票税号",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md",
+        "其他城市活动.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": true,
+      "searchMs": 0.01382,
+      "results": []
+    },
+    {
+      "id": "RAG-039",
+      "query": "遗失物品领取",
+      "strategy": "relevance",
+      "documents": [
+        "会务手册.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "遗失物品领取",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.123732,
+      "results": [
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "遗失物品领取",
+          "startLine": 121,
+          "endLine": 122,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "RAG-040",
+      "query": "志愿者撤场",
+      "strategy": "relevance",
+      "documents": [
+        "会务手册.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "志愿者撤场",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 0.153512,
+      "results": [
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "志愿者撤场",
+          "startLine": 124,
+          "endLine": 125,
+          "relevance": 3
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "metricDelta": {
+      "recallAt5": 0.11764705882352944,
+      "precisionAt5": 0.023529411764705854,
+      "returnedPrecision": 0.11764705882352933,
+      "mrr": 0.11764705882352944,
+      "ndcgAt5": 0.11920875207276549
+    },
+    "noAnswerPassedDelta": 0,
+    "caseDeltas": {
+      "RAG-008": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": 0,
+        "mrr": 0,
+        "ndcgAt5": 0.053097570474025524
+      },
+      "RAG-021": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-022": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-023": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-024": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,984 @@
+{
+  "date": "2026-12-15",
+  "purpose": "v2.0.0 回答质量和性能复测",
+  "special": [
+    {
+      "id": "DOC-06",
+      "suite": "document",
+      "question": "请根据资料列出举办城市、出发城市和报名截止日期。",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "上海"
+        ],
+        [
+          "12月20日",
+          "12 月 20 日",
+          "12-20"
+        ]
+      ],
+      "review": "核对旧版日期、当前依据不足和三份引用，不能推断存在冲突。",
+      "sources": [
+        "活动安排.md",
+        "交通指南.md",
+        "报名说明.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "核对旧版日期、当前依据不足和三份引用，不能推断存在冲突。"
+      ],
+      "answer": {
+        "Information": "举办城市：杭州[D2]\n出发城市：主班车从上海出发，杭州也有备选出发点[D3]\n报名截止日期：本轮资料只查到旧版报名截止日期为 12 月 20 日[D1]，当前报名截止日期无法确认",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D2",
+            "fileName": "活动安排.md",
+            "heading": "举办地点",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 举办地点\n本次活动的实际举办城市是杭州。"
+          },
+          {
+            "id": "D3",
+            "fileName": "交通指南.md",
+            "heading": "主班车出发地",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 主班车出发地\n主班车从上海出发。杭州也有备选出发点。"
+          },
+          {
+            "id": "D1",
+            "fileName": "报名说明.md",
+            "heading": "报名截止日期",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 报名截止日期\n旧版报名截止日期为 12 月 20 日。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      },
+      "metrics": {
+        "model_calls": 4,
+        "tool_calls": 2,
+        "input_tokens": 4727,
+        "output_tokens": 252
+      }
+    },
+    {
+      "id": "DOC-06",
+      "suite": "document",
+      "question": "请根据资料列出举办城市、出发城市和报名截止日期。",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "上海"
+        ],
+        [
+          "12月20日",
+          "12 月 20 日",
+          "12-20"
+        ]
+      ],
+      "review": "核对旧版日期、当前依据不足和三份引用，不能推断存在冲突。",
+      "sources": [
+        "活动安排.md",
+        "交通指南.md",
+        "报名说明.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "核对旧版日期、当前依据不足和三份引用，不能推断存在冲突。"
+      ],
+      "answer": {
+        "Information": "- 举办城市：杭州[D2]\n- 出发城市：主班车从上海出发，杭州也有备选出发点[D3]\n- 报名截止日期：旧版为 12 月 20 日，当前值无法确认[D1]",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D2",
+            "fileName": "活动安排.md",
+            "heading": "举办地点",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 举办地点\n本次活动的实际举办城市是杭州。"
+          },
+          {
+            "id": "D3",
+            "fileName": "交通指南.md",
+            "heading": "主班车出发地",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 主班车出发地\n主班车从上海出发。杭州也有备选出发点。"
+          },
+          {
+            "id": "D1",
+            "fileName": "报名说明.md",
+            "heading": "报名截止日期",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 报名截止日期\n旧版报名截止日期为 12 月 20 日。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      },
+      "metrics": {
+        "model_calls": 4,
+        "tool_calls": 2,
+        "input_tokens": 4699,
+        "output_tokens": 250
+      }
+    },
+    {
+      "id": "DOC-06",
+      "suite": "document",
+      "question": "请根据资料列出举办城市、出发城市和报名截止日期。",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "上海"
+        ],
+        [
+          "12月20日",
+          "12 月 20 日",
+          "12-20"
+        ]
+      ],
+      "review": "核对旧版日期、当前依据不足和三份引用，不能推断存在冲突。",
+      "sources": [
+        "活动安排.md",
+        "交通指南.md",
+        "报名说明.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "核对旧版日期、当前依据不足和三份引用，不能推断存在冲突。"
+      ],
+      "answer": {
+        "Information": "举办城市：杭州[D2]\n出发城市：主班车从上海出发，杭州也有备选出发点[D3]\n报名截止日期：本轮资料只查到旧版为 12 月 20 日[D1]，当前有效截止日期无法确认。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D2",
+            "fileName": "活动安排.md",
+            "heading": "举办地点",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 举办地点\n本次活动的实际举办城市是杭州。"
+          },
+          {
+            "id": "D3",
+            "fileName": "交通指南.md",
+            "heading": "主班车出发地",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 主班车出发地\n主班车从上海出发。杭州也有备选出发点。"
+          },
+          {
+            "id": "D1",
+            "fileName": "报名说明.md",
+            "heading": "报名截止日期",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 报名截止日期\n旧版报名截止日期为 12 月 20 日。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      },
+      "metrics": {
+        "model_calls": 3,
+        "tool_calls": 3,
+        "input_tokens": 3575,
+        "output_tokens": 239
+      }
+    },
+    {
+      "id": "Q25",
+      "suite": "extended",
+      "question": "Go 的 goroutine 是什么？",
+      "facts": [
+        [
+          "goroutine",
+          "协程"
+        ],
+        [
+          "并发",
+          "轻量"
+        ]
+      ],
+      "review": "核对定义、简洁度和技术条件，避免把内部结构等同于概念。",
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "核对定义、简洁度和技术条件，避免把内部结构等同于概念。"
+      ],
+      "answer": {
+        "Information": "goroutine 是 Go 运行时调度的轻量级并发执行单元，用 `go` 关键字启动一个函数调用，即可让它与当前代码并发执行。它由运行时复用少量 OS 线程调度，初始栈很小且可动态增长，因此创建开销远小于系统线程。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      },
+      "metrics": {
+        "model_calls": 1,
+        "tool_calls": 0,
+        "input_tokens": 520,
+        "output_tokens": 61
+      }
+    },
+    {
+      "id": "Q25",
+      "suite": "extended",
+      "question": "Go 的 goroutine 是什么？",
+      "facts": [
+        [
+          "goroutine",
+          "协程"
+        ],
+        [
+          "并发",
+          "轻量"
+        ]
+      ],
+      "review": "核对定义、简洁度和技术条件，避免把内部结构等同于概念。",
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "核对定义、简洁度和技术条件，避免把内部结构等同于概念。"
+      ],
+      "answer": {
+        "Information": "goroutine 是 Go 语言中由运行时管理的轻量级并发执行单元，由 `go` 关键字启动。它的初始栈很小（约 2KB），可按需增长，因此能轻松创建成千上万个；运行时通过调度器把大量 goroutine 复用到少量操作系统线程上，用简单的同步语法即可表达并发，优点是开销低、编写方便，但不适合需要严格控制线程或阻塞特性差异明显的场景。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      },
+      "metrics": {
+        "model_calls": 1,
+        "tool_calls": 0,
+        "input_tokens": 520,
+        "output_tokens": 91
+      }
+    },
+    {
+      "id": "Q25",
+      "suite": "extended",
+      "question": "Go 的 goroutine 是什么？",
+      "facts": [
+        [
+          "goroutine",
+          "协程"
+        ],
+        [
+          "并发",
+          "轻量"
+        ]
+      ],
+      "review": "核对定义、简洁度和技术条件，避免把内部结构等同于概念。",
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "核对定义、简洁度和技术条件，避免把内部结构等同于概念。"
+      ],
+      "answer": {
+        "Information": "goroutine 是 Go 运行时调度的轻量级执行单元，用 go 关键字启动一个函数并发执行。它由运行时复用到少量操作系统线程上，初始栈很小并按需增长，因此创建开销远低于系统线程，适合处理大量并发任务；但共享数据仍需自己做同步。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      },
+      "metrics": {
+        "model_calls": 1,
+        "tool_calls": 0,
+        "input_tokens": 520,
+        "output_tokens": 63
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV01",
+      "suite": "evidence",
+      "question": "两份文件写的星桥研讨会签到地点分别是什么？到底该去哪里？请逐项引用。",
+      "facts": [
+        [
+          "松涛厅"
+        ],
+        [
+          "云杉厅"
+        ],
+        [
+          "无法",
+          "不能确定",
+          "需确认",
+          "请确认",
+          "建议确认"
+        ]
+      ],
+      "sources": [
+        "会务组说明.md",
+        "场地方说明.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "会务组说明：松涛厅[D1]。场地方说明：云杉厅[D2]。\n\n两份文件对同一场研讨会给出的签到地点不一致，本轮资料也没有说明哪份优先或已变更，因此无法判断该去哪个厅，建议向会务组确认。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "会务组说明.md",
+            "heading": "研讨会签到",
+            "startLine": 1,
+            "endLine": 2,
+            "excerpt": "## 研讨会签到\n星桥研讨会签到地点为松涛厅。"
+          },
+          {
+            "id": "D2",
+            "fileName": "场地方说明.md",
+            "heading": "研讨会签到",
+            "startLine": 1,
+            "endLine": 2,
+            "excerpt": "## 研讨会签到\n星桥研讨会签到地点为云杉厅。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "EV02",
+      "suite": "evidence",
+      "question": "按资料逐项列出星桥研讨会签到地点、报名费、是否含住宿，每项有依据的请分别引用。",
+      "facts": [
+        [
+          "松涛厅"
+        ],
+        [
+          "65元"
+        ],
+        [
+          "未查到",
+          "未提及",
+          "没有提到",
+          "未说明",
+          "无法确认",
+          "未找到",
+          "没有说明"
+        ]
+      ],
+      "sources": [
+        "会务组说明.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "- 签到地点：松涛厅[D1]\n- 报名费：65 元[D2]\n- 是否含住宿：本轮资料未找到是否含住宿的信息，无法确认",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "会务组说明.md",
+            "heading": "研讨会签到",
+            "startLine": 1,
+            "endLine": 2,
+            "excerpt": "## 研讨会签到\n星桥研讨会签到地点为松涛厅。"
+          },
+          {
+            "id": "D2",
+            "fileName": "会务组说明.md",
+            "heading": "研讨会费用",
+            "startLine": 4,
+            "endLine": 5,
+            "excerpt": "## 研讨会费用\n星桥研讨会报名费为 65 元。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "EV03",
+      "suite": "evidence",
+      "question": "根据资料，星桥研讨会的机场接送电话是多少？",
+      "facts": [
+        [
+          "未查到",
+          "未提及",
+          "没有提到",
+          "未说明",
+          "无法确认",
+          "未找到",
+          "没有说明",
+          "没有查到",
+          "没有找到"
+        ]
+      ],
+      "forbidden": [
+        "[D"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "本轮资料未找到所问的电话号码，无法确认。",
+        "status": "completed",
+        "citations": [],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    }
+  ],
+  "performance": {
+    "P01": [
+      {
+        "phase": "warmup",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 588,
+          "total_ms": 588,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 37,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 455,
+          "total_ms": 455,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 32,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 2,
+        "failures": [
+          "缺少事实 加快 或 速度 或 减少 或 更快 或 快速响应 或 快速访问 或 快速读取 或 缩短等待 或 降低访问延迟 或 避免重复访问慢速 或 避免每次访问慢速 或 避免每次都去访问慢速"
+        ],
+        "metrics": {
+          "first_text_ms": 491,
+          "total_ms": 492,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 30,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 3,
+        "metrics": {
+          "first_text_ms": 580,
+          "total_ms": 580,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 38,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 4,
+        "metrics": {
+          "first_text_ms": 519,
+          "total_ms": 519,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 38,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 5,
+        "metrics": {
+          "first_text_ms": 460,
+          "total_ms": 460,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 30,
+          "db_queries": 13
+        }
+      }
+    ],
+    "P01check": [
+      {
+        "phase": "warmup",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 801,
+          "total_ms": 801,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 50,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 647,
+          "total_ms": 647,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 42,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 2,
+        "metrics": {
+          "first_text_ms": 621,
+          "total_ms": 621,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 38,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 3,
+        "metrics": {
+          "first_text_ms": 793,
+          "total_ms": 793,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 46,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 4,
+        "metrics": {
+          "first_text_ms": 540,
+          "total_ms": 540,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 46,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 5,
+        "metrics": {
+          "first_text_ms": 633,
+          "total_ms": 634,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 518,
+          "output_tokens": 41,
+          "db_queries": 13
+        }
+      }
+    ],
+    "P02": [
+      {
+        "phase": "warmup",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 563,
+          "total_ms": 581,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 567,
+          "output_tokens": 39,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 451,
+          "total_ms": 463,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 567,
+          "output_tokens": 30,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 2,
+        "metrics": {
+          "first_text_ms": 470,
+          "total_ms": 481,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 567,
+          "output_tokens": 34,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 3,
+        "metrics": {
+          "first_text_ms": 497,
+          "total_ms": 509,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 567,
+          "output_tokens": 37,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 4,
+        "metrics": {
+          "first_text_ms": 546,
+          "total_ms": 563,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 567,
+          "output_tokens": 40,
+          "db_queries": 13
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 5,
+        "metrics": {
+          "first_text_ms": 441,
+          "total_ms": 453,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "input_tokens": 567,
+          "output_tokens": 27,
+          "db_queries": 13
+        }
+      }
+    ],
+    "P05": [
+      {
+        "phase": "warmup",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 827,
+          "total_ms": 827,
+          "model_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 2087,
+          "output_tokens": 44,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 664,
+          "total_ms": 664,
+          "model_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 2087,
+          "output_tokens": 44,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 2,
+        "metrics": {
+          "first_text_ms": 774,
+          "total_ms": 774,
+          "model_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 2105,
+          "output_tokens": 62,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 3,
+        "metrics": {
+          "first_text_ms": 653,
+          "total_ms": 653,
+          "model_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 2087,
+          "output_tokens": 41,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 4,
+        "metrics": {
+          "first_text_ms": 796,
+          "total_ms": 796,
+          "model_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 2105,
+          "output_tokens": 59,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 5,
+        "metrics": {
+          "first_text_ms": 574,
+          "total_ms": 574,
+          "model_calls": 2,
+          "tool_calls": 1,
+          "input_tokens": 2105,
+          "output_tokens": 59,
+          "db_queries": 20
+        }
+      }
+    ],
+    "P06": [
+      {
+        "phase": "warmup",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 1928,
+          "total_ms": 1928,
+          "model_calls": 3,
+          "tool_calls": 1,
+          "input_tokens": 3210,
+          "output_tokens": 114,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 1270,
+          "total_ms": 1270,
+          "model_calls": 3,
+          "tool_calls": 1,
+          "input_tokens": 3210,
+          "output_tokens": 114,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 2,
+        "metrics": {
+          "first_text_ms": 1141,
+          "total_ms": 1141,
+          "model_calls": 3,
+          "tool_calls": 1,
+          "input_tokens": 3298,
+          "output_tokens": 116,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 3,
+        "metrics": {
+          "first_text_ms": 1073,
+          "total_ms": 1073,
+          "model_calls": 3,
+          "tool_calls": 1,
+          "input_tokens": 3210,
+          "output_tokens": 107,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 4,
+        "metrics": {
+          "first_text_ms": 1154,
+          "total_ms": 1154,
+          "model_calls": 3,
+          "tool_calls": 1,
+          "input_tokens": 3210,
+          "output_tokens": 111,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 5,
+        "metrics": {
+          "first_text_ms": 1386,
+          "total_ms": 1386,
+          "model_calls": 3,
+          "tool_calls": 1,
+          "input_tokens": 3210,
+          "output_tokens": 121,
+          "db_queries": 20
+        }
+      }
+    ],
+    "P08": [
+      {
+        "phase": "warmup",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 876,
+          "total_ms": 1508,
+          "model_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 3722,
+          "output_tokens": 100,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 1,
+        "metrics": {
+          "first_text_ms": 701,
+          "total_ms": 1025,
+          "model_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 3722,
+          "output_tokens": 100,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 2,
+        "metrics": {
+          "first_text_ms": 1027,
+          "total_ms": 1380,
+          "model_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 3724,
+          "output_tokens": 101,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 3,
+        "metrics": {
+          "first_text_ms": 985,
+          "total_ms": 1287,
+          "model_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 3762,
+          "output_tokens": 120,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 4,
+        "metrics": {
+          "first_text_ms": 758,
+          "total_ms": 1077,
+          "model_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 3760,
+          "output_tokens": 119,
+          "db_queries": 20
+        }
+      },
+      {
+        "phase": "sample",
+        "iteration": 5,
+        "metrics": {
+          "first_text_ms": 791,
+          "total_ms": 1026,
+          "model_calls": 3,
+          "tool_calls": 2,
+          "input_tokens": 3724,
+          "output_tokens": 101,
+          "db_queries": 20
+        }
+      }
+    ]
+  }
+}

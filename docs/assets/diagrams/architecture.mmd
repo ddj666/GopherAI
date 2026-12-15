@@ -1,0 +1,9 @@
+flowchart TD
+ A[接入层 · React 与 Gin] <-->|HTTP / SSE| B[编排层 · 应用服务与 Agent]
+ B --> C[数据层 · MySQL 与本地 RAG]
+ B --> D[模型层 · EINO 与 DeepSeek]
+ B --> E[天气工具]
+ C --> F[(业务库与图片存储)]
+ D --> G[DeepSeek API]
+ E --> H[独立天气 MCP]
+ I[RabbitMQ 消费者] --> C

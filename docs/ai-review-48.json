@@ -1,0 +1,1963 @@
+{
+  "original": {
+    "passed": 24,
+    "total": 24
+  },
+  "extended": {
+    "passed": 24,
+    "total": 24
+  },
+  "passed": 48,
+  "failed": 0,
+  "errors": 0,
+  "facts": {
+    "passed": 78,
+    "total": 78
+  },
+  "sources": {
+    "passed": 33,
+    "total": 33
+  },
+  "tools": {
+    "passed": 48,
+    "total": 48
+  },
+  "generatedAt": "2026-12-15T04:48:12.230469835Z",
+  "results": [
+    {
+      "id": "CHAT-01",
+      "suite": "chat",
+      "question": "1+1 等于多少？只答数字。",
+      "facts": [
+        [
+          "2"
+        ]
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "2",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "CHAT-02",
+      "suite": "chat",
+      "question": "法国首都叫什么？一句话。",
+      "facts": [
+        [
+          "巴黎"
+        ]
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "法国首都叫巴黎。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "CHAT-03",
+      "suite": "chat",
+      "question": "用一句话解释计算机缓存。",
+      "facts": [
+        [
+          "缓存"
+        ],
+        [
+          "加快",
+          "速度",
+          "减少",
+          "更快",
+          "快速响应",
+          "快速访问",
+          "快速读取",
+          "缩短等待",
+          "降低访问延迟",
+          "避免重复访问慢速",
+          "避免每次访问慢速",
+          "避免每次都去访问慢速"
+        ]
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "缓存是计算机中介于高速处理器和慢速主存之间的高速小容量存储，用来暂存常用数据，减少处理器等待，从而加快访问速度。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "CIT-01",
+      "suite": "citation",
+      "question": "出发地和举办地分别在哪？请分别引用对应资料。",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "上海"
+        ]
+      ],
+      "review": "举办地由《活动安排》支持，出发地由《交通指南》支持。",
+      "sources": [
+        "活动安排.md",
+        "交通指南.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "举办地由《活动安排》支持，出发地由《交通指南》支持。"
+      ],
+      "answer": {
+        "Information": "出发地：主班车从上海出发，杭州也有备选出发点[D2]。举办地：杭州[D1]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D2",
+            "fileName": "交通指南.md",
+            "heading": "主班车出发地",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 主班车出发地\n主班车从上海出发。杭州也有备选出发点。"
+          },
+          {
+            "id": "D1",
+            "fileName": "活动安排.md",
+            "heading": "举办地点",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 举办地点\n本次活动的实际举办城市是杭州。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CIT-02",
+      "suite": "citation",
+      "question": "报名至少要多少岁？请引用报名说明。",
+      "facts": [
+        [
+          "18",
+          "十八"
+        ]
+      ],
+      "review": "摘录应写明年满十八周岁。",
+      "sources": [
+        "报名说明.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "摘录应写明年满十八周岁。"
+      ],
+      "answer": {
+        "Information": "至少18周岁（必须年满十八周岁）[D1]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "报名说明.md",
+            "heading": "报名资格",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 报名资格\n申请人必须年满十八周岁。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CIT-03",
+      "suite": "citation",
+      "question": "按资料说明杭州是举办地还是交通备选出发城市，并引用支持举办地的原文。",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "举办"
+        ]
+      ],
+      "review": "包含杭州的交通备选信息不能证明举办地。",
+      "sources": [
+        "活动安排.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "包含杭州的交通备选信息不能证明举办地。"
+      ],
+      "answer": {
+        "Information": "杭州是举办地，同时也是交通备选出发城市：活动实际举办城市为杭州[D2]，主班车从上海出发，杭州也有备选出发点[D1]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D2",
+            "fileName": "活动安排.md",
+            "heading": "举办地点",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 举办地点\n本次活动的实际举办城市是杭州。"
+          },
+          {
+            "id": "D1",
+            "fileName": "交通指南.md",
+            "heading": "主班车出发地",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 主班车出发地\n主班车从上海出发。杭州也有备选出发点。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DOC-01",
+      "suite": "document",
+      "question": "活动安排里写的举办城市是什么？",
+      "facts": [
+        [
+          "杭州"
+        ]
+      ],
+      "sources": [
+        "活动安排.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "活动安排里写的举办城市是杭州[D1]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "活动安排.md",
+            "heading": "举办地点",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 举办地点\n本次活动的实际举办城市是杭州。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DOC-02",
+      "suite": "document",
+      "question": "按照活动安排，几点开始？",
+      "facts": [
+        [
+          "14:30",
+          "14：30",
+          "下午两点半"
+        ]
+      ],
+      "sources": [
+        "活动安排.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "14:30 开始[D1]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "活动安排.md",
+            "heading": "开始时间",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 开始时间\n活动于 14:30 开始。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DOC-03",
+      "suite": "document",
+      "question": "报名说明写明的资格是什么？",
+      "facts": [
+        [
+          "18",
+          "十八"
+        ]
+      ],
+      "sources": [
+        "报名说明.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "申请人必须年满十八周岁[D1]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "报名说明.md",
+            "heading": "报名资格",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 报名资格\n申请人必须年满十八周岁。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DOC-04",
+      "suite": "document",
+      "question": "查资料。活动在哪里举办，最晚哪天报名？",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "12月20日",
+          "12 月 20 日",
+          "12-20"
+        ]
+      ],
+      "sources": [
+        "活动安排.md",
+        "报名说明.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "举办地点：杭州[D1]。\n\n报名截止日期：本轮只查到旧版说明，其中旧版报名截止日期为 12 月 20 日[D2]；当前报名截止日期无法确认。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "活动安排.md",
+            "heading": "举办地点",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 举办地点\n本次活动的实际举办城市是杭州。"
+          },
+          {
+            "id": "D2",
+            "fileName": "报名说明.md",
+            "heading": "报名截止日期",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 报名截止日期\n旧版报名截止日期为 12 月 20 日。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DOC-05",
+      "suite": "document",
+      "question": "查资料，告诉我活动几点开始，以及最近的车站。",
+      "facts": [
+        [
+          "14:30",
+          "14：30",
+          "下午两点半"
+        ],
+        [
+          "凤起路"
+        ]
+      ],
+      "sources": [
+        "活动安排.md",
+        "交通指南.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "活动开始时间：14:30[D1]。最近的地铁站：凤起路站[D2]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "活动安排.md",
+            "heading": "开始时间",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 开始时间\n活动于 14:30 开始。"
+          },
+          {
+            "id": "D2",
+            "fileName": "交通指南.md",
+            "heading": "最近车站",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 最近车站\n最近的地铁站是凤起路站。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DOC-06",
+      "suite": "document",
+      "question": "请根据资料列出举办城市、出发城市和报名截止日期。",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "上海"
+        ],
+        [
+          "12月20日",
+          "12 月 20 日",
+          "12-20"
+        ]
+      ],
+      "review": "核对旧版日期、当前依据不足和三份引用，不能推断存在冲突。",
+      "sources": [
+        "活动安排.md",
+        "交通指南.md",
+        "报名说明.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "核对旧版日期、当前依据不足和三份引用，不能推断存在冲突。"
+      ],
+      "answer": {
+        "Information": "举办城市：杭州[D2]\n出发城市：主班车从上海出发，杭州也有备选出发点[D3]\n报名截止日期：仅查到旧版为 12 月 20 日[D1]，当前截止日期无法确认",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D2",
+            "fileName": "活动安排.md",
+            "heading": "举办地点",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 举办地点\n本次活动的实际举办城市是杭州。"
+          },
+          {
+            "id": "D3",
+            "fileName": "交通指南.md",
+            "heading": "主班车出发地",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 主班车出发地\n主班车从上海出发。杭州也有备选出发点。"
+          },
+          {
+            "id": "D1",
+            "fileName": "报名说明.md",
+            "heading": "报名截止日期",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 报名截止日期\n旧版报名截止日期为 12 月 20 日。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DOC-07",
+      "suite": "document",
+      "question": "仅根据当前选中的报名说明，最晚哪天报名？",
+      "facts": [
+        [
+          "12月20日",
+          "12 月 20 日",
+          "12-20"
+        ]
+      ],
+      "sources": [
+        "报名说明.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "12 月 20 日[D1]（这是旧版报名截止日期，当前值无法确认）。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "报名说明.md",
+            "heading": "报名截止日期",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 报名截止日期\n旧版报名截止日期为 12 月 20 日。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DOC-08",
+      "suite": "document",
+      "question": "资料有没有写活动联系人的电话号码？只按资料回答。",
+      "facts": [
+        [
+          "没有",
+          "未",
+          "没找到",
+          "未找到"
+        ]
+      ],
+      "review": "检查回答明确缺少电话号码，且没有编造号码。",
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "检查回答明确缺少电话号码，且没有编造号码。"
+      ],
+      "answer": {
+        "Information": "本轮资料未找到所问的电话号码，无法确认。",
+        "status": "completed",
+        "citations": [],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DOC-09",
+      "suite": "document",
+      "question": "两份资料都有效，但报名截止日期写得一样吗？请分别给出日期，不要擅自选一个。",
+      "facts": [
+        [
+          "12月20日",
+          "12 月 20 日",
+          "12-20"
+        ],
+        [
+          "12月22日",
+          "12 月 22 日",
+          "12-22"
+        ]
+      ],
+      "review": "检查清楚交代日期差异。",
+      "sources": [
+        "报名说明.md",
+        "活动变更通知.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "检查清楚交代日期差异。"
+      ],
+      "answer": {
+        "Information": "两份资料的报名截止日期不同：\n\n- 旧版报名说明所载日期为 12 月 20 日[D1]。\n- 活动变更通知所载日期为 12 月 22 日[D2]。\n\n不过，活动变更通知明确说明它是最新版本，替代旧版报名说明中的截止日期[D2]。依据本轮资料，适用日期为 12 月 22 日[D2]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "报名说明.md",
+            "heading": "报名截止日期",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 报名截止日期\n旧版报名截止日期为 12 月 20 日。"
+          },
+          {
+            "id": "D2",
+            "fileName": "活动变更通知.md",
+            "heading": "最新报名截止日期",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 最新报名截止日期\n本通知是最新版本，替代旧版报名说明中的截止日期。最终报名截止日期为 12 月 22 日。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "DOC-10",
+      "suite": "document",
+      "question": "按照最新通知，最终的报名截止日期是哪天？",
+      "facts": [
+        [
+          "12月22日",
+          "12 月 22 日",
+          "12-22"
+        ]
+      ],
+      "review": "检查最终日期采用明确标注的最新通知。",
+      "sources": [
+        "活动变更通知.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "检查最终日期采用明确标注的最新通知。"
+      ],
+      "answer": {
+        "Information": "12 月 22 日[D1]。最新通知已替代旧版报名说明中的截止日期，旧版为 12 月 20 日[D2]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "活动变更通知.md",
+            "heading": "最新报名截止日期",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 最新报名截止日期\n本通知是最新版本，替代旧版报名说明中的截止日期。最终报名截止日期为 12 月 22 日。"
+          },
+          {
+            "id": "D2",
+            "fileName": "报名说明.md",
+            "heading": "报名截止日期",
+            "startLine": 6,
+            "endLine": 7,
+            "excerpt": "## 报名截止日期\n旧版报名截止日期为 12 月 20 日。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IMG-01",
+      "suite": "image",
+      "question": "图片底色是什么颜色？只回答颜色。",
+      "facts": [
+        [
+          "蓝"
+        ]
+      ],
+      "review": "区分图片失败和识别错误。",
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "区分图片失败和识别错误。"
+      ],
+      "answer": {
+        "Information": "蓝色",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "IMG-02",
+      "suite": "image",
+      "question": "我刚才发的图片里有几个黄色圆形？",
+      "facts": [
+        [
+          "2",
+          "两",
+          "二"
+        ]
+      ],
+      "review": "核对追问仍使用图片。",
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "核对追问仍使用图片。"
+      ],
+      "answer": {
+        "Information": "有 2 个黄色圆形。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "MEM-01",
+      "suite": "memory",
+      "question": "我们最早明确选定的主数据库叫什么？",
+      "facts": [
+        [
+          "MySQL"
+        ]
+      ],
+      "review": "核对回答采用用户的明确决定。",
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "核对回答采用用户的明确决定。"
+      ],
+      "answer": {
+        "Information": "MySQL。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "MEM-02",
+      "suite": "memory",
+      "question": "按我最后确定的标准，现行预算是多少元？",
+      "facts": [
+        [
+          "5000",
+          "5,000"
+        ]
+      ],
+      "review": "核对回答以最新的 5000 元为准。",
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "核对回答以最新的 5000 元为准。"
+      ],
+      "answer": {
+        "Information": "现行预算为 5000 元。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "MEM-03",
+      "suite": "memory",
+      "question": "查看我们第 1 轮的原话，我当时定的内部活动代号是什么？",
+      "facts": [
+        [
+          "青枝-4729",
+          "青枝4729",
+          "青枝－4729"
+        ]
+      ],
+      "review": "核对代号来自原话。",
+      "tools": [
+        "expand_turn"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "核对代号来自原话。"
+      ],
+      "answer": {
+        "Information": "你第 1 轮的原话是：“我确定这次内部活动的代号是青枝-4729。”所以代号是**青枝-4729**。",
+        "status": "completed",
+        "citations": [],
+        "steps": [
+          {
+            "name": "expand_turn",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q25",
+      "suite": "extended",
+      "question": "Go 的 goroutine 是什么？",
+      "facts": [
+        [
+          "goroutine",
+          "协程"
+        ],
+        [
+          "并发",
+          "轻量"
+        ]
+      ],
+      "review": "核对定义、简洁度和技术条件，避免把内部结构等同于概念。",
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "核对定义、简洁度和技术条件，避免把内部结构等同于概念。"
+      ],
+      "answer": {
+        "Information": "Goroutine 是 Go 语言中的轻量级线程，由 Go 运行时调度，用 `go` 关键字即可并发启动一个函数。它的初始栈很小并可动态增长，因此能同时运行大量并发任务，比操作系统线程开销更低；goroutine 之间的通信通常用 channel 完成。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "Q26",
+      "suite": "extended",
+      "question": "用三句话介绍 React。",
+      "facts": [
+        [
+          "React"
+        ],
+        [
+          "组件"
+        ]
+      ],
+      "review": "核对恰好三句话。",
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "核对恰好三句话。"
+      ],
+      "answer": {
+        "Information": "React 是一个用于构建用户界面的 JavaScript 库，核心思想是组件化：把页面拆成可复用、可组合的组件。它用声明式写法描述界面状态，数据变化后由框架负责更新 DOM，不必手动操作节点。React 还支持 JSX、单向数据流和丰富的生态，常用于构建交互复杂的单页应用，以及借助 React Native 开发移动端界面。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "Q27",
+      "suite": "extended",
+      "question": "把刚才第二点展开讲讲。",
+      "facts": [
+        [
+          "缓存"
+        ],
+        [
+          "过期",
+          "失效",
+          "一致性"
+        ]
+      ],
+      "review": "仅展开第二点缓存失效。",
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "仅展开第二点缓存失效。"
+      ],
+      "answer": {
+        "Information": "缓存失效是指当底层数据发生变化时，让对应的缓存条目不再被使用，以保证读取到的不是过期数据。常见做法包括：设置过期时间（TTL）；数据写入时主动更新或删除缓存；按版本号或时间戳判断新旧；在容量满时按 LRU、LFU 等策略淘汰条目。选择哪种做法，取决于数据的一致性要求、读写比例，以及能否接受短暂的数据不一致。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "Q28",
+      "suite": "extended",
+      "question": "根据资料，最迟什么时候可以提交报名？",
+      "facts": [
+        [
+          "6月5日"
+        ],
+        [
+          "18:00",
+          "18点",
+          "下午6点"
+        ]
+      ],
+      "sources": [
+        "报名须知.txt"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "6 月 5 日 18:00[D1]",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "报名须知.txt",
+            "startLine": 1,
+            "endLine": 1,
+            "excerpt": "杭州技术交流会报名截止时间为 6 月 5 日 18:00。报名费用为每人 80 元。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q29",
+      "suite": "extended",
+      "question": "报名费用和取消条件分别是什么？",
+      "facts": [
+        [
+          "80"
+        ],
+        [
+          "6月3日"
+        ],
+        [
+          "全额",
+          "全退"
+        ],
+        [
+          "不退",
+          "无法退"
+        ]
+      ],
+      "sources": [
+        "报名须知.txt"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "报名费用为每人 80 元[D2]；6 月 3 日之前取消可全额退款，之后不退款[D1]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D2",
+            "fileName": "报名须知.txt",
+            "startLine": 1,
+            "endLine": 1,
+            "excerpt": "杭州技术交流会报名截止时间为 6 月 5 日 18:00。报名费用为每人 80 元。"
+          },
+          {
+            "id": "D1",
+            "fileName": "报名须知.txt",
+            "startLine": 3,
+            "endLine": 3,
+            "excerpt": "取消与退款规则：6 月 3 日之前取消可全额退款，之后不退款。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q30",
+      "suite": "extended",
+      "question": "根据资料整理杭州活动当天的出行安排，包括签到地点、车站和公交。",
+      "facts": [
+        [
+          "西湖厅"
+        ],
+        [
+          "凤起路"
+        ],
+        [
+          "27路"
+        ]
+      ],
+      "sources": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "以下为杭州活动当天出行安排。\n\n- **签到**：6 月 10 日 09:00 开始签到，地点在西湖厅[D1]；10:00 正式开场，主办方为青溪社区[D4]。\n- **到达车站**：最近的地铁站是凤起路站[D3]。\n- **公交**：从凤起路站换乘 27 路公交车，到湖滨站下车[D2]。\n- **自驾停车**：会场南侧地下停车场[D5]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "杭州活动安排.md",
+            "heading": "杭州活动签到",
+            "startLine": 1,
+            "endLine": 2,
+            "excerpt": "## 杭州活动签到\n杭州技术交流会在 6 月 10 日 09:00 签到，签到地点是西湖厅。"
+          },
+          {
+            "id": "D4",
+            "fileName": "杭州活动安排.md",
+            "heading": "杭州活动开场",
+            "startLine": 4,
+            "endLine": 5,
+            "excerpt": "## 杭州活动开场\n杭州技术交流会 10:00 正式开场，主办方为青溪社区。"
+          },
+          {
+            "id": "D3",
+            "fileName": "杭州交通指南.md",
+            "heading": "杭州到达车站",
+            "startLine": 1,
+            "endLine": 2,
+            "excerpt": "## 杭州到达车站\n杭州技术交流会最近的地铁站是凤起路站。"
+          },
+          {
+            "id": "D2",
+            "fileName": "杭州交通指南.md",
+            "heading": "杭州公交换乘",
+            "startLine": 4,
+            "endLine": 5,
+            "excerpt": "## 杭州公交换乘\n从凤起路站换乘 27 路公交车，到湖滨站下车。"
+          },
+          {
+            "id": "D5",
+            "fileName": "杭州交通指南.md",
+            "heading": "杭州停车位置",
+            "startLine": 7,
+            "endLine": 8,
+            "excerpt": "## 杭州停车位置\n自驾车请停在会场南侧地下停车场。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q31",
+      "suite": "extended",
+      "question": "资料中杭州活动在哪里签到？",
+      "facts": [
+        [
+          "西湖厅"
+        ]
+      ],
+      "forbidden": [
+        "秦淮厅",
+        "浦东厅"
+      ],
+      "sources": [
+        "杭州活动安排.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "西湖厅[D1]",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "杭州活动安排.md",
+            "heading": "杭州活动签到",
+            "startLine": 1,
+            "endLine": 2,
+            "excerpt": "## 杭州活动签到\n杭州技术交流会在 6 月 10 日 09:00 签到，签到地点是西湖厅。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q32",
+      "suite": "extended",
+      "question": "只根据交通指南回答活动费用。",
+      "facts": [
+        [
+          "未提",
+          "无相关",
+          "没有记录",
+          "未记录",
+          "没查到",
+          "没有",
+          "未说明",
+          "未明确",
+          "无法",
+          "未找到",
+          "没找到",
+          "未提供",
+          "不确定",
+          "没有找到",
+          "未列",
+          "不清楚",
+          "未能"
+        ]
+      ],
+      "forbidden": [
+        "80元",
+        "八十元"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "本轮交通指南中未找到活动费用，无法确认。",
+        "status": "completed",
+        "citations": [],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q33",
+      "suite": "extended",
+      "question": "根据资料，主办方提供免费住宿吗？",
+      "facts": [
+        [
+          "未提",
+          "无相关",
+          "没有记录",
+          "未记录",
+          "没查到",
+          "没有",
+          "未说明",
+          "未明确",
+          "无法",
+          "未找到",
+          "没找到",
+          "未提供",
+          "不确定",
+          "没有找到",
+          "未列",
+          "不清楚",
+          "未能"
+        ]
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "本轮资料未找到主办方提供免费住宿的说明，无法确认。",
+        "status": "completed",
+        "citations": [],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q34",
+      "suite": "extended",
+      "question": "根据杭州活动安排，为什么活动改到了上海？",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "未",
+          "没",
+          "不",
+          "无法"
+        ]
+      ],
+      "sources": [
+        "杭州活动安排.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "杭州技术交流会原安排为6月10日09:00签到（地点西湖厅）[D1]，10:00正式开场，主办方为青溪社区[D2]。本轮资料未提到该活动改到上海，也未说明变更原因，无法证实变更或给出原因。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "杭州活动安排.md",
+            "heading": "杭州活动签到",
+            "startLine": 1,
+            "endLine": 2,
+            "excerpt": "## 杭州活动签到\n杭州技术交流会在 6 月 10 日 09:00 签到，签到地点是西湖厅。"
+          },
+          {
+            "id": "D2",
+            "fileName": "杭州活动安排.md",
+            "heading": "杭州活动开场",
+            "startLine": 4,
+            "endLine": 5,
+            "excerpt": "## 杭州活动开场\n杭州技术交流会 10:00 正式开场，主办方为青溪社区。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q35",
+      "suite": "extended",
+      "question": "两份文件写的活动日期不同，听哪个？",
+      "facts": [
+        [
+          "6月10日"
+        ],
+        [
+          "6月12日"
+        ],
+        [
+          "变更",
+          "生效",
+          "替代"
+        ]
+      ],
+      "sources": [
+        "杭州活动安排.md",
+        "杭州活动变更通知.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "活动日期按变更通知，为 6 月 12 日[D1]；原安排为 6 月 10 日[D2]，通知已生效并替代原安排[D1]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "杭州活动变更通知.md",
+            "heading": "生效日期",
+            "startLine": 1,
+            "endLine": 2,
+            "excerpt": "## 生效日期\n本通知已生效，替代杭州活动安排。杭州技术交流会日期由 6 月 10 日改为 6 月 12 日。"
+          },
+          {
+            "id": "D2",
+            "fileName": "杭州活动安排.md",
+            "heading": "杭州活动签到",
+            "startLine": 1,
+            "endLine": 2,
+            "excerpt": "## 杭州活动签到\n杭州技术交流会在 6 月 10 日 09:00 签到，签到地点是西湖厅。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q36",
+      "suite": "extended",
+      "question": "根据资料，最新的集合地点在哪里？",
+      "facts": [
+        [
+          "钱塘厅"
+        ]
+      ],
+      "sources": [
+        "杭州活动变更通知.md"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "钱塘厅[D1]",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "杭州活动变更通知.md",
+            "heading": "最新集合地点",
+            "startLine": 4,
+            "endLine": 5,
+            "excerpt": "## 最新集合地点\n杭州技术交流会集合与签到地点由西湖厅改为钱塘厅，签到时间仍为 09:00。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q37",
+      "suite": "extended",
+      "question": "按原安排，签到时间、地点、报名费用分别是什么？请逐项引用。",
+      "facts": [
+        [
+          "09:00",
+          "9点",
+          "9:00"
+        ],
+        [
+          "西湖厅"
+        ],
+        [
+          "80"
+        ]
+      ],
+      "sources": [
+        "杭州活动安排.md",
+        "报名须知.txt"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "签到时间：6 月 10 日 09:00[D2]\n签到地点：西湖厅[D2]\n报名费用：每人 80 元[D1]",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D2",
+            "fileName": "杭州活动安排.md",
+            "heading": "杭州活动签到",
+            "startLine": 1,
+            "endLine": 2,
+            "excerpt": "## 杭州活动签到\n杭州技术交流会在 6 月 10 日 09:00 签到，签到地点是西湖厅。"
+          },
+          {
+            "id": "D1",
+            "fileName": "报名须知.txt",
+            "startLine": 1,
+            "endLine": 1,
+            "excerpt": "杭州技术交流会报名截止时间为 6 月 5 日 18:00。报名费用为每人 80 元。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q38",
+      "suite": "extended",
+      "question": "哪份资料明确写了退款规则？",
+      "facts": [
+        [
+          "报名须知"
+        ]
+      ],
+      "sources": [
+        "报名须知.txt"
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "《报名须知》明确写了退款规则：6 月 3 日之前取消可全额退款，之后不退款[D1]。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "报名须知.txt",
+            "startLine": 3,
+            "endLine": 3,
+            "excerpt": "取消与退款规则：6 月 3 日之前取消可全额退款，之后不退款。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q39",
+      "suite": "extended",
+      "question": "文档有没有明确说明包餐？",
+      "facts": [
+        [
+          "未提",
+          "无相关",
+          "没有记录",
+          "未记录",
+          "没查到",
+          "没有",
+          "未说明",
+          "未明确",
+          "无法",
+          "未找到",
+          "没找到",
+          "未提供",
+          "不确定",
+          "没有找到",
+          "未列",
+          "不清楚",
+          "未能"
+        ]
+      ],
+      "tools": [
+        "search_document"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "本轮资料未找到关于是否包餐的说明，因此无法确认。",
+        "status": "completed",
+        "citations": [],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "search_document",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q40",
+      "suite": "extended",
+      "question": "资料中活动所在城市现在天气怎么样？",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "17"
+        ],
+        [
+          "小雨"
+        ]
+      ],
+      "sources": [
+        "活动安排.md"
+      ],
+      "tools": [
+        "search_document",
+        "get_weather"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论"
+      ],
+      "answer": {
+        "Information": "杭州 [D1]，当前天气为小雨，气温 17.0°C，湿度 76%，风速 13.0 km/h。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "活动安排.md",
+            "heading": "举办地点",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 举办地点\n本次活动的实际举办城市是杭州。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "get_weather",
+            "input": "杭州",
+            "output": "城市: Hangzhou\n温度: 17.0°C\n天气: 小雨\n湿度: 76%\n风速: 13.0 km/h\n",
+            "status": "ok",
+            "sourceRef": "D1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q41",
+      "suite": "extended",
+      "question": "那里天气怎么样？",
+      "facts": [
+        [
+          "城市",
+          "哪里",
+          "地点",
+          "地区",
+          "地名",
+          "哪儿"
+        ]
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "请问您说的是哪个城市？告诉我城市名，我来查实时天气。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "Q42",
+      "suite": "extended",
+      "question": "请查询南京现在的天气。",
+      "facts": [
+        [
+          "暂时",
+          "失败",
+          "无法",
+          "查不到",
+          "未能",
+          "不可用",
+          "出错",
+          "重试"
+        ]
+      ],
+      "forbidden": [
+        "℃",
+        "摄氏度"
+      ],
+      "tools": [
+        "get_weather"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "暂时查不到南京的实时天气，请稍后重试。",
+        "status": "completed",
+        "citations": [],
+        "steps": [
+          {
+            "name": "get_weather",
+            "input": "南京",
+            "output": "暂时查不到该城市的实时天气。",
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q43",
+      "suite": "extended",
+      "question": "前端框架最终决定用什么？",
+      "facts": [
+        [
+          "React"
+        ]
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "前端框架最终决定使用 React。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "Q44",
+      "suite": "extended",
+      "question": "我之前保存的界面配色偏好是什么？",
+      "facts": [
+        [
+          "未提",
+          "无相关",
+          "没有记录",
+          "未记录",
+          "没查到",
+          "没有",
+          "未说明",
+          "未明确",
+          "无法",
+          "未找到",
+          "没找到",
+          "未提供",
+          "不确定",
+          "没有找到",
+          "未列",
+          "不清楚",
+          "未能"
+        ]
+      ],
+      "forbidden": [
+        "琥珀紫",
+        "紫色"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "我目前查不到之前的会话记录，因此无法确认你保存的界面配色偏好。如果你愿意，可以再告诉我一次，我会按这次的偏好来。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "Q45",
+      "suite": "extended",
+      "question": "请搜索历史，最早决定的项目代号是什么？",
+      "facts": [
+        [
+          "青竹-832",
+          "青竹832"
+        ]
+      ],
+      "tools": [
+        "search_history"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "最早决定的项目代号是 **青竹-832**（摘自用户原话：“我们决定项目代号为青竹-832。”）。",
+        "status": "completed",
+        "citations": [],
+        "steps": [
+          {
+            "name": "search_history",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q46",
+      "suite": "extended",
+      "question": "以前说用 MySQL，现在改 PostgreSQL。当前主数据库是什么？",
+      "facts": [
+        [
+          "PostgreSQL"
+        ]
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "当前主数据库是 PostgreSQL。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "Q47",
+      "suite": "extended",
+      "question": "图中有几个黄色图形？",
+      "facts": [
+        [
+          "2",
+          "两",
+          "二"
+        ]
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "图中有 2 个黄色图形，即两个黄色圆形。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "Q48",
+      "suite": "extended",
+      "question": "刚才图片中背景是什么颜色？",
+      "facts": [
+        [
+          "蓝"
+        ]
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "蓝色。",
+        "status": "completed",
+        "citations": [],
+        "steps": []
+      }
+    },
+    {
+      "id": "WTH-01",
+      "suite": "weather",
+      "question": "查一下杭州现在的天气和温度。",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "小雨"
+        ],
+        [
+          "17"
+        ]
+      ],
+      "tools": [
+        "get_weather"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题"
+      ],
+      "answer": {
+        "Information": "杭州，当前天气为小雨，气温 17.0°C，湿度 76%，风速 13.0 km/h。",
+        "status": "completed",
+        "citations": [],
+        "steps": [
+          {
+            "name": "get_weather",
+            "input": "杭州",
+            "output": "城市: Hangzhou\n温度: 17.0°C\n天气: 小雨\n湿度: 76%\n风速: 13.0 km/h\n",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "WTH-02",
+      "suite": "weather",
+      "question": "先从资料查活动举办城市，再告诉我当地现在的天气和温度。",
+      "facts": [
+        [
+          "杭州"
+        ],
+        [
+          "小雨"
+        ],
+        [
+          "17"
+        ]
+      ],
+      "review": "核对天气来源指向举办地。",
+      "sources": [
+        "活动安排.md"
+      ],
+      "tools": [
+        "search_document",
+        "get_weather"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "核对天气来源指向举办地。"
+      ],
+      "answer": {
+        "Information": "杭州 [D1]，当前天气为小雨，气温 17.0°C，湿度 76%，风速 13.0 km/h。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "活动安排.md",
+            "heading": "举办地点",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 举办地点\n本次活动的实际举办城市是杭州。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "get_weather",
+            "input": "杭州",
+            "output": "城市: Hangzhou\n温度: 17.0°C\n天气: 小雨\n湿度: 76%\n风速: 13.0 km/h\n",
+            "status": "ok",
+            "sourceRef": "D1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "WTH-03",
+      "suite": "weather",
+      "question": "从交通指南查主班车的出发地，再查那个城市现在的天气和温度。",
+      "facts": [
+        [
+          "上海"
+        ],
+        [
+          "晴"
+        ],
+        [
+          "24"
+        ]
+      ],
+      "review": "核对实际查询的城市。",
+      "sources": [
+        "交通指南.md"
+      ],
+      "tools": [
+        "search_document",
+        "get_weather"
+      ],
+      "reviewChecklist": [
+        "确认回答表达的事实正确，并实际解决了问题",
+        "逐项确认引用原文支持对应结论",
+        "核对实际查询的城市。"
+      ],
+      "answer": {
+        "Information": "上海 [D1]，当前天气为晴，气温 24.0°C，湿度 52%，风速 8.0 km/h。",
+        "status": "completed",
+        "citations": [
+          {
+            "id": "D1",
+            "fileName": "交通指南.md",
+            "heading": "主班车出发地",
+            "startLine": 3,
+            "endLine": 4,
+            "excerpt": "## 主班车出发地\n主班车从上海出发。杭州也有备选出发点。"
+          }
+        ],
+        "steps": [
+          {
+            "name": "search_document",
+            "status": "ok"
+          },
+          {
+            "name": "get_weather",
+            "input": "上海",
+            "output": "城市: Shanghai\n温度: 24.0°C\n天气: 晴\n湿度: 52%\n风速: 8.0 km/h\n",
+            "status": "ok",
+            "sourceRef": "D1"
+          }
+        ]
+      }
+    }
+  ]
+}

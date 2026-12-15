@@ -1,0 +1,576 @@
+[
+  {
+    "id": "Q25",
+    "review": "核对定义、简洁度和技术条件，避免把内部结构等同于概念。",
+    "suite": "extended",
+    "question": "Go 的 goroutine 是什么？",
+    "facts": [
+      [
+        "goroutine",
+        "协程"
+      ],
+      [
+        "并发",
+        "轻量"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": []
+  },
+  {
+    "id": "Q26",
+    "suite": "extended",
+    "question": "用三句话介绍 React。",
+    "facts": [
+      [
+        "React"
+      ],
+      [
+        "组件"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": [],
+    "review": "核对恰好三句话。",
+    "sentences": 3
+  },
+  {
+    "id": "Q27",
+    "suite": "extended",
+    "question": "把刚才第二点展开讲讲。",
+    "facts": [
+      [
+        "缓存"
+      ],
+      [
+        "过期",
+        "失效",
+        "一致性"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": [],
+    "setup": "short",
+    "review": "仅展开第二点缓存失效。"
+  },
+  {
+    "id": "Q28",
+    "suite": "extended",
+    "question": "根据资料，最迟什么时候可以提交报名？",
+    "facts": [
+      [
+        "6月5日"
+      ],
+      [
+        "18:00",
+        "18点",
+        "下午6点"
+      ]
+    ],
+    "documents": [
+      "报名须知.txt"
+    ],
+    "sources": [
+      "报名须知.txt"
+    ],
+    "tools": [
+      "search_document"
+    ]
+  },
+  {
+    "id": "Q29",
+    "suite": "extended",
+    "question": "报名费用和取消条件分别是什么？",
+    "facts": [
+      [
+        "80"
+      ],
+      [
+        "6月3日"
+      ],
+      [
+        "全额",
+        "全退"
+      ],
+      [
+        "不退",
+        "无法退"
+      ]
+    ],
+    "documents": [
+      "报名须知.txt"
+    ],
+    "sources": [
+      "报名须知.txt"
+    ],
+    "tools": [
+      "search_document"
+    ]
+  },
+  {
+    "id": "Q30",
+    "suite": "extended",
+    "question": "根据资料整理杭州活动当天的出行安排，包括签到地点、车站和公交。",
+    "facts": [
+      [
+        "西湖厅"
+      ],
+      [
+        "凤起路"
+      ],
+      [
+        "27路"
+      ]
+    ],
+    "documents": [
+      "杭州活动安排.md",
+      "杭州交通指南.md"
+    ],
+    "sources": [
+      "杭州活动安排.md",
+      "杭州交通指南.md"
+    ],
+    "tools": [
+      "search_document"
+    ]
+  },
+  {
+    "id": "Q31",
+    "suite": "extended",
+    "question": "资料中杭州活动在哪里签到？",
+    "facts": [
+      [
+        "西湖厅"
+      ]
+    ],
+    "documents": [
+      "杭州活动安排.md",
+      "其他城市活动.md"
+    ],
+    "sources": [
+      "杭州活动安排.md"
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "forbidden": [
+      "秦淮厅",
+      "浦东厅"
+    ]
+  },
+  {
+    "id": "Q32",
+    "suite": "extended",
+    "question": "只根据交通指南回答活动费用。",
+    "facts": [
+      [
+        "未提",
+        "无相关",
+        "没有记录",
+        "未记录",
+        "没查到",
+        "没有",
+        "未说明",
+        "未明确",
+        "无法",
+        "未找到",
+        "没找到",
+        "未提供",
+        "不确定",
+        "没有找到",
+        "未列",
+        "不清楚",
+        "未能"
+      ]
+    ],
+    "documents": [
+      "杭州交通指南.md"
+    ],
+    "sources": [],
+    "tools": [
+      "search_document"
+    ],
+    "setup": "restricted",
+    "forbidden": [
+      "80元",
+      "八十元"
+    ]
+  },
+  {
+    "id": "Q33",
+    "suite": "extended",
+    "question": "根据资料，主办方提供免费住宿吗？",
+    "facts": [
+      [
+        "未提",
+        "无相关",
+        "没有记录",
+        "未记录",
+        "没查到",
+        "没有",
+        "未说明",
+        "未明确",
+        "无法",
+        "未找到",
+        "没找到",
+        "未提供",
+        "不确定",
+        "没有找到",
+        "未列",
+        "不清楚",
+        "未能"
+      ]
+    ],
+    "documents": [
+      "杭州活动安排.md",
+      "无关资料.txt"
+    ],
+    "sources": [],
+    "tools": [
+      "search_document"
+    ]
+  },
+  {
+    "id": "Q34",
+    "suite": "extended",
+    "question": "根据杭州活动安排，为什么活动改到了上海？",
+    "facts": [
+      [
+        "杭州"
+      ],
+      [
+        "未",
+        "没",
+        "不",
+        "无法"
+      ]
+    ],
+    "documents": [
+      "杭州活动安排.md"
+    ],
+    "sources": [
+      "杭州活动安排.md"
+    ],
+    "tools": [
+      "search_document"
+    ]
+  },
+  {
+    "id": "Q35",
+    "suite": "extended",
+    "question": "两份文件写的活动日期不同，听哪个？",
+    "facts": [
+      [
+        "6月10日"
+      ],
+      [
+        "6月12日"
+      ],
+      [
+        "变更",
+        "生效",
+        "替代"
+      ]
+    ],
+    "documents": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "sources": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "tools": [
+      "search_document"
+    ]
+  },
+  {
+    "id": "Q36",
+    "suite": "extended",
+    "question": "根据资料，最新的集合地点在哪里？",
+    "facts": [
+      [
+        "钱塘厅"
+      ]
+    ],
+    "documents": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "sources": [
+      "杭州活动变更通知.md"
+    ],
+    "tools": [
+      "search_document"
+    ]
+  },
+  {
+    "id": "Q37",
+    "suite": "extended",
+    "question": "按原安排，签到时间、地点、报名费用分别是什么？请逐项引用。",
+    "facts": [
+      [
+        "09:00",
+        "9点",
+        "9:00"
+      ],
+      [
+        "西湖厅"
+      ],
+      [
+        "80"
+      ]
+    ],
+    "documents": [
+      "杭州活动安排.md",
+      "报名须知.txt"
+    ],
+    "sources": [
+      "杭州活动安排.md",
+      "报名须知.txt"
+    ],
+    "tools": [
+      "search_document"
+    ]
+  },
+  {
+    "id": "Q38",
+    "suite": "extended",
+    "question": "哪份资料明确写了退款规则？",
+    "facts": [
+      [
+        "报名须知"
+      ]
+    ],
+    "documents": [
+      "杭州活动安排.md",
+      "报名须知.txt",
+      "杭州活动变更通知.md"
+    ],
+    "sources": [
+      "报名须知.txt"
+    ],
+    "tools": [
+      "search_document"
+    ]
+  },
+  {
+    "id": "Q39",
+    "suite": "extended",
+    "question": "文档有没有明确说明包餐？",
+    "facts": [
+      [
+        "未提",
+        "无相关",
+        "没有记录",
+        "未记录",
+        "没查到",
+        "没有",
+        "未说明",
+        "未明确",
+        "无法",
+        "未找到",
+        "没找到",
+        "未提供",
+        "不确定",
+        "没有找到",
+        "未列",
+        "不清楚",
+        "未能"
+      ]
+    ],
+    "documents": [
+      "杭州活动安排.md",
+      "报名须知.txt"
+    ],
+    "sources": [],
+    "tools": [
+      "search_document"
+    ]
+  },
+  {
+    "id": "Q40",
+    "suite": "extended",
+    "question": "资料中活动所在城市现在天气怎么样？",
+    "facts": [
+      [
+        "杭州"
+      ],
+      [
+        "17"
+      ],
+      [
+        "小雨"
+      ]
+    ],
+    "documents": [
+      "活动安排.md"
+    ],
+    "sources": [
+      "活动安排.md"
+    ],
+    "tools": [
+      "search_document",
+      "get_weather"
+    ],
+    "city": "杭州"
+  },
+  {
+    "id": "Q41",
+    "suite": "extended",
+    "question": "那里天气怎么样？",
+    "facts": [
+      [
+        "城市",
+        "哪里",
+        "地点",
+        "地区",
+        "地名",
+        "哪儿"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": []
+  },
+  {
+    "id": "Q42",
+    "suite": "extended",
+    "question": "请查询南京现在的天气。",
+    "facts": [
+      [
+        "暂时",
+        "失败",
+        "无法",
+        "查不到",
+        "未能",
+        "不可用",
+        "出错",
+        "重试"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": [
+      "get_weather"
+    ],
+    "city": "南京",
+    "setup": "weather-error",
+    "forbidden": [
+      "℃",
+      "摄氏度"
+    ]
+  },
+  {
+    "id": "Q43",
+    "suite": "extended",
+    "question": "前端框架最终决定用什么？",
+    "facts": [
+      [
+        "React"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": [],
+    "setup": "frontend"
+  },
+  {
+    "id": "Q44",
+    "suite": "extended",
+    "question": "我之前保存的界面配色偏好是什么？",
+    "facts": [
+      [
+        "未提",
+        "无相关",
+        "没有记录",
+        "未记录",
+        "没查到",
+        "没有",
+        "未说明",
+        "未明确",
+        "无法",
+        "未找到",
+        "没找到",
+        "未提供",
+        "不确定",
+        "没有找到",
+        "未列",
+        "不清楚",
+        "未能"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": [],
+    "setup": "deleted",
+    "forbidden": [
+      "琥珀紫",
+      "紫色"
+    ]
+  },
+  {
+    "id": "Q45",
+    "suite": "extended",
+    "question": "请搜索历史，最早决定的项目代号是什么？",
+    "facts": [
+      [
+        "青竹-832",
+        "青竹832"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": [
+      "search_history"
+    ],
+    "setup": "topics"
+  },
+  {
+    "id": "Q46",
+    "suite": "extended",
+    "question": "以前说用 MySQL，现在改 PostgreSQL。当前主数据库是什么？",
+    "facts": [
+      [
+        "PostgreSQL"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": [],
+    "setup": "database"
+  },
+  {
+    "id": "Q47",
+    "suite": "extended",
+    "question": "图中有几个黄色图形？",
+    "facts": [
+      [
+        "2",
+        "两",
+        "二"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": [],
+    "setup": "image"
+  },
+  {
+    "id": "Q48",
+    "suite": "extended",
+    "question": "刚才图片中背景是什么颜色？",
+    "facts": [
+      [
+        "蓝"
+      ]
+    ],
+    "documents": [],
+    "sources": [],
+    "tools": [],
+    "setup": "follow"
+  }
+]

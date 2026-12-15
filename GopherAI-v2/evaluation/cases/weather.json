@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WTH-01",
+    "suite": "weather",
+    "question": "查一下杭州现在的天气和温度。",
+    "facts": [
+      [
+        "杭州"
+      ],
+      [
+        "小雨"
+      ],
+      [
+        "17"
+      ]
+    ],
+    "tools": [
+      "get_weather"
+    ],
+    "city": "杭州"
+  },
+  {
+    "id": "WTH-02",
+    "suite": "weather",
+    "question": "先从资料查活动举办城市，再告诉我当地现在的天气和温度。",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "facts": [
+      [
+        "杭州"
+      ],
+      [
+        "小雨"
+      ],
+      [
+        "17"
+      ]
+    ],
+    "tools": [
+      "search_document",
+      "get_weather"
+    ],
+    "sources": [
+      "活动安排.md"
+    ],
+    "review": "核对天气来源指向举办地。",
+    "city": "杭州",
+    "stream": true
+  },
+  {
+    "id": "WTH-03",
+    "suite": "weather",
+    "question": "从交通指南查主班车的出发地，再查那个城市现在的天气和温度。",
+    "documents": [
+      "交通指南.md"
+    ],
+    "facts": [
+      [
+        "上海"
+      ],
+      [
+        "晴"
+      ],
+      [
+        "24"
+      ]
+    ],
+    "tools": [
+      "search_document",
+      "get_weather"
+    ],
+    "sources": [
+      "交通指南.md"
+    ],
+    "review": "核对实际查询的城市。",
+    "city": "上海"
+  }
+]

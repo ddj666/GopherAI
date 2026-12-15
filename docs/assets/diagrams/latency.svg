@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 315" font-family="Microsoft YaHei,sans-serif" font-size="17" fill="#173451">
+<title>首段正文等待中位数 · ms</title><rect width="850" height="315" fill="#f4f8fb" rx="15"/><text x="26" y="43" font-size="23" font-weight="bold">首段正文等待中位数 · ms</text>
+<text x="26" y="87">普通流式 · 优化前</text><rect x="214" y="70" height="21" width="277.88" rx="4" fill="#637791"/><text x="753" y="87">855</text>
+<text x="26" y="135">普通流式 · 优化后</text><rect x="214" y="118" height="21" width="159.25" rx="4" fill="#137972"/><text x="753" y="135">490</text>
+<text x="26" y="183">资料与天气 · 优化前</text><rect x="214" y="166" height="21" width="488.48" rx="4" fill="#637791"/><text x="753" y="183">1503</text>
+<text x="26" y="231">资料与天气 · 优化后</text><rect x="214" y="214" height="21" width="241.47" rx="4" fill="#137972"/><text x="753" y="231">743</text>
+<text x="26" y="287" font-size="15">综合性能对照 · 每组 10 个场景 × 5 次，预热不计入样本</text></svg>

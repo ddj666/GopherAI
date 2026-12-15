@@ -1,0 +1,72 @@
+[
+  {
+    "id": "CIT-01",
+    "suite": "citation",
+    "question": "出发地和举办地分别在哪？请分别引用对应资料。",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "facts": [
+      [
+        "杭州"
+      ],
+      [
+        "上海"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "review": "举办地由《活动安排》支持，出发地由《交通指南》支持。"
+  },
+  {
+    "id": "CIT-02",
+    "suite": "citation",
+    "question": "报名至少要多少岁？请引用报名说明。",
+    "documents": [
+      "报名说明.md"
+    ],
+    "facts": [
+      [
+        "18",
+        "十八"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "报名说明.md"
+    ],
+    "review": "摘录应写明年满十八周岁。"
+  },
+  {
+    "id": "CIT-03",
+    "suite": "citation",
+    "question": "按资料说明杭州是举办地还是交通备选出发城市，并引用支持举办地的原文。",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "facts": [
+      [
+        "杭州"
+      ],
+      [
+        "举办"
+      ]
+    ],
+    "tools": [
+      "search_document"
+    ],
+    "sources": [
+      "活动安排.md"
+    ],
+    "review": "包含杭州的交通备选信息不能证明举办地。"
+  }
+]

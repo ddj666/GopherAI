@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 315" font-family="Microsoft YaHei,sans-serif" font-size="17" fill="#173451">
+<title>资源消耗降幅 · %</title><rect width="850" height="315" fill="#f4f8fb" rx="15"/><text x="26" y="43" font-size="23" font-weight="bold">资源消耗降幅 · %</text>
+<text x="26" y="87">模型调用</text><rect x="214" y="70" height="21" width="196.73" rx="4" fill="#137972"/><text x="753" y="87">22.7%</text>
+<text x="26" y="135">SQL 查询</text><rect x="214" y="118" height="21" width="239.20" rx="4" fill="#137972"/><text x="753" y="135">27.6%</text>
+<text x="26" y="183">输入 Token</text><rect x="214" y="166" height="21" width="501.80" rx="4" fill="#137972"/><text x="753" y="183">57.9%</text>
+<text x="26" y="231">输出 Token</text><rect x="214" y="214" height="21" width="240.93" rx="4" fill="#137972"/><text x="753" y="231">27.8%</text>
+<text x="26" y="287" font-size="15">综合性能对照 · 每组 10 个场景 × 5 次，预热不计入样本</text></svg>

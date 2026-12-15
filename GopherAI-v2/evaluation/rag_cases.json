@@ -1,0 +1,362 @@
+[
+  {
+    "id": "RAG-001",
+    "query": "活动地点",
+    "strategy": "relevance",
+    "documents": [
+      "活动安排.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "活动安排.md",
+        "sectionKey": "举办地点",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-002",
+    "query": "14：30 开始",
+    "strategy": "relevance",
+    "documents": [
+      "活动安排.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "活动安排.md",
+        "sectionKey": "开始时间",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-003",
+    "query": "年满十八周岁",
+    "strategy": "relevance",
+    "documents": [
+      "报名说明.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "报名说明.md",
+        "sectionKey": "报名资格",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-004",
+    "query": "最近车站",
+    "strategy": "relevance",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "交通指南.md",
+        "sectionKey": "最近车站",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-005",
+    "query": "主班车 出发地",
+    "strategy": "relevance",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "交通指南.md",
+        "sectionKey": "主班车出发地",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-006",
+    "query": "活动举办城市 报名截止时间",
+    "strategy": "coverage",
+    "documents": [
+      "活动安排.md",
+      "报名说明.md",
+      "活动变更通知.md",
+      "交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "活动安排.md",
+        "sectionKey": "举办地点",
+        "relevance": 3
+      },
+      {
+        "fileName": "报名说明.md",
+        "sectionKey": "报名截止日期",
+        "relevance": 3
+      },
+      {
+        "fileName": "活动变更通知.md",
+        "sectionKey": "最新报名截止日期",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-007",
+    "query": "举办城市 出发城市 报名截止日期",
+    "strategy": "coverage",
+    "documents": [
+      "活动安排.md",
+      "报名说明.md",
+      "交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "活动安排.md",
+        "sectionKey": "举办地点",
+        "relevance": 3
+      },
+      {
+        "fileName": "交通指南.md",
+        "sectionKey": "主班车出发地",
+        "relevance": 3
+      },
+      {
+        "fileName": "报名说明.md",
+        "sectionKey": "报名截止日期",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-008",
+    "query": "举办城市 出发城市 报名截止日期",
+    "strategy": "relevance",
+    "documents": [
+      "活动安排.md",
+      "报名说明.md",
+      "交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "活动安排.md",
+        "sectionKey": "举办地点",
+        "relevance": 3
+      },
+      {
+        "fileName": "交通指南.md",
+        "sectionKey": "主班车出发地",
+        "relevance": 3
+      },
+      {
+        "fileName": "报名说明.md",
+        "sectionKey": "报名截止日期",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-009",
+    "query": "活动几点开始 最近车站",
+    "strategy": "coverage",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "活动安排.md",
+        "sectionKey": "开始时间",
+        "relevance": 3
+      },
+      {
+        "fileName": "交通指南.md",
+        "sectionKey": "最近车站",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-010",
+    "query": "最新 报名截止日期",
+    "strategy": "relevance",
+    "documents": [
+      "活动安排.md",
+      "报名说明.md",
+      "活动变更通知.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "活动变更通知.md",
+        "sectionKey": "最新报名截止日期",
+        "relevance": 3
+      },
+      {
+        "fileName": "报名说明.md",
+        "sectionKey": "报名截止日期",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "RAG-011",
+    "query": "报名截止日期 12 月 22 日",
+    "strategy": "coverage",
+    "documents": [
+      "报名说明.md",
+      "活动变更通知.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "活动变更通知.md",
+        "sectionKey": "最新报名截止日期",
+        "relevance": 3
+      },
+      {
+        "fileName": "报名说明.md",
+        "sectionKey": "报名截止日期",
+        "relevance": 2
+      }
+    ]
+  },
+  {
+    "id": "RAG-012",
+    "query": "杭州 出发地 举办地点",
+    "strategy": "coverage",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "活动安排.md",
+        "sectionKey": "举办地点",
+        "relevance": 3
+      },
+      {
+        "fileName": "交通指南.md",
+        "sectionKey": "主班车出发地",
+        "relevance": 2
+      }
+    ]
+  },
+  {
+    "id": "RAG-013",
+    "query": "凤起路",
+    "strategy": "relevance",
+    "documents": [
+      "交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "交通指南.md",
+        "sectionKey": "最近车站",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-014",
+    "query": "举办地点",
+    "strategy": "coverage",
+    "documents": [
+      "活动安排.md",
+      "检索资料副本.md",
+      "交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "活动安排.md",
+        "sectionKey": "举办地点",
+        "relevance": 3,
+        "evidenceKey": "location"
+      },
+      {
+        "fileName": "检索资料副本.md",
+        "sectionKey": "举办地点",
+        "relevance": 3,
+        "evidenceKey": "location"
+      }
+    ]
+  },
+  {
+    "id": "RAG-015",
+    "query": "API 限额 120",
+    "strategy": "relevance",
+    "documents": [
+      "技术验收资料.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "技术验收资料.md",
+        "sectionKey": "API 说明",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-016",
+    "query": "技术代号 QA-17",
+    "strategy": "relevance",
+    "documents": [
+      "技术验收资料.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "技术验收资料.md",
+        "sectionKey": "QA-17",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-017",
+    "query": "2026年12月20日 核对时间",
+    "strategy": "coverage",
+    "documents": [
+      "技术验收资料.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "技术验收资料.md",
+        "sectionKey": "核对时间",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-018",
+    "query": "活动联系人电话号码",
+    "strategy": "coverage",
+    "documents": [
+      "活动安排.md",
+      "报名说明.md",
+      "交通指南.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-019",
+    "query": "火星探测器轨道",
+    "strategy": "relevance",
+    "documents": [
+      "活动安排.md",
+      "报名说明.md",
+      "活动变更通知.md",
+      "交通指南.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-020",
+    "query": "OAuth 授权流程",
+    "strategy": "relevance",
+    "documents": [
+      "技术验收资料.md"
+    ],
+    "relevantSections": []
+  }
+]

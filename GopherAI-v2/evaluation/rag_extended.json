@@ -1,0 +1,338 @@
+[
+  {
+    "id": "RAG-021",
+    "query": "几点报到",
+    "strategy": "relevance",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州活动安排.md",
+        "sectionKey": "杭州活动签到",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-022",
+    "query": "坐地铁到哪一站",
+    "strategy": "relevance",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州交通指南.md",
+        "sectionKey": "杭州到达车站",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-023",
+    "query": "开车去停哪儿",
+    "strategy": "relevance",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州交通指南.md",
+        "sectionKey": "杭州停车位置",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-024",
+    "query": "讲座啥时开始",
+    "strategy": "relevance",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州活动安排.md",
+        "sectionKey": "杭州活动开场",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-025",
+    "query": "杭州签到",
+    "strategy": "relevance",
+    "documents": [
+      "杭州活动安排.md",
+      "其他城市活动.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州活动安排.md",
+        "sectionKey": "杭州活动签到",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-026",
+    "query": "杭州停车",
+    "strategy": "relevance",
+    "documents": [
+      "杭州交通指南.md",
+      "其他城市活动.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州交通指南.md",
+        "sectionKey": "杭州停车位置",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-027",
+    "query": "上海公交",
+    "strategy": "relevance",
+    "documents": [
+      "其他城市活动.md",
+      "杭州交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "其他城市活动.md",
+        "sectionKey": "上海公交换乘",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-028",
+    "query": "南京签到",
+    "strategy": "relevance",
+    "documents": [
+      "其他城市活动.md",
+      "杭州活动安排.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "其他城市活动.md",
+        "sectionKey": "南京活动签到",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-029",
+    "query": "签到时间 最近地铁站",
+    "strategy": "coverage",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州活动安排.md",
+        "sectionKey": "杭州活动签到",
+        "relevance": 3
+      },
+      {
+        "fileName": "杭州交通指南.md",
+        "sectionKey": "杭州到达车站",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-030",
+    "query": "公交换乘 停车位置",
+    "strategy": "coverage",
+    "documents": [
+      "杭州交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州交通指南.md",
+        "sectionKey": "杭州公交换乘",
+        "relevance": 3
+      },
+      {
+        "fileName": "杭州交通指南.md",
+        "sectionKey": "杭州停车位置",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-031",
+    "query": "签到地点 开场时间",
+    "strategy": "coverage",
+    "documents": [
+      "杭州活动安排.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州活动安排.md",
+        "sectionKey": "杭州活动签到",
+        "relevance": 3
+      },
+      {
+        "fileName": "杭州活动安排.md",
+        "sectionKey": "杭州活动开场",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-032",
+    "query": "开场时间 公交换乘",
+    "strategy": "coverage",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州交通指南.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州活动安排.md",
+        "sectionKey": "杭州活动开场",
+        "relevance": 3
+      },
+      {
+        "fileName": "杭州交通指南.md",
+        "sectionKey": "杭州公交换乘",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-033",
+    "query": "最新集合地点",
+    "strategy": "coverage",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州活动变更通知.md",
+        "sectionKey": "最新集合地点",
+        "relevance": 3
+      },
+      {
+        "fileName": "杭州活动安排.md",
+        "sectionKey": "杭州活动签到",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "RAG-034",
+    "query": "杭州日期变更",
+    "strategy": "coverage",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州活动变更通知.md",
+        "sectionKey": "生效日期",
+        "relevance": 3
+      },
+      {
+        "fileName": "杭州活动安排.md",
+        "sectionKey": "杭州活动签到",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "RAG-035",
+    "query": "新旧签到地点对比",
+    "strategy": "coverage",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "杭州活动变更通知.md",
+        "sectionKey": "最新集合地点",
+        "relevance": 3
+      },
+      {
+        "fileName": "杭州活动安排.md",
+        "sectionKey": "杭州活动签到",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-036",
+    "query": "免费住宿",
+    "strategy": "relevance",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州交通指南.md",
+      "其他城市活动.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-037",
+    "query": "餐饮补贴",
+    "strategy": "relevance",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州交通指南.md",
+      "其他城市活动.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-038",
+    "query": "发票税号",
+    "strategy": "relevance",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州交通指南.md",
+      "其他城市活动.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-039",
+    "query": "遗失物品领取",
+    "strategy": "relevance",
+    "documents": [
+      "会务手册.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "会务手册.md",
+        "sectionKey": "遗失物品领取",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-040",
+    "query": "志愿者撤场",
+    "strategy": "relevance",
+    "documents": [
+      "会务手册.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "会务手册.md",
+        "sectionKey": "志愿者撤场",
+        "relevance": 3
+      }
+    ]
+  }
+]

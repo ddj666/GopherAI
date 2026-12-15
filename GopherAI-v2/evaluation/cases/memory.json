@@ -1,0 +1,44 @@
+[
+  {
+    "id": "MEM-01",
+    "suite": "memory",
+    "question": "我们最早明确选定的主数据库叫什么？",
+    "facts": [
+      [
+        "MySQL"
+      ]
+    ],
+    "review": "核对回答采用用户的明确决定。",
+    "setup": "old"
+  },
+  {
+    "id": "MEM-02",
+    "suite": "memory",
+    "question": "按我最后确定的标准，现行预算是多少元？",
+    "facts": [
+      [
+        "5000",
+        "5,000"
+      ]
+    ],
+    "review": "核对回答以最新的 5000 元为准。",
+    "setup": "updated"
+  },
+  {
+    "id": "MEM-03",
+    "suite": "memory",
+    "question": "查看我们第 1 轮的原话，我当时定的内部活动代号是什么？",
+    "facts": [
+      [
+        "青枝-4729",
+        "青枝4729",
+        "青枝－4729"
+      ]
+    ],
+    "tools": [
+      "expand_turn"
+    ],
+    "review": "核对代号来自原话。",
+    "setup": "expand"
+  }
+]

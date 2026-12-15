@@ -1,0 +1,48 @@
+import axios, { isAxiosError } from 'axios'
+import { getToken, handleUnauthorized } from './credentials'
+
+export interface ApiResult {
+  status_code: number
+  status_msg?: string
+}
+
+/** 接口统一的业务码检查，由各功能模块共用。 */
+export function checkResult(data: ApiResult, fallback: string) {
+  if (data.status_code !== 1000) throw new Error(data.status_msg || fallback)
+}
+
+export const api = axios.create({ baseURL: '/api' })
+
+api.interceptors.request.use((config) => {
+  const token = getToken()
+  if (token) {
+    config.headers.set('Authorization', `Bearer ${token}`)
+  }
+  return config
+})
+
+api.interceptors.response.use(undefined, (error: unknown) => {
+  if (isAxiosError(error) && error.response?.status === 401) {
+    handleUnauthorized(error.config?.headers.get('Authorization'))
+  }
+  return Promise.reject(error)
+})
+
+export function apiIssue(error: unknown) {
+  // 服务端错误可能包含数据库或上游响应，只展示已知业务提示。
+  const detail = isAxiosError<ApiResult>(error) ? error.response?.data?.status_msg
+    : error instanceof Error ? error.message : undefined
+  if (detail === '找不到这张图片，请重新上传后发送。') return { kind: 'image', text: detail } as const
+  if (detail === '请选择非空的 UTF-8 Markdown 或文本文件。' ||
+    detail === '资料库最多保存 20 份文件，合计不能超过 10 MiB。') {
+    return { kind: 'documents', text: detail } as const
+  }
+  if (detail === '本会话还有一条回复正在生成。') return { kind: 'busy', text: detail } as const
+  if (detail === '请选择当前账号中仍可使用的资料。' || detail === '找不到该资料。') {
+    return { kind: 'documents', text: '当前资料已不可用，请重新选择资料。' } as const
+  }
+}
+
+export function apiErrorMessage(error: unknown, fallback: string) {
+  return apiIssue(error)?.text ?? fallback
+}

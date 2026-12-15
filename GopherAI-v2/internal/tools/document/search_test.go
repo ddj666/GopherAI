@@ -1,0 +1,49 @@
+package document
+
+import (
+	"GopherAI/internal/agent/citation"
+	"GopherAI/internal/agent/tool"
+	"GopherAI/internal/data/rag"
+	"GopherAI/model"
+	"strings"
+	"testing"
+)
+
+func TestDocumentSearchRetryAndCitations(t *testing.T) {
+	text := "活动地点在杭州。\n\n" + strings.Repeat("背景资料", 600)
+	references := citation.New([]uint{1, 2})
+	lookup := Search{
+		ids:   []uint{1, 2},
+		names: []tool.DocumentName{{1, "活动.md"}, {2, "交通.txt"}},
+		snapshots: map[uint]rag.Snapshot{
+			1: {Document: model.Document{ID: 1, FileName: "活动.md"}, Sections: rag.Split(text, true)},
+			2: {Document: model.Document{ID: 2, FileName: "交通.txt"}, Sections: rag.Split("最近车站是西门站。", false)},
+		},
+		record: references.Add,
+	}
+	if result := lookup.Execute(t.Context(), Query{Text: "有机化学", Strategy: rag.Coverage}); result.Status != "no_match" || len(result.Files) != 2 {
+		t.Fatalf("first search should miss: %+v", result)
+	}
+	result := lookup.Execute(t.Context(), Query{Text: "活动地点", IDs: []uint{1}, Strategy: rag.Relevance})
+	if result.Status != "ok" || len(result.Documents) != 1 || result.Documents[0].ID != "D1" {
+		t.Fatalf("retry did not recover the original evidence: %+v", result)
+	}
+	other := lookup.Execute(t.Context(), Query{Text: "最近车站", IDs: []uint{2}, Strategy: rag.Relevance})
+	if other.Status != "ok" || len(other.Documents) != 1 || other.Documents[0].ID != "D2" {
+		t.Fatalf("different files at the same section position must have distinct references: %+v", other)
+	}
+	denied := lookup.Execute(t.Context(), Query{Text: "活动地点", IDs: []uint{9}, Strategy: rag.Relevance})
+	if denied.Status != "out_of_scope" || len(denied.Documents) != 0 {
+		t.Fatalf("out-of-scope documents must never be searched: %+v", denied)
+	}
+	citations := references.Sources("活动在杭州。【D1】 [D99] [D1] [D2]")
+	if len(citations) != 2 || citations[0].FileName != "活动.md" || citations[0].Excerpt != "活动地点在杭州。" || citations[1].DocumentID != 2 {
+		t.Fatalf("saved citations must be verified, unique, and use original text: %+v", citations)
+	}
+
+	references.RecordWeather("杭州", "D1")
+	citations = references.Sources("杭州当前气温 19 度。")
+	if len(citations) != 1 || citations[0].DocumentID != 1 {
+		t.Fatalf("weather evidence must use a retrieved passage matching the reported city: %+v", citations)
+	}
+}

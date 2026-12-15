@@ -1,0 +1,28 @@
+node_modules/
+dist/
+*.local
+.env
+.env.*
+!.env.example
+**/config/config.toml
+*.log
+*.sql.gz
+*.dump
+*.bak
+backup/
+backups/
+uploads/
+# 本机调试用的探针脚本与合成数据，不纳入仓库（容器通过本机挂载使用）
+.g2/
+
+# 私人资料、本地凭证和临时报告
+/简历/
+*.docx
+*.pem
+*.key
+*.p12
+*.pfx
+/GopherAI-v2/vue-frontend/
+/GopherAI-v2/*-baseline.json
+/GopherAI-v2/*-current.json
+/GopherAI-v2/ai-eval-*.json

@@ -1,0 +1,107 @@
+# GopherAI V2 架构
+
+2026-12-15 更新，明确稳定版的数据关系、并发保护和部署边界。
+
+## 架构设计
+
+主服务采用模块化单体。天气 MCP 单独启动，便于独立替换天气来源和执行固定数据评测。
+
+![系统架构](assets/diagrams/architecture.svg)
+
+## 四层如何协作
+
+GopherAI V2 的 Go 后端采用模块化单体架构。**数据层和模型层并列**。编排层决定何时读取历史、调用模型、执行工具和保存回答。天气 MCP 由天气工具调用。
+
+```text
+接入层      React · Gin · HTTP / SSE
+                       │
+编排层      application 服务 · Agent Runtime · 工具
+                ┌──────┴──────┐
+数据层      MySQL · RAG       模型层  EINO · DeepSeek
+```
+
+查看聊天历史时，应用服务只需查询数据层。提问涉及文档时，Agent 先请求模型选择工具，文档工具在本轮允许的范围内读取段落并运行 RAG，再将结果交给模型。离线 RAG 评测可直接运行检索算法，无需连接模型。
+
+### 代码入口
+
+| 职责 | 当前代码 | 处理内容 |
+| --- | --- | --- |
+| 接入 | `react-frontend`、`internal/transport/httpapi` | React 展示消息、进度和引用。Gin 校验身份与请求并返回 JSON 或 SSE。 |
+| 应用初始化 | `main.go`、`internal/app` | 加载配置，启动 MySQL、队列消费者和图片清理，组装应用服务和 HTTP 路由。 |
+| 问答编排 | `internal/application/chat` | 准备问答事务、构建上下文、保存记忆快照、执行 Agent、落库结果和停止。 |
+| 会话与历史 | `internal/application/session`、`internal/application/history` | 会话列表、标题、资料范围；历史分页、定位与搜索。 |
+| 资料与图片 | `internal/application/document`、`internal/application/image` | 上传校验、资料库上限、段落缓存与检索读取；历史图片描述。 |
+| 记忆与账号 | `internal/application/memory`、`internal/application/user` | 用户维护的事项，删除后唤醒后台快照清理；登录校验与令牌签发。 |
+| 上下文与记忆 | `internal/agent/prompt`、`internal/agent/history`、`internal/agent/memory` | 统一构建历史、图片、摘要与记忆，通过传入的读取接口取得数据。 |
+| Agent | `internal/agent/runtime`、`internal/agent/loop`、`internal/agent/citation` | 接收模型及本轮工具，执行工具循环，生成答案并校验普通和流式引用。 |
+| 工具注册与实现 | `internal/agent/tool`、`internal/tools` | 固定顺序注册文档、天气、历史展开、历史搜索和图片描述。各工具负责参数校验、进度文案和结果摘要。 |
+| 公共业务类型 | `internal/domain` | 问答状态、工具步骤、进度、原文引用、资料上限、记忆规则与身份校验；`internal/domain/storage` 定义与数据库无关的公共存储错误。 |
+| 数据 | `internal/data/mysql`、`internal/data/rag`、`common/mysql`、`model` | 会话列表、历史分页及搜索、问答事务、资料范围与清理、模型历史查询、摘要与记忆存储、关键词检索、数据库连接和数据表。 |
+| 模型 | `internal/llm`、`internal/llm/deepseek` | 唯一的模型创建入口，DeepSeek Flash 客户端只在装配处引用，并记录各生成阶段的 Token。 |
+| 外部服务 | `internal/integration/mcp`、`common/mcp`、`common/rabbitmq` | 连接天气 MCP 并向上游查询实时信息；消费外部生产者的 `Message` 队列。 |
+| 评测与维护 | `cmd/ai-eval`、`cmd/memory-migrate`、`evaluation` | 固定 AI 用例使用实际聊天入口。离线 RAG 直接调用检索算法。维护命令检查并修复历史记忆的逻辑编号。 |
+
+## 一次问答
+
+1. React 发出请求，Go 验证登录身份，在事务中保存用户问题和本轮资料范围，然后注册生成任务。
+2. 问答服务读取较早的可见对话、摘要和记忆，构建模型上下文。摘要不可用时按消息记录回读原文；资料范围变化导致旧摘要失效时，后台按当前允许的历史重建摘要。重试旧问题时，以原问题编号和时间为界。
+3. 本轮实际注入的结构化记忆在模型调用之前写入 `chat_turns.memory_snapshot`，写入失败时本轮不调用模型，问答标记失败并允许重试。快照带格式版本：没有注入记忆时写入空列表，尚未建立时记录 `-1`，重新生成先补建快照再回答。版本 0 也是有效版本。恢复已保存快照时，在同一可重复读事务中读取事项状态和会话版本。首次生成和重新生成均在调用模型前锁定会话核对版本，版本变化时剔除失效项。首次保存写入过滤后的快照，重新生成只调整本轮模型输入，历史内容由清理任务处理。
+4. Agent 调用模型判断工具。文档工具从允许的资料里取得原文，天气工具使用核对后的城市。工具结果、去重缓存和引用编号只用于当前问答。循环从注册表取得工具，统一处理执行额度、取消和结果回传。新增普通工具时实现并注册一个工具即可。
+5. Agent 生成并返回答案、引用和用量，通过事件交付进度、工具结果和流式正文。Go 保存结果并确认完成。普通请求返回完整答案，流式请求逐段发送正文，保存成功后发送完成事件。
+
+Go 启动时创建一个生成任务管理器，发送、停止和进度查询共同使用它。运行中的任务按账号、请求编号和执行编号查找。重新生成沿用原请求编号，客户端为新执行分配新编号。停止和最终保存依次处理，成功提交后状态固定。停止时保存已生成的流式正文和步骤。任务退出时移除内存记录，断线后按请求编号读取 MySQL 中的结果。
+
+2026-12-14 更新，明确历史记忆缺少逻辑编号时的使用范围。普通与流式聊天共用 Agent 记忆选择。只有逻辑编号非空且符合资料范围的有效事项参与排序。空串和纯空白编号的事项保留在数据库和管理列表中，不进入本轮结构化记忆、关联资料或新快照。聊天原文、历史搜索和文档检索独立处理。
+
+问答仓储在创建、重试和保存回复的事务里更新消息、问答状态和会话版本。模型在事务外运行。摘要与结构化记忆共用写入事务，提交前核对会话的记忆版本和摘要版本；资料范围变化、用户手动增删改记忆会提升相应版本，晚到的后台结果会被放弃。记忆以逻辑编号区分同名事项的不同生命周期，删除对整组生效，旧问答快照按编号过滤已删除内容。删除记忆时在同一个事务里写入一条清理任务，后台按游标分批把该事项从历史快照中移除，服务重启后继续处理未完成的任务；历史数据的编号补齐由启动迁移按会话事务完成，维护命令仅在唯一有效记录与旧版本的归属明确时合并冲突编号。同名连续删除保留各自编号。归属不明或改写涉及未完成清理任务时保留原记录并报告 Unresolved。摘要失败只记录失败时间和所属摘要版本，同一版本的失败在 10 分钟内不再请求摘要模型。历史查找、展开和图片追问共用本轮的账号、会话与消息边界。重试与资料切换的具体行为见 [记忆读取和更新](technical-overview.md#结构化记忆)。
+
+[本地启动和接口](implementation-plan.md) · [上下文、RAG 与引用](technical-overview.md) · [验收清单](acceptance.md) · [AI 评测](ai-evaluation.md)
+
+## 依赖如何传入
+
+| 操作 | 依赖与实现 |
+| --- | --- |
+| 模型 | [唯一入口](../GopherAI-v2/internal/llm/provider.go) 定义 `ModelProvider`。[应用组装](../GopherAI-v2/internal/app/dependencies.go) 用 `llm.ProviderFunc(deepseek.NewChatModel)` 创建一次，再分别交给聊天、摘要器和图片描述器。三种场景都能替换为模拟模型，不需要真实 Key。 |
+| 聊天生成 | [应用组装](../GopherAI-v2/internal/app/dependencies.go) 把 `TurnStore`、文档服务、图片服务、任务管理器和上下文构建器传给 [chat.Service](../GopherAI-v2/internal/application/chat/service.go)。[每轮执行](../GopherAI-v2/internal/application/chat/agent.go) 单独创建工具集合和引用记录。 |
+| 摘要与上下文 | [上下文构建](../GopherAI-v2/internal/application/chat/context.go) 接收 `ContextStore`（`prompt.Store` + `memory.Store`）。[摘要器](../GopherAI-v2/internal/agent/memory/summarizer.go) 与[图片描述](../GopherAI-v2/internal/tools/image/describe.go) 都通过模型入口在每次调用时创建实例。 |
+| 问答与文档 | [问答事务](../GopherAI-v2/internal/data/mysql/turn.go) 在数据层实现，由 `mysql.ChatStore` 提供。[文档服务](../GopherAI-v2/internal/application/document/service.go) 只依赖自己声明的 `Repository`，[数据库实现](../GopherAI-v2/internal/data/mysql/document.go) 负责事务、配额检查与清理，服务自身不再执行 SQL。[检索算法](../GopherAI-v2/internal/data/rag/search.go) 只使用传入的文档快照。 |
+| 会话、历史、记忆、账号 | 各自在应用包内声明窄接口（`session.Store`、`history.Store`、`memory.Store`、`user.Repository`），由数据层的 `ChatStore`、`MemoryStore`、`UserStore` 实现；应用层不再持有 GORM 连接。 |
+| 数据库错误 | 数据层把 MySQL 驱动错误统一转换为 `internal/domain/storage` 的公共错误：可立即补试的临时故障标记为 `storage.ErrTemporary`，重复的问答请求标记为 `chat.ErrDuplicateTurn`，其余错误保留原始内容。应用层只按业务策略决定是否补试，不再识别数据库类型。[错误转换](../GopherAI-v2/internal/data/mysql/errors.go) |
+
+应用从 `main.go` 接收退出信号。[HTTP 服务](../GopherAI-v2/internal/app/shutdown.go) 最多等待在途请求 135 秒，超时后关闭连接。图片清理任务随应用上下文取消，退出时等待清理任务结束，并释放后台摘要、天气 MCP、RabbitMQ 和 MySQL 资源。评测使用同一个 HTTP 组装入口，独立接入评测数据库与天气服务。
+
+React 的 `pages/ChatPage.tsx` 组合会话侧栏、页头、消息列表、输入区和工具栏。`features/chat/hooks/useChat.ts` 按会话集中保存消息。搜索附近消息使用独立窗口，历史滚动由 `useHistoryScroll` 管理。登录、资料、记忆、搜索、引用和图片分别有自己的功能目录。 [页面意图与操作](acceptance.md#页面意图卡)
+
+## 数据存储关系
+
+图示业务归属，连线不代表物理外键。问答记录关联问题、回复、资料范围与记忆快照，引用保留当时的原文摘录。
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : owns
+    sessions ||--o{ messages : contains
+    sessions ||--o{ chat_turns : tracks
+    sessions ||--o{ session_documents : selects
+    users ||--o{ documents : uploads
+    documents ||--o{ session_documents : scopes
+    documents ||--o{ document_sections : contains
+    users ||--o{ chat_images : uploads
+    sessions ||--o{ image_assets : references
+    sessions ||--o| session_summaries : summarizes
+    sessions ||--o{ session_memories : remembers
+    sessions ||--o{ memory_snapshot_cleanup_jobs : schedules
+```
+
+## 并发与数据一致性
+
+- 账号和 requestId 标识一次提问，executionId 区分执行尝试。停止和正常完成竞争终态，旧执行不能覆盖新结果。历史按原问题归组，延迟补答仍紧跟原问题。
+- 本轮固定文档范围。重试排除已删除文件，读取摘要和历史时再检查依赖。保存快照和重新生成前核对记忆，版本 0 也参与比较。删除与清理任务一并提交，后台按批推进游标，租约过期后允许重新领取。
+- 上传图片先等待绑定。问题落库时在事务中绑定图片，清理程序只回收过期待绑定文件。模型失败不撤销已保存的问题。
+
+## 外部依赖
+
+MySQL 保存业务数据，图片文件另存磁盘。RabbitMQ 消费者在启动时初始化。DeepSeek 提供模型推理，天气 MCP 访问天气数据源。离线检索只读题集，网络服务和凭证见[运行说明](implementation-plan.md)。
+
+## 架构边界
+
+活动生成任务、段落缓存与前端缓存都有各自的进程边界。清理任务的数据库租约不能保证生成任务跨实例接管。多实例部署还需协调停止路由与共享图片存储。调用模型前的删除检查无法撤回已发出的请求。[核心技术](technical-overview.md) · [记忆验收](memory-acceptance.md)
