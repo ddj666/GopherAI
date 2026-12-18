@@ -1,6 +1,7 @@
 package config
 
 import (
+	"GopherAI/internal/domain/retrieval"
 	"log"
 
 	"github.com/BurntSushi/toml"
@@ -40,7 +41,32 @@ type DeepSeekConfig struct {
 	APIKey string `toml:"apiKey"`
 }
 
+type QdrantConfig struct {
+	Host         string `toml:"host"`
+	GRPCPort     int    `toml:"grpc_port"`
+	Collection   string `toml:"collection"`
+	IndexVersion string `toml:"index_version"`
+}
+
+type EmbeddingConfig struct {
+	Provider  string `toml:"provider"`
+	Model     string `toml:"model"`
+	Dimension int    `toml:"dimension"`
+	BatchSize int    `toml:"batch_size"`
+}
+
+type RAGConfig struct {
+	LexicalTopK        int             `toml:"lexical_top_k"`
+	LexicalPerFile     int             `toml:"lexical_per_file"`
+	IndexEnabled       bool            `toml:"index_enabled"`
+	Mode               string          `toml:"mode"`
+	EmbeddingTimeoutMS int             `toml:"embedding_timeout_ms"`
+	Embedding          EmbeddingConfig `toml:"embedding"`
+	Qdrant             QdrantConfig    `toml:"qdrant"`
+}
+
 type Config struct {
+	RAG            RAGConfig `toml:"rag"`
 	MysqlConfig    `toml:"mysqlConfig"`
 	JwtConfig      `toml:"jwtConfig"`
 	MainConfig     `toml:"mainConfig"`
@@ -67,4 +93,16 @@ func GetConfig() *Config {
 		}
 	}
 	return config
+}
+
+// HybridLexicalLimits is only for the lexical branch of hybrid retrieval.
+func (c RAGConfig) HybridLexicalLimits() retrieval.LexicalLimits {
+	limits := retrieval.LexicalLimits{PerFile: c.LexicalPerFile, TopK: c.LexicalTopK}
+	if limits.PerFile <= 0 {
+		limits.PerFile = 8
+	}
+	if limits.TopK <= 0 {
+		limits.TopK = 20
+	}
+	return limits
 }

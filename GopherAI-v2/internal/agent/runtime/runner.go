@@ -79,9 +79,28 @@ func missingPhone(question string, steps []chat.ToolStep, refs *citation.Registr
 	return true
 }
 
+// Only standalone definitions can skip tool selection. Never stream an
+// undecided tool response, including when history or attachments are present.
+var definition = regexp.MustCompile(`^(请)?(用一句话|简要|简单)?(解释一下|解释|介绍一下|什么是)[\p{Han}A-Za-z0-9+#. -]{1,32}[。？?]?$`)
+var needsContext = regexp.MustCompile(`天气|气象|气温|预报|下雨|降雨|湿度|风速|温度|气候|空气质量|台风|降雪|预警|今天|明天|当前|实时|最新|资料|文档|文件|图片|图中|上次|之前|历史|刚才|记忆|我们|我的|这个|那个|查询|引用|搜索|查一下|顺便|并且|然后|再查|记录|对话|聊天|附件|那份|这份`)
+
+func standaloneDefinition(req RunRequest) bool {
+	return req.Stream && req.AllowDirectReuse && len(req.Scope.DocumentIDs) == 0 && !req.Scope.SelectedDocuments &&
+		req.Scope.ExpandBefore == 0 && len(req.Messages) == 1 && req.Messages[0] != nil && req.Messages[0].Role == schema.User &&
+		req.Messages[0].Content == req.Question && definition.MatchString(req.Question) && !needsContext.MatchString(req.Question)
+}
+
 func (r *Runner) Run(ctx context.Context, req RunRequest, events EventSink) (result RunResult, err error) {
 	requestID := req.Scope.RequestID
 	references := citation.New(req.Scope.DocumentIDs)
+	if events.Delta != nil && standaloneDefinition(req) {
+		if err = (loop.Events{Progress: events.Progress}).ReportProgress(ctx, "generating", "", "正在生成回答"); err != nil {
+			return result, err
+		}
+		messages := []*schema.Message{schema.SystemMessage("你是 GopherAI 助手。直接简明解释概念，遵守用户的篇幅要求，说明必要条件，不编造引用。"), req.Messages[0]}
+		result.Content, result.Citations, err = generateModelReply(ctx, requestID, "", r.model, references, &result.PromptTokens, messages, "", events.Delta)
+		return result, err
+	}
 	tools, err := r.buildTools(req, references)
 	if err != nil {
 		return result, err
@@ -127,7 +146,11 @@ func (r *Runner) Run(ctx context.Context, req RunRequest, events EventSink) (res
 		log.Printf("auto chat request=%s final=reused_decision", requestID)
 		return result, nil
 	}
-	if err := loopEvents.ReportProgress(ctx, "generating", "", "正在生成回答"); err != nil {
+	message := "正在生成回答"
+	if len(references.DocumentIDs()) > 0 {
+		message = "正在整理回答"
+	}
+	if err := loopEvents.ReportProgress(ctx, "generating", "", message); err != nil {
 		return result, err
 	}
 	var stream func(string) error

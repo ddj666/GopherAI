@@ -5,6 +5,7 @@ import (
 	"GopherAI/internal/agent/tool"
 	"GopherAI/internal/data/rag"
 	"GopherAI/model"
+	"context"
 	"strings"
 	"testing"
 )
@@ -45,5 +46,39 @@ func TestDocumentSearchRetryAndCitations(t *testing.T) {
 	citations = references.Sources("杭州当前气温 19 度。")
 	if len(citations) != 1 || citations[0].DocumentID != 1 {
 		t.Fatalf("weather evidence must use a retrieved passage matching the reported city: %+v", citations)
+	}
+}
+
+type shortReader struct{ Reader }
+
+func (shortReader) LoadShortContent(context.Context, int64, uint) (string, error) {
+	return "第一行\r\n第二行", nil
+}
+
+func TestLexicalShortFallback(t *testing.T) {
+	search := NewSearch(shortReader{}, citation.New([]uint{1}).Add, 1, true, []uint{1})
+	search.snapshots[1] = rag.Snapshot{Document: model.Document{ID: 1, FileName: "短文.txt"}, Sections: rag.Split("第一行\n第二行", false)}
+	result := search.Execute(t.Context(), Query{Text: "缺少依据", Strategy: rag.Relevance})
+	if result.Status != "ok" || len(result.Documents) != 1 {
+		t.Fatal(result)
+	}
+	ref := result.Documents[0]
+	if ref.ID != "D1" || ref.StartLine != 1 || ref.EndLine != 2 || ref.Excerpt != "第一行\n第二行" {
+		t.Fatal(ref)
+	}
+}
+
+type rejectedReader struct{ Reader }
+
+func (rejectedReader) Retrieve(context.Context, int64, []rag.Snapshot, string, rag.Strategy) (rag.Recall, error) {
+	return rag.Recall{Filtered: true}, nil
+}
+func TestRejectedShortEvidence(t *testing.T) {
+	search := NewSearch(rejectedReader{}, citation.New([]uint{1}).Add, 1, true, []uint{1})
+	search.snapshots[1] = rag.Snapshot{Document: model.Document{ID: 1, FileName: "短文.txt"}}
+	search.names = []tool.DocumentName{{ID: 1, FileName: "短文.txt"}}
+	result := search.Execute(t.Context(), Query{Text: "型号", Strategy: rag.Relevance})
+	if result.Status != "no_match" || len(result.Documents) != 0 {
+		t.Fatal(result)
 	}
 }

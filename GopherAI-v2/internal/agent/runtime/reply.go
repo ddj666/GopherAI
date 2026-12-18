@@ -33,7 +33,7 @@ func evidenceNotice(base string, steps []chat.ToolStep, refs *citation.Registry)
 			return base + "本轮未取得资料原文。按工具状态区分未上传、选择失效、读取失败和未命中。仅说明实际限制，不推断资料不存在该事实，不使用资料编号，不复述检索过程。"
 		}
 		return base + `只答所问字段，日期和单位完整保留，不重复总结。逐项按下列情形回答：
-每项先写实际值，再紧跟支持该值的 excerpt 的完整 id，格式如「具体值[D1]」。按本轮实际编号替换示例，不能只写编号、裸数字或占位符。旧版事实同样必须引用。
+每项先写实际值，再紧跟支持该值的 excerpt 的完整 id，格式如「具体值[D1]」。按本轮实际编号替换示例，不能只写编号、裸数字或占位符。比较文件时原值引用原文件，新值引用新文件。仅有转述时说明未查到另一份原文。
 单纯缺少字段时只写本轮资料未找到什么、无法确认，不推断否定，不列其他内容，不附编号。
 先核对事项、字段和适用条件。单一有效值直接回答，相同值合并引用。只有旧版时标明历史值和来源，说明当前值无法确认，缺失或未提及不构成冲突。不同值分别引用，明确生效、替代或优先级时说明变更并采用适用值。只有同条件下多个有效说法互不相容才称冲突并请用户确认。
 询问变更原因时必须先核对前提。若只查到原安排，按两部分回答：先指出原文涉及的活动名称和原安排并标注来源，再说明无法证实变更及原因。此时原安排是有效证据，不能只答未查到。`
@@ -50,8 +50,11 @@ func generateModelReply(
 ) (string, []chat.Citation, error) {
 	// 最终调用继续携带工具定义并保持 auto，和工具轮共用前缀；用尾部提示禁止再调用工具。
 	// 上游在 tool_choice=none 时不计工具定义，最终这一跳会整段失去前缀，所以不再用 none。
-	messages = append(messages, schema.UserMessage(notice))
-	finalMode := model.WithToolChoice(schema.ToolChoiceAllowed)
+	finalMode := model.WithToolChoice(schema.ToolChoiceForbidden)
+	if notice != "" {
+		messages = append(messages, schema.UserMessage(notice))
+		finalMode = model.WithToolChoice(schema.ToolChoiceAllowed)
+	}
 
 	deliver := stream
 	var citationStream *citation.Stream

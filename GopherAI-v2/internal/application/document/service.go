@@ -1,6 +1,7 @@
 package document
 
 import (
+	"GopherAI/internal/data/rag"
 	docdomain "GopherAI/internal/domain/document"
 	"GopherAI/model"
 	"container/list"
@@ -10,8 +11,11 @@ import (
 
 // Service 负责资料业务的校验、编排和段落缓存。
 type Service struct {
-	repo     Repository
-	sections sectionCache
+	index        IndexRepository
+	indexEnabled bool
+	retriever    *rag.Retriever
+	repo         Repository
+	sections     sectionCache
 }
 
 func NewService(repo Repository) *Service {
@@ -21,10 +25,11 @@ func NewService(repo Repository) *Service {
 }
 
 type DocumentInfo struct {
-	ID         uint      `json:"id,string"`
-	FileName   string    `json:"fileName"`
-	SizeBytes  int       `json:"sizeBytes"`
-	UploadedAt time.Time `json:"uploadedAt"`
+	Index      IndexStatus `json:"index"`
+	ID         uint        `json:"id,string"`
+	FileName   string      `json:"fileName"`
+	SizeBytes  int         `json:"sizeBytes"`
+	UploadedAt time.Time   `json:"uploadedAt"`
 }
 
 func ParseID(value string) (uint, bool) { return docdomain.ParseID(value) }
@@ -34,7 +39,7 @@ func info(doc model.Document) DocumentInfo {
 	if doc.UploadedAt != nil {
 		uploadedAt = *doc.UploadedAt
 	}
-	return DocumentInfo{ID: doc.ID, FileName: doc.FileName, SizeBytes: doc.SizeBytes, UploadedAt: uploadedAt}
+	return DocumentInfo{Index: IndexStatus{Status: "lexical"}, ID: doc.ID, FileName: doc.FileName, SizeBytes: doc.SizeBytes, UploadedAt: uploadedAt}
 }
 
 func (s *Service) List(ctx context.Context, username string) ([]DocumentInfo, error) {
@@ -50,7 +55,7 @@ func (s *Service) List(ctx context.Context, username string) ([]DocumentInfo, er
 	for _, doc := range docs {
 		result = append(result, info(doc))
 	}
-	return result, nil
+	return result, s.enrich(ctx, owner, result)
 }
 
 func (s *Service) Get(ctx context.Context, username string, id uint) (DocumentInfo, string, error) {
@@ -59,5 +64,12 @@ func (s *Service) Get(ctx context.Context, username string, id uint) (DocumentIn
 		return DocumentInfo{}, "", err
 	}
 	doc, err := s.repo.Read(ctx, owner, id)
-	return info(doc), doc.Content, err
+	if err != nil {
+		return DocumentInfo{}, "", err
+	}
+	docs := []DocumentInfo{info(doc)}
+	if err = s.enrich(ctx, owner, docs); err != nil {
+		return DocumentInfo{}, "", err
+	}
+	return docs[0], doc.Content, nil
 }

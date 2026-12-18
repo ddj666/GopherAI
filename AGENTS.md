@@ -1,6 +1,6 @@
 # GopherAI 项目入口
 
-更新于 2026-12-15。为便于按问答场景定位实现和验证结果，统一 V2 开发范围、运行条件与验收入口，并说明公开版范围及前端 API 客户端路径。
+2026-12-18 更新，固定 v2.1.0 稳定版入口。见[版本记录](CHANGELOG.md)、[发布核验](docs/acceptance.md#v210-发布核验)和[升级与回退](docs/implementation-plan.md#15-版本切换和回退)。
 
 当前开发和验收以 [GopherAI-v2](GopherAI-v2) 的 Go 服务和 [React 前端](GopherAI-v2/react-frontend) 为准。下文代码路径均相对 V2。公开版仅包含 Go 和 React，沿用稳定版运行与验收方法。
 
@@ -33,3 +33,8 @@
 - **MySQL**。`internal/data/mysql` 集成测试只用独立测试库。显式核对 `GOPHERAI_TEST_DB_HOST`、`GOPHERAI_TEST_DB_PORT`、`GOPHERAI_TEST_DB_USER`、`GOPHERAI_TEST_DB_PASSWORD`、`GOPHERAI_TEST_DB_NAME`。未设置主机时测试会跳过，报告中单列跳过项。
 - **React**。修改后在前端目录执行 `npm.cmd run lint` 和 `npm.cmd run build`。交互变化按验收文档选择实际浏览器场景。性能问题另见[性能验收](docs/performance-acceptance.md)。
 - **记录**。按相关验收文档查当前结果和未完成项。行为变化同步更新对应说明，注明日期和原因。验收证据脱敏，复验通过的问题转入[已解决问题](docs/resolved-issues.md)。
+
+
+## 混合检索
+
+2026-12-18 更新，补充 V2.1 运行和验收边界。[检索架构](docs/rag-architecture.md)说明索引、召回、重排和数据归属。[维护指南](docs/rag-index-maintenance.md)列出 Qdrant 和百炼配置。按[专项验收](docs/rag-evaluation.md)复核 R01 至 R40。真实问答对照使用独立评测库和专属集合，见 [AI 评测](docs/ai-evaluation.md#混合问答评测)。

@@ -68,7 +68,7 @@ func run(ctx context.Context, database Database, cases []Case, plan *Performance
 
 	gin.SetMode(gin.ReleaseMode)
 	gin.DefaultWriter = io.Discard
-	databaseHandle, err := mysql.InitMysql()
+	databaseHandle, err := mysql.OpenMigrated()
 	if databaseHandle != nil {
 		pool, poolErr := databaseHandle.DB()
 		if poolErr != nil {
@@ -88,9 +88,19 @@ func run(ctx context.Context, database Database, cases []Case, plan *Performance
 		return Report{}, err
 	}
 
-	handler, closeHandler := app.NewHTTPHandler(databaseHandle)
+	var handler http.Handler
+	var closeHandler func()
+	hybrid := os.Getenv("GOPHERAI_EVAL_HYBRID") == "1"
+	if hybrid {
+		handler, closeHandler, err = app.NewEvaluationHandler(ctx, databaseHandle, conf.RAG)
+		if err != nil {
+			return Report{}, err
+		}
+	} else {
+		handler, closeHandler = app.NewHTTPHandler(databaseHandle)
+	}
 	defer closeHandler()
-	r := runner{app: handler, db: databaseHandle}
+	r := runner{waitIndex: hybrid, app: handler, db: databaseHandle}
 	weather := r.weather()
 	defer weather.Close()
 	if err := os.Setenv("MCP_WEATHER_URL", weather.URL); err != nil {
@@ -114,6 +124,7 @@ func run(ctx context.Context, database Database, cases []Case, plan *Performance
 }
 
 type runner struct {
+	waitIndex bool
 	db        *gorm.DB
 	app       http.Handler
 	account   string
@@ -254,7 +265,43 @@ func (r *runner) document(ctx context.Context, name string) (string, error) {
 	if out.Document.ID == "" {
 		return "", fmt.Errorf("验收资料缺少编号")
 	}
+	if r.waitIndex {
+		if err := r.waitReady(ctx, out.Document.ID); err != nil {
+			return "", err
+		}
+	}
 	return out.Document.ID, nil
+}
+
+func (r *runner) waitReady(ctx context.Context, id string) error {
+	ctx, cancel := context.WithTimeout(ctx, 45*time.Second)
+	defer cancel()
+	tick := time.NewTicker(250 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("等待评测索引: %w", ctx.Err())
+		case <-tick.C:
+			resp := r.request(ctx, http.MethodGet, "/file/documents/"+id, "", nil)
+			var out struct {
+				Document struct {
+					ID    string
+					Index struct{ Status string }
+				}
+			}
+			if resp.Code != http.StatusOK || json.Unmarshal(resp.Body.Bytes(), &out) != nil || out.Document.ID != id {
+				return fmt.Errorf("评测索引状态无效 HTTP %d", resp.Code)
+			}
+			switch out.Document.Index.Status {
+			case "ready":
+				return nil
+			case "pending", "processing":
+			default:
+				return fmt.Errorf("评测索引不可用: %s", out.Document.Index.Status)
+			}
+		}
+	}
 }
 
 func (r *runner) send(ctx context.Context, payload chatapp.AutoRequest, stream bool) (chatapp.AutoResult, error) {

@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	suite := flag.String("suite", "all", "all, original, extended, evidence, chat, document, citation, weather, memory, image, rag, rag-original, performance, review")
+	suite := flag.String("suite", "all", "all, original, extended, evidence, chat, document, citation, weather, memory, image, rag, rag-original, rag-hybrid, performance, review")
 	output := flag.String("output", "-", "JSON report path or - for stdout")
 	baseline := flag.String("baseline", "", "previous report from the same RAG suite")
 	repeat := flag.Int("repeat", 1, "measured runs per performance scenario")
@@ -26,8 +26,16 @@ func main() {
 	flag.IntVar(&database.Port, "db-port", 0, "override MySQL port from config")
 	flag.StringVar(&database.User, "db-user", "", "override MySQL user and read GOPHERAI_EVAL_DB_PASSWORD")
 	only := flag.String("case", "", "single question ID within a quality suite")
+	split := flag.String("split", "all", "rag-hybrid: all, dev, test")
+	retriever := flag.String("retriever", "lexical", "rag-hybrid retrieval method")
 	flag.Parse()
-	if *only != "" && (*suite == "review" || *suite == "performance" || *suite == "rag" || *suite == "rag-original") {
+	if (*split != "all" || *retriever != "lexical") && *suite != "rag-hybrid" {
+		log.Fatal("分组与检索器仅适用于 rag-hybrid")
+	}
+	if *retriever != "lexical" && *retriever != "vector" && *retriever != "hybrid" && *retriever != "hybrid-ranked" {
+		log.Fatal("可选 lexical、vector、hybrid、hybrid-ranked")
+	}
+	if *only != "" && (*suite == "review" || *suite == "performance" || *suite == "rag-hybrid" || *suite == "rag" || *suite == "rag-original") {
 		log.Fatal("--case 仅用于回答质量题集")
 	}
 
@@ -48,8 +56,8 @@ func main() {
 	}
 	encoder := json.NewEncoder(out)
 	encoder.SetIndent("", "  ")
-	if *suite == "rag" || *suite == "rag-original" {
-		if err := runRAG(encoder, *baseline, *suite == "rag-original"); err != nil {
+	if *suite == "rag-hybrid" || *suite == "rag" || *suite == "rag-original" {
+		if err := runRAG(encoder, *baseline, *suite, *split, *retriever); err != nil {
 			log.Fatal(err)
 		}
 		return
@@ -97,9 +105,11 @@ func main() {
 	}
 }
 
-func runRAG(encoder *json.Encoder, baselinePath string, original bool) error {
+func runRAG(encoder *json.Encoder, baselinePath, suite, split, method string) error {
 	load := evaluation.RunRAG
-	if original {
+	if suite == "rag-hybrid" {
+		load = func() (evaluation.RAGReport, error) { return evaluation.RunRetrieval(split, method) }
+	} else if suite == "rag-original" {
 		load = evaluation.RunOriginalRAG
 	}
 	report, err := load()

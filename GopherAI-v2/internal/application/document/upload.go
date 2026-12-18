@@ -53,5 +53,9 @@ func (s *Service) Upload(ctx context.Context, username, fileName string, source 
 		}
 		return nil
 	})
-	return info(doc), err
+	result := info(doc)
+	if s.indexEnabled {
+		result.Index = IndexStatus{Status: "pending", Total: len(sections)}
+	}
+	return result, err
 }

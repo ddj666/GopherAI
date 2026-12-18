@@ -5,7 +5,7 @@ import (
 	"GopherAI/common/mysql"
 	"GopherAI/common/rabbitmq"
 	"GopherAI/config"
-	documentapp "GopherAI/internal/application/document"
+
 	memoryapp "GopherAI/internal/application/memory"
 	sessionapp "GopherAI/internal/application/session"
 	mysqlstore "GopherAI/internal/data/mysql"
@@ -42,8 +42,13 @@ func Run(ctx context.Context, migrateTitles bool) (err error) {
 	if initErr != nil {
 		return fmt.Errorf("init mysql: %w", initErr)
 	}
+	documents, stopIndex, err := startIndexing(ctx, db, config.GetConfig().RAG)
+	if err != nil {
+		return err
+	}
+	defer stopIndex()
 	purgeCtx, cancelPurge := context.WithTimeout(ctx, 30*time.Second)
-	documents := documentapp.NewService(mysqlstore.NewDocuments(db))
+
 	if err := documents.PurgeAfterRestart(purgeCtx); err != nil {
 		log.Printf("purge deleted documents: %v", err)
 	}

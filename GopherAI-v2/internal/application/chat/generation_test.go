@@ -56,3 +56,11 @@ func TestLateStopKeepsCommittedCompletion(t *testing.T) {
 		t.Fatal("a late stop canceled a completed generation")
 	}
 }
+
+func TestScreeningIsNotATool(t *testing.T) {
+	g := &Generation{}
+	_, changed, err := g.Advance("screening", "", "正在筛选相关段落")
+	if err != nil || !changed || g.stoppedStep() != nil {
+		t.Fatal("screening recorded as tool", err)
+	}
+}

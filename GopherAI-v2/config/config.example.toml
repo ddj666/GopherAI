@@ -27,3 +27,26 @@ key = "" # 必填，独立随机密钥
 
 [deepSeekConfig]
 apiKey = "" # 优先使用 DEEPSEEK_API_KEY
+
+# 2026-12-18 · 宿主机通过回环端口接入。Compose 网络内使用 qdrant。
+[rag]
+# hybrid 和 hybrid-ranked（规则重排与证据过滤）会将检索词发送给百炼，仅就绪文档参与向量检索。
+mode = "lexical"
+# 2026-12-18 · 仅用于混合检索的关键词候选，纯关键词模式保留原上限。
+lexical_top_k = 20
+lexical_per_file = 8
+# 2026-12-18 · 启用后新资料会分批发送到百炼。
+index_enabled = false
+embedding_timeout_ms = 700
+
+[rag.embedding]
+provider = "bailian"
+model = "qwen3.7-text-embedding-flash"
+dimension = 1024
+batch_size = 16
+
+[rag.qdrant]
+host = "127.0.0.1"
+grpc_port = 6334
+collection = "gopherai_document_sections_qwen_flash_v1"
+index_version = "qwen37-embedding-flash-v1"

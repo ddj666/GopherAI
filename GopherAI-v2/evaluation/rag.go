@@ -1,10 +1,12 @@
 package evaluation
 
 import (
+	"GopherAI/common/metrics"
 	"GopherAI/internal/data/rag"
 	"GopherAI/model"
 	"bytes"
 	"cmp"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -26,6 +28,8 @@ type ragLabel struct {
 }
 
 type ragCase struct {
+	Split            string       `json:"split,omitempty"`
+	Category         string       `json:"category,omitempty"`
 	ID               string       `json:"id"`
 	Query            string       `json:"query"`
 	Strategy         rag.Strategy `json:"strategy"`
@@ -42,15 +46,18 @@ type RAGScores struct {
 }
 
 type RAGReport struct {
-	Dataset      string         `json:"dataset"`
-	K            int            `json:"k"`
-	Metrics      RAGScores      `json:"metrics"`
-	Answerable   int            `json:"answerable"`
-	FalseRecall  float64        `json:"noAnswerFalseRecallRate"`
-	NoAnswer     Score          `json:"noAnswer"`
-	MeanSearchMs float64        `json:"meanSearchMs"`
-	Cases        []ragResult    `json:"cases"`
-	Comparison   *ragComparison `json:"comparison,omitempty"`
+	Recall           *recallSummary `json:"candidateRecall,omitempty"`
+	Retriever        string         `json:"retriever,omitempty"`
+	CompleteEvidence Score          `json:"completeEvidence"`
+	Dataset          string         `json:"dataset"`
+	K                int            `json:"k"`
+	Metrics          RAGScores      `json:"metrics"`
+	Answerable       int            `json:"answerable"`
+	FalseRecall      float64        `json:"noAnswerFalseRecallRate"`
+	NoAnswer         Score          `json:"noAnswer"`
+	MeanSearchMs     float64        `json:"meanSearchMs"`
+	Cases            []ragResult    `json:"cases"`
+	Comparison       *ragComparison `json:"comparison,omitempty"`
 }
 
 type ragComparison struct {
@@ -61,6 +68,8 @@ type ragComparison struct {
 }
 
 type ragResult struct {
+	Timing *metrics.Retrieval `json:"timing,omitempty"`
+	Routes *routeStats        `json:"routes,omitempty"`
 	ragCase
 	Metrics        *RAGScores `json:"metrics,omitempty"`
 	CorrectNoMatch *bool      `json:"correctNoMatch,omitempty"`
@@ -79,9 +88,17 @@ type ragHit struct {
 
 type sectionIdentity struct{ file, heading string }
 
-func RunRAG() (RAGReport, error)         { return runRAG(true) }
-func RunOriginalRAG() (RAGReport, error) { return runRAG(false) }
-func runRAG(extended bool) (RAGReport, error) {
+func RunRAG() (RAGReport, error)         { return runRAG(true, "", nil) }
+func RunOriginalRAG() (RAGReport, error) { return runRAG(false, "", nil) }
+func RunHybridBaseline(split string) (RAGReport, error) {
+	switch split {
+	case "all", "dev", "test":
+		return runRAG(true, split, nil)
+	}
+	return RAGReport{}, fmt.Errorf("无效分组 %q", split)
+}
+
+func runRAG(extended bool, split string, exp *experiment) (RAGReport, error) {
 	casesJSON, err := dataset.ReadFile("rag_cases.json")
 	if err != nil {
 		return RAGReport{}, err
@@ -117,6 +134,47 @@ func runRAG(extended bool) (RAGReport, error) {
 		paths = append(paths, "fixtures/杭州活动安排.md", "fixtures/杭州交通指南.md",
 			"fixtures/杭州活动变更通知.md", "fixtures/其他城市活动.md", "fixtures/会务手册.md")
 	}
+	if split != "" {
+		if split != "all" {
+			cases = nil
+			paths = nil
+			hash.Reset()
+		} else {
+			for i := range cases {
+				cases[i].Split = "regression"
+			}
+		}
+		hash.Write([]byte("hybrid-v1:" + split))
+		for _, group := range []string{"dev", "test"} {
+			if split != "all" && split != group {
+				continue
+			}
+			data, err := dataset.ReadFile("rag_" + group + ".json")
+			if err != nil {
+				return RAGReport{}, err
+			}
+			var extra []ragCase
+			if err = json.Unmarshal(data, &extra); err != nil {
+				return RAGReport{}, err
+			}
+			if len(extra) != 30 {
+				return RAGReport{}, fmt.Errorf("%s 应包含 30 题", group)
+			}
+			hash.Write(bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n")))
+			for _, item := range extra {
+				if item.Split != group || (item.Category == "absent") != (len(item.RelevantSections) == 0) {
+					return RAGReport{}, fmt.Errorf("%s 分组或标注不符", item.ID)
+				}
+				for _, file := range item.Documents {
+					path := "fixtures/" + file
+					if !slices.Contains(paths, path) {
+						paths = append(paths, path)
+					}
+				}
+			}
+			cases = append(cases, extra...)
+		}
+	}
 	for i, path := range paths {
 		content, err := dataset.ReadFile(path)
 		if err != nil {
@@ -127,6 +185,11 @@ func runRAG(extended bool) (RAGReport, error) {
 		name := strings.TrimPrefix(path, "fixtures/")
 		snapshots[name] = rag.Snapshot{Document: model.Document{ID: uint(i + 1), FileName: name}, Sections: rag.Split(string(content), true)}
 	}
+	if exp != nil {
+		if err := exp.prepare(snapshots); err != nil {
+			return RAGReport{}, err
+		}
+	}
 	report := RAGReport{Dataset: hex.EncodeToString(hash.Sum(nil)), K: ragK}
 	ids := make(map[string]bool)
 	for _, test := range cases {
@@ -135,7 +198,7 @@ func runRAG(extended bool) (RAGReport, error) {
 			return RAGReport{}, fmt.Errorf("RAG 用例 %q 的编号、关键词、资料范围或策略无效", test.ID)
 		}
 		ids[test.ID] = true
-		result, err := runRAGCase(test, snapshots)
+		result, err := runRAGCase(test, snapshots, exp)
 		if err != nil {
 			return RAGReport{}, fmt.Errorf("%s: %w", test.ID, err)
 		}
@@ -144,6 +207,29 @@ func runRAG(extended bool) (RAGReport, error) {
 		if result.Metrics != nil {
 			report.Answerable++
 			m := result.Metrics
+			evidence := map[string]bool{}
+			for _, label := range test.RelevantSections {
+				if label.Relevance >= relevantGrade {
+					k := label.EvidenceKey
+					if k == "" {
+						k = label.FileName + "\x00" + label.SectionKey
+					}
+					evidence[k] = true
+				}
+			}
+			if h := result.Routes; h != nil {
+				if report.Recall == nil {
+					report.Recall = &recallSummary{}
+				}
+				n := float64(len(evidence))
+				report.Recall.Lexical += float64(h.Keyword) / n
+				report.Recall.Vector += float64(h.Vector) / n
+				report.Recall.Ranked += float64(h.Fused) / n
+				report.Recall.Unique += h.Unique
+			}
+			if len(evidence) > 1 {
+				report.CompleteEvidence.check(m.Recall == 1)
+			}
 			report.Metrics.Recall += m.Recall
 			report.Metrics.Precision += m.Precision
 			report.Metrics.ReturnedPrecision += m.ReturnedPrecision
@@ -159,6 +245,11 @@ func runRAG(extended bool) (RAGReport, error) {
 	report.MeanSearchMs /= float64(len(cases))
 	if report.Answerable > 0 {
 		n := float64(report.Answerable)
+		if r := report.Recall; r != nil {
+			r.Lexical /= n
+			r.Vector /= n
+			r.Ranked /= n
+		}
 		m := &report.Metrics
 		m.Recall /= n
 		m.Precision /= n
@@ -169,7 +260,7 @@ func runRAG(extended bool) (RAGReport, error) {
 	return report, nil
 }
 
-func runRAGCase(test ragCase, snapshots map[string]rag.Snapshot) (ragResult, error) {
+func runRAGCase(test ragCase, snapshots map[string]rag.Snapshot, exp *experiment) (ragResult, error) {
 	var scope []rag.Snapshot
 	sections := make(map[sectionIdentity]int)
 	for _, name := range test.Documents {
@@ -200,9 +291,27 @@ func runRAGCase(test ragCase, snapshots map[string]rag.Snapshot) (ragResult, err
 	}
 
 	start := time.Now()
-	hits := rag.Search(scope, test.Query, test.Strategy)
+	var hits []rag.Match
+	var recall rag.Recall
+	if exp == nil {
+		hits = rag.Search(scope, test.Query, test.Strategy)
+	} else {
+		var err error
+		recall, err = exp.retriever.Retrieve(context.Background(), 1, scope, test.Query, test.Strategy)
+		if err != nil {
+			return ragResult{}, err
+		}
+		hits = recall.Matches
+	}
 	elapsed := time.Since(start)
 	result := ragResult{ragCase: test, SearchMs: float64(elapsed) / float64(time.Millisecond), Results: []ragHit{}}
+	if exp != nil {
+		result.Timing = &recall.Timing
+		result.Routes = measureRecall(recall, scope, labels, !exp.retriever.VectorOnly)
+		if test.Split == "dev" {
+			result.Routes.calibrate(recall, scope, labels)
+		}
+	}
 	retrieval := make([]ragLabel, 0, ragK)
 	for _, hit := range hits[:min(ragK, len(hits))] {
 		label := labels[sectionIdentity{hit.FileName, hit.Heading}]

@@ -1,6 +1,7 @@
 package rag
 
 import (
+	"GopherAI/internal/domain/retrieval"
 	"GopherAI/model"
 	"strings"
 	"unicode/utf8"
@@ -23,7 +24,9 @@ type Match struct {
 }
 
 func Search(snapshots []Snapshot, query string, strategy Strategy) []Match {
-	return selectMatches(rankSections(snapshots, query), strategy)
+	// Keep the original per-file cap and all files for fallback and baseline runs.
+	candidates := RecallLexical(snapshots, query, retrieval.LexicalLimits{PerFile: 3})
+	return SelectEvidence(snapshots, candidates, strategy)
 }
 
 func MatchShortDocument(doc model.Document, content string) []Match {

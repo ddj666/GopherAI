@@ -146,3 +146,16 @@ func (r *TurnReader) LoadShortContent(ctx context.Context, owner int64, id uint)
 	}
 	return text, err
 }
+
+func NewHybridService(repo Repository, r rag.Retriever) *Service {
+	s := NewService(repo)
+	s.retriever = &r
+	return s
+}
+
+func (r *TurnReader) Retrieve(ctx context.Context, owner int64, docs []rag.Snapshot, q string, strategy rag.Strategy) (rag.Recall, error) {
+	if r.service.retriever == nil {
+		return rag.Retriever{}.Retrieve(ctx, owner, docs, q, strategy)
+	}
+	return r.service.retriever.Retrieve(ctx, owner, docs, q, strategy)
+}

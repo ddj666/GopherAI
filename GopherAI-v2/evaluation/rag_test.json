@@ -1,0 +1,551 @@
+[
+  {
+    "id": "RAG-071",
+    "split": "test",
+    "category": "semantic",
+    "query": "有人排队等这本书我还能晚点还吗",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "续借限制",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-072",
+    "split": "test",
+    "category": "semantic",
+    "query": "撕掉几页要赔多少钱",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "破损赔偿",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-073",
+    "split": "test",
+    "category": "semantic",
+    "query": "最晚能在关门前多久进去",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "闭馆提示",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-074",
+    "split": "test",
+    "category": "semantic",
+    "query": "在家看论文要先连什么网络",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "数字资源",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-075",
+    "split": "test",
+    "category": "semantic",
+    "query": "离开多久位置会让给别人",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "占座清理",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-076",
+    "split": "test",
+    "category": "semantic",
+    "query": "卡找不到了怎么防别人冒用",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "读者证冻结",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-077",
+    "split": "test",
+    "category": "spoken",
+    "query": "能带奶茶进去看书吗",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "饮食规定",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-078",
+    "split": "test",
+    "category": "spoken",
+    "query": "打一页黑白的多少钱",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "打印服务",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-079",
+    "split": "test",
+    "category": "spoken",
+    "query": "书后面配的碟去哪拿呀",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "光盘借阅",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-080",
+    "split": "test",
+    "category": "spoken",
+    "query": "柜子里的东西能放到几点",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "寄存超期",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-081",
+    "split": "test",
+    "category": "multi",
+    "query": "古籍在哪看，拍摄需要谁批准",
+    "strategy": "coverage",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "古籍阅览",
+        "relevance": 3
+      },
+      {
+        "fileName": "图书馆补充.md",
+        "sectionKey": "拍摄审批",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-082",
+    "split": "test",
+    "category": "multi",
+    "query": "讲座怎么报名，提前多久检票",
+    "strategy": "coverage",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "讲座预约",
+        "relevance": 3
+      },
+      {
+        "fileName": "图书馆补充.md",
+        "sectionKey": "讲座检票",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-083",
+    "split": "test",
+    "category": "multi",
+    "query": "校际互借上限是多少，在哪里取书",
+    "strategy": "coverage",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "校际互借",
+        "relevance": 3
+      },
+      {
+        "fileName": "图书馆补充.md",
+        "sectionKey": "互借取件",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-084",
+    "split": "test",
+    "category": "multi",
+    "query": "研讨室能坐几个人，一次能订多久",
+    "strategy": "coverage",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "研讨室容量",
+        "relevance": 3
+      },
+      {
+        "fileName": "图书馆补充.md",
+        "sectionKey": "研讨室时长",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-085",
+    "split": "test",
+    "category": "similar",
+    "query": "本科生普通书借期",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "本科生借期",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-086",
+    "split": "test",
+    "category": "similar",
+    "query": "研究生普通书多久归还",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "研究生借期",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-087",
+    "split": "test",
+    "category": "similar",
+    "query": "中文报刊可以复制几页",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "中文报刊",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-088",
+    "split": "test",
+    "category": "similar",
+    "query": "外文报刊复印上限",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "外文报刊",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-089",
+    "split": "test",
+    "category": "term",
+    "query": "TP312 是哪类书",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "索书号TP312",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-090",
+    "split": "test",
+    "category": "term",
+    "query": "ISBN 全称是什么",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "标识ISBN",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-091",
+    "split": "test",
+    "category": "term",
+    "query": "RF09 设备用途",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "设备RF09",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-092",
+    "split": "test",
+    "category": "long",
+    "query": "地下库房记录湿度的时刻",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md",
+      "图书馆作业手册.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆作业手册.md",
+        "sectionKey": "除湿巡检",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-093",
+    "split": "test",
+    "category": "long",
+    "query": "修补地图采用哪种纸",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md",
+      "图书馆作业手册.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆作业手册.md",
+        "sectionKey": "修复材料",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-094",
+    "split": "test",
+    "category": "long",
+    "query": "展柜照度上限",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md",
+      "图书馆作业手册.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆作业手册.md",
+        "sectionKey": "展柜照明",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-095",
+    "split": "test",
+    "category": "absent",
+    "query": "图书馆咖啡店人均消费多少",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-096",
+    "split": "test",
+    "category": "absent",
+    "query": "研讨室配备什么品牌投影仪",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-097",
+    "split": "test",
+    "category": "absent",
+    "query": "借阅证卡面设计师是谁",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-098",
+    "split": "test",
+    "category": "absent",
+    "query": "古籍展览有没有停车补贴",
+    "strategy": "relevance",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-099",
+    "split": "test",
+    "category": "version",
+    "query": "新版和旧版周日是否开放",
+    "strategy": "coverage",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "旧版开放日",
+        "relevance": 3
+      },
+      {
+        "fileName": "图书馆补充.md",
+        "sectionKey": "新版开放日",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-100",
+    "split": "test",
+    "category": "version",
+    "query": "寒暑假自习室关门时间区别",
+    "strategy": "coverage",
+    "documents": [
+      "图书馆规则.md",
+      "图书馆补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "图书馆规则.md",
+        "sectionKey": "暑期自习",
+        "relevance": 3
+      },
+      {
+        "fileName": "图书馆补充.md",
+        "sectionKey": "寒期自习",
+        "relevance": 3
+      }
+    ]
+  }
+]

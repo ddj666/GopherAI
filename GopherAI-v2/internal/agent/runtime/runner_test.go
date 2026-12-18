@@ -229,3 +229,57 @@ func TestRepeatedSubsetOfFailedQueriesStops(t *testing.T) {
 		t.Fatalf("calls=%d executed=%d steps=%v err=%v", llm.calls, count, result.Steps, err)
 	}
 }
+
+func TestDocumentProgressStages(t *testing.T) {
+	call := schema.AssistantMessage("", []schema.ToolCall{{ID: "doc", Type: "function", Function: schema.FunctionCall{Name: "search_document", Arguments: `{"query":"时间"}`}}})
+	llm := &scriptedChat{replies: []*schema.Message{call, stoppedReply("ok"), stoppedReply("九点[D1]")}}
+	runner := New(llm, func(req RunRequest, refs *citation.Registry) (Tools, error) {
+		entry := documenttool.New(func(context.Context, documenttool.Query) tool.Result {
+			ref := refs.Add(model.DocumentCitation{DocumentID: 7, FileName: "安排.md", StartLine: 1, EndLine: 1, Excerpt: "九点"})
+			return tool.Result{Status: "ok", Documents: []model.DocumentCitation{ref}}
+		})
+		registry, err := tool.NewRegistry(entry)
+		return Tools{Registry: registry}, err
+	})
+	var stages []string
+	_, err := runner.Run(t.Context(), RunRequest{Scope: RunScope{RequestID: "test", DocumentIDs: []uint{7}}, Question: "时间", Messages: []*schema.Message{schema.UserMessage("时间")}}, EventSink{Progress: func(stage, input, msg string) error { stages = append(stages, msg); return nil }})
+	if err != nil || !slices.Equal(stages, []string{"正在生成回答", "正在查找相关资料", "正在筛选相关段落", "正在整理回答"}) {
+		t.Fatal(stages, err)
+	}
+}
+
+func TestStandaloneDefinitionStream(t *testing.T) {
+	q := "请简单解释哈希表。"
+	req := RunRequest{Question: q, Messages: []*schema.Message{schema.UserMessage(q)}, Stream: true, AllowDirectReuse: true}
+	llm := &scriptedChat{}
+	var chunks []string
+	got, err := New(llm, nil).Run(t.Context(), req, EventSink{Delta: func(s string) error { chunks = append(chunks, s); return nil }})
+	if err != nil || got.Content != "完整回答" || len(chunks) != 2 || llm.calls != 1 {
+		t.Fatal(got, chunks, err)
+	}
+	for _, change := range []func(*RunRequest){
+		func(r *RunRequest) { r.Stream = false }, func(r *RunRequest) { r.AllowDirectReuse = false },
+		func(r *RunRequest) { r.Scope.DocumentIDs = []uint{7} }, func(r *RunRequest) { r.Scope.SelectedDocuments = true },
+		func(r *RunRequest) { r.Messages = append(r.Messages, schema.UserMessage(q)) },
+	} {
+		r := req
+		change(&r)
+		if standaloneDefinition(r) {
+			t.Fatal(r)
+		}
+	}
+	for _, q := range []string{"解释文档内容", "解释今天的天气", "解释图片中的数字", "解释上一条历史消息", "什么是缓存，顺便查天气"} {
+		req.Question = q
+		req.Messages = []*schema.Message{schema.UserMessage(q)}
+		if standaloneDefinition(req) {
+			t.Fatal(q)
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	req.Question = q
+	req.Messages = []*schema.Message{schema.UserMessage(q)}
+	if _, err := New(llm, nil).Run(ctx, req, EventSink{Delta: func(string) error { return nil }}); err == nil || llm.calls != 1 {
+		t.Fatal("cancelled stream started")
+	}
+}

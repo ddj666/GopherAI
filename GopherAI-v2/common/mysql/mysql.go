@@ -58,12 +58,18 @@ func Open() (*gorm.DB, error) {
 	return db, nil
 }
 
-func InitMysql() (*gorm.DB, error) {
+// OpenMigrated prepares the schema without marking other processes' turns as interrupted.
+func OpenMigrated() (*gorm.DB, error) {
 	db, err := Open()
 	if err != nil {
 		return nil, err
 	}
-	if err := migration(db); err != nil {
+	return db, migration(db)
+}
+
+func InitMysql() (*gorm.DB, error) {
+	db, err := OpenMigrated()
+	if err != nil {
 		return db, err
 	}
 	err = db.Transaction(func(tx *gorm.DB) error {
@@ -98,6 +104,8 @@ func migration(db *gorm.DB) error {
 		new(model.ImageAsset),
 		new(model.Document),
 		new(model.DocumentSection),
+		new(model.DocumentVectorIndex),
+		new(model.DocumentVectorJob),
 		new(model.SessionDocument),
 		new(model.SessionSummary),
 		new(model.SessionMemory),

@@ -32,6 +32,7 @@ func ObserveChat(ctx context.Context, observe func(map[string]any)) context.Cont
 }
 
 type Chat struct {
+	retrievals                                                    []Retrieval
 	usage                                                         [modelStageCount]stageUsage
 	observe                                                       func(map[string]any)
 	mu                                                            sync.Mutex
@@ -155,6 +156,9 @@ func (m *Chat) log(event, status string) {
 		values["stream"], values["first_text_ms"] = m.stream, m.firstText
 		values["tool_calls"], values["fallback_count"] = m.toolCalls, m.fallbackCount
 		values["decision_rounds"], values["rag_sections"] = m.decisionRounds, m.ragSections
+		if len(m.retrievals) > 0 {
+			values["rag_searches"] = m.retrievals
+		}
 		values["document_cache_hits"] = m.documentCacheHits
 		values["document_section_loads"] = m.documentSectionLoads
 		values["document_content_reads"] = m.documentContentReads

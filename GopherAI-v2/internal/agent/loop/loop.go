@@ -61,7 +61,7 @@ func instructions(registry tool.Registry) string {
 	}
 	if available("search_document") {
 		prompt.WriteString(`用户比较文件、要求逐项引用、引用或追问资料时先查 search_document，不能因上下文缺少原文就要求重新上传。仅以本轮原文为依据，各事实用方括号标完整 id（保留 D 前缀），仅有 id 的段落沿用前文。同城不同角色分别核对和引用。
-多资料或多事实优先 coverage，一次组合各子问题关键词。逐项核对，比较与变更须查各方原文和适用对象。缺证据可按 documentIds 定向补查或换词一次。仅有相关线索且缺上下文时才读相邻段落。证据充分或补查仍无关即停止。仅有旧版且补查未找到新版本时也停止，不重复展开。未找到只说明本轮未查到，不声称读过全文。不展示工具参数或文件 ID。`)
+多资料或多事实优先 coverage，一次组合各子问题关键词。逐项核对，比较文件须查各方原文和适用对象。只命中一份时，即使其中转述了另一份，也要用 documentIds 定向补查另一份。主题相关但缺少所问属性时，明确说明资料未给出该属性，不能据此推断或引用为答案。缺证据可按 documentIds 定向补查或换词一次。仅有相关线索且缺上下文时才读相邻段落。证据充分或补查仍无关即停止。仅有旧版且补查未找到新版本时也停止，不重复展开。未找到只说明本轮未查到，不声称读过全文。不展示工具参数或文件 ID。`)
 	} else {
 		prompt.WriteString("无可查资料，只在用户要求查文件时提示上传或重选。")
 	}
@@ -135,6 +135,7 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 	// records 跟踪每条工具结果在 messages 里的位置，供后续轮次压缩旧结果。
 	var records []toolRecord
 	lastRound := 0
+	screening := false
 	for round := 0; round < maxToolRounds; round++ {
 		// 上一轮的结果保持完整，更早轮次的结果在累计超门槛时压成卡片。
 		compactToolMessages(messages, records, round-1)
@@ -157,7 +158,12 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 				}
 			}
 		}
-		if err := events.ReportProgress(ctx, "generating", "", "正在生成回答"); err != nil {
+		stage, message := "generating", "正在生成回答"
+		if screening {
+			stage, message = "screening", "正在筛选相关段落"
+		}
+		screening = false
+		if err := events.ReportProgress(ctx, stage, "", message); err != nil {
 			return Result{}, err
 		}
 		metrics.From(ctx).DecisionRound()
@@ -273,6 +279,9 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 				showStep = !rejectedSteps[key]
 				progress = progress || showStep
 				rejectedSteps[key] = true
+			}
+			if name == "search_document" && len(result.Documents) > 0 {
+				screening = true
 			}
 			if events.Step != nil && showStep {
 				if err := events.Step(entry.ResultStep(name, invocation, result)); err != nil {

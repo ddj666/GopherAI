@@ -92,6 +92,7 @@ func (d *Search) Execute(ctx context.Context, args Query) tool.Result {
 		targets = append(targets, d.snapshots[id])
 	}
 	var matches []rag.Match
+	filtered := false
 	if args.SectionID != 0 {
 		matches = rag.Neighbors(targets[0], args.SectionID, args.Radius)
 		if len(matches) == 0 {
@@ -104,10 +105,21 @@ func (d *Search) Execute(ctx context.Context, args Query) tool.Result {
 		if d.singleCheck && d.keywordSearches >= 2 {
 			d.exhausted = true
 		}
-		matches = rag.Search(targets, args.Text, args.Strategy)
+		if reader, ok := d.reader.(interface {
+			Retrieve(context.Context, int64, []rag.Snapshot, string, rag.Strategy) (rag.Recall, error)
+		}); ok {
+			recall, err := reader.Retrieve(ctx, d.owner, targets, args.Text, args.Strategy)
+			if err != nil {
+				return documentReadError()
+			}
+			filtered = recall.Filtered
+			matches = recall.Matches
+		} else {
+			matches = rag.Search(targets, args.Text, args.Strategy)
+		}
 	}
 	result := tool.Result{Status: "ok"}
-	if len(matches) == 0 && len(targets) == 1 && targets[0].Document.SizeBytes <= rag.MaxShortDocumentBytes {
+	if !filtered && len(matches) == 0 && len(targets) == 1 && targets[0].Document.SizeBytes <= rag.MaxShortDocumentBytes {
 		doc := targets[0].Document
 		content, err := d.reader.LoadShortContent(ctx, d.owner, doc.ID)
 		if err != nil {
@@ -121,6 +133,9 @@ func (d *Search) Execute(ctx context.Context, args Query) tool.Result {
 	if len(matches) == 0 {
 		if d.keywordSearches >= 2 && len(ids) == len(d.ids) {
 			return d.withCatalog(ctx, "no_match", "全范围补查未命中。该字段请直接说明无法确认，停止换词和展开，不要发送空参数。其他尚未检索的子问题可另查。")
+		}
+		if filtered {
+			return d.withCatalog(ctx, "no_match", "资料缺少能回答该问题的依据。请核对所问属性，不能只凭相关主题推断。")
 		}
 		return d.withCatalog(ctx, "no_match", "本轮资料中未找到相关段落。")
 	}

@@ -2,8 +2,8 @@ import { Button } from 'antd'
 import { useEffect, useId, useRef, useState, type RefObject, type ChangeEvent, type FormEvent } from 'react'
 import { apiErrorMessage } from '../../shared/api/client'
 import {
-  deleteDocument, getDocumentScope, listDocuments, readDocument, saveDocumentScope, uploadDocument,
-  type DocumentScope, type DocumentScopeRequest, type LibraryDocument,
+  deleteDocument, getDocumentScope, listDocuments, readDocument, reindexDocument, saveDocumentScope, uploadDocument,
+  type DocumentScope, type DocumentScopeRequest, type LibraryDocument, type DocumentIndex,
 } from './api/documents'
 
 const maxBytes = 1024 * 1024
@@ -13,6 +13,26 @@ const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
 })
 
 const allScope: DocumentScope = { mode: 'all', documents: [] }
+
+const labels = {
+  pending: '等待处理', processing: '正在建立索引', ready: '已就绪',
+  failed: '索引失败', lexical: '仅关键词检索', paused: '索引已暂停',
+}
+
+function IndexProgress({ index }: { index?: DocumentIndex }) {
+  const state = index?.status ?? 'lexical'
+  const total = index?.totalSections ?? 0
+  const done = index?.indexedSections ?? 0
+  return (
+    <span className="document-index" data-state={state}>
+      <span>{labels[state]}</span>
+      {state === 'processing' && total > 0 && <>
+        <progress aria-label="已索引段落" value={done} max={total} />
+        <span>{done}/{total} 段</span>
+      </>}
+    </span>
+  )
+}
 
 interface Props {
   trigger: RefObject<HTMLButtonElement | null>
@@ -43,6 +63,39 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
   const [notice, setNotice] = useState('')
   // 关闭时先播推回动画，播完再真正关掉；减少动效时立即关。
   const [closing, setClosing] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [pollError, setPollError] = useState(false)
+  const waiting = documents.some(({ index }) => index?.status === 'pending' || index?.status === 'processing')
+  useEffect(() => {
+    if (!open || !ready || busy || !waiting) return
+    const controller = new AbortController()
+    const { signal } = controller
+    let timer: number
+    async function refresh() {
+      try {
+        const files = await listDocuments(signal)
+        if (signal.aborted || activeOperation.current) return
+        // Keep unsaved choices, but never select a file removed in another window.
+        const active = new Set(files.map(file => file.id))
+        setDocuments(files)
+        setSelection(ids => ids.filter(id => active.has(id)))
+        setScope(saved => ({ ...saved, documents: saved.documents.map(doc => ({ ...doc, available: active.has(doc.id) })) }))
+        setPreview(current => current && active.has(current.document.id) ? current : undefined)
+        setDeleting(current => current && active.has(current.id) ? current : undefined)
+        setPollError(false)
+      } catch {
+        if (!signal.aborted) setPollError(true)
+      } finally {
+        if (!signal.aborted) timer = window.setTimeout(refresh, 3000)
+      }
+    }
+    timer = window.setTimeout(refresh, 3000)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [open, ready, busy, waiting, sessionId])
+
   const closeTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), [])
@@ -87,6 +140,7 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
 
   function loadPanel() {
     initialScope.current?.abort()
+    setPollError(false)
     setReady(false)
     setPreview(undefined)
     void run(async (signal) => {
@@ -109,6 +163,7 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
   function openPanel() {
     window.clearTimeout(closeTimer.current)
     setClosing(false)
+    setOpen(true)
     dialog.current?.showModal()
     loadPanel()
   }
@@ -117,6 +172,7 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
   function closeWithAnimation() {
     const element = dialog.current
     if (!element) return
+    setOpen(false)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
       element.close()
@@ -156,6 +212,17 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
       setNotice('已上传 ' + document.fileName)
       onDocumentsChange?.([document.id, ...documents.map(({ id }) => id)])
     }, '文件上传失败')
+  }
+
+  function retryIndex(item: LibraryDocument) {
+    void run(async (signal) => {
+      await reindexDocument(item.id, signal)
+      if (signal.aborted) return
+      setDocuments(items => items.map(file => file.id === item.id && file.index
+        ? { ...file, index: { ...file.index, status: 'pending', canRetry: false } }
+        : file))
+      setNotice('已提交重建，仍可使用关键词检索')
+    }, '无法重新建立索引，请重新打开资料范围')
   }
 
   function openDocument(id: string) {
@@ -233,7 +300,7 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
           event.preventDefault()
           closePanel()
         }}
-        onClose={() => { setDeleting(undefined); setClosing(false) }}
+        onClose={() => { setOpen(false); setDeleting(undefined); setClosing(false) }}
       >
         <div className="document-library-heading">
           <h2 id={titleId}>资料范围</h2>
@@ -251,6 +318,7 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
         </div>
 
         <p role="status" className="document-library-status">{notice || (busy ? '正在处理资料…' : '')}</p>
+        {pollError && waiting && <p role="status">索引进度更新失败，稍后自动重试。</p>}
         {error && !deleting && <p role="alert" className="document-library-error">{error}</p>}
         {!ready && !busy && <Button htmlType="button" onClick={loadPanel}>重新加载</Button>}
 
@@ -271,6 +339,7 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
             </fieldset>
             {deletedSelection && <p role="status">当前资料已不可用，请重新选择资料或使用全部资料。</p>}
             {documents.length === 0 && <p className="chat-empty">暂无资料，上传后可在其他会话使用。</p>}
+            {waiting && <p className="document-index-note">建立索引期间仍可使用关键词提问。</p>}
             {documents.length > 0 && (
               <ul className="document-library-list">
                 {documents.map((item) => (
@@ -281,11 +350,21 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
                         aria-label={'选择 ' + item.fileName + '，' + dateFormatter.format(new Date(item.uploadedAt))}
                         onChange={(event) => toggleDocument(item.id, event.currentTarget.checked)} />
                     )}
-                    <button type="button" className="document-library-link" disabled={busy}
-                      onClick={() => openDocument(item.id)}>
-                      <span>{item.fileName}</span>
-                      <small>{dateFormatter.format(new Date(item.uploadedAt))} · {Math.max(1, Math.ceil(item.sizeBytes / 1024))} KiB</small>
-                    </button>
+                    <div className="document-library-item">
+                      <button type="button" className="document-library-link" disabled={busy}
+                        onClick={() => openDocument(item.id)}>
+                        <span>{item.fileName}</span>
+                        <small>{dateFormatter.format(new Date(item.uploadedAt))} · {Math.max(1, Math.ceil(item.sizeBytes / 1024))} KiB</small>
+                      </button>
+                      <IndexProgress index={item.index} />
+                      {item.index?.status === 'failed' && (
+                        <div className="document-index-failure">
+                          <span>语义索引建立失败，仍可使用关键词检索。</span>
+                          {item.index.canRetry && <Button htmlType="button" size="small" disabled={busy || Boolean(deleting)}
+                            aria-label={'重新建立索引 ' + item.fileName} onClick={() => retryIndex(item)}>重新建立</Button>}
+                        </div>
+                      )}
+                    </div>
                     <Button htmlType="button" size="small" disabled={busy} aria-label={'删除 ' + item.fileName}
                       onClick={() => {
                         setError('')
@@ -303,6 +382,7 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
                   <strong>{preview.document.fileName}</strong>
                   <Button htmlType="button" size="small" onClick={() => setPreview(undefined)}>关闭原文</Button>
                 </div>
+                <IndexProgress index={documents.find(item => item.id === preview.document.id)?.index} />
                 <pre tabIndex={0}>{preview.content}</pre>
               </section>
             )}

@@ -9,7 +9,9 @@ import (
 	"strings"
 )
 
-var citationPattern = regexp.MustCompile(`[\[【［〔][ \t]*D[0-9]+[ \t]*[\]】］〕]`)
+const sourcePrefix = `(?:来源[ \t]*[:：][ \t]*)?`
+
+var citationPattern = regexp.MustCompile(`[\[【［〔][ \t]*` + sourcePrefix + `D[0-9]+[ \t]*[\]】］〕]`)
 
 type position struct {
 	documentID uint
@@ -84,7 +86,7 @@ func WithoutDocumentMarkers(content string) string {
 }
 
 func citationID(marker string) string {
-	return strings.Trim(marker, "[]【】［］〔〕 \t")
+	return strings.TrimRight(marker[strings.IndexByte(marker, 'D'):], "]】］〕 \t")
 }
 
 func (d *Registry) Resolve(id string) *chat.Citation {

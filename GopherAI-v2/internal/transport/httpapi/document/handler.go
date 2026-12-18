@@ -74,7 +74,7 @@ func writeResult(c *gin.Context, successStatus int, payload gin.H, err error) {
 		c.JSON(http.StatusRequestEntityTooLarge, gin.H{"status_msg": err.Error()})
 	case errors.Is(err, documentapp.ErrInvalidDocument):
 		c.JSON(http.StatusBadRequest, gin.H{"status_msg": err.Error()})
-	case errors.Is(err, documentapp.ErrLibraryFull):
+	case errors.Is(err, documentapp.ErrNotRetryable), errors.Is(err, documentapp.ErrLibraryFull):
 		c.JSON(http.StatusConflict, gin.H{"status_msg": err.Error()})
 	case errors.Is(err, gorm.ErrRecordNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"status_msg": "找不到该资料。"})
@@ -82,4 +82,14 @@ func writeResult(c *gin.Context, successStatus int, payload gin.H, err error) {
 		log.Printf("document request failed: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"status_msg": "暂时无法处理文档，请重试。"})
 	}
+}
+
+func (h *Handler) Reindex(c *gin.Context) {
+	id, ok := documentapp.ParseID(c.Param("id"))
+	if !ok {
+		writeResult(c, 0, nil, gorm.ErrRecordNotFound)
+		return
+	}
+	err := h.service.Reindex(c.Request.Context(), c.GetString("userName"), id)
+	writeResult(c, http.StatusAccepted, gin.H{}, err)
 }

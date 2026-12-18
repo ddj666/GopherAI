@@ -1,6 +1,14 @@
 import { api, checkResult, type ApiResult } from '../../../shared/api/client'
 
+export interface DocumentIndex {
+  status: 'pending' | 'processing' | 'ready' | 'failed' | 'lexical' | 'paused'
+  indexedSections: number
+  totalSections: number
+  canRetry: boolean
+}
+
 export interface LibraryDocument {
+  index?: DocumentIndex
   id: string
   fileName: string
   sizeBytes: number
@@ -57,4 +65,10 @@ export async function getDocumentScope(sessionId: string, signal: AbortSignal) {
 export async function saveDocumentScope(sessionId: string, scope: DocumentScopeRequest, signal: AbortSignal) {
   const { data } = await api.put<DocumentScope>(scopePath(sessionId), scope, { signal })
   return data
+}
+
+
+export async function reindexDocument(id: string, signal: AbortSignal) {
+  const { data } = await api.post<ApiResult>(documentsPath + '/' + encodeURIComponent(id) + '/reindex', null, { signal })
+  checkResult(data, '无法重新建立索引')
 }

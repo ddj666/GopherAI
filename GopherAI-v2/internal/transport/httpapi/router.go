@@ -54,6 +54,7 @@ func NewRouter(h Handlers) *gin.Engine {
 	files.GET("/documents", h.Document.List)
 	files.POST("/documents", h.Document.Upload)
 	files.GET("/documents/:id", h.Document.Get)
+	files.POST("/documents/:id/reindex", h.Document.Reindex)
 	files.DELETE("/documents/:id", h.Document.Delete)
 	return r
 }

@@ -2,6 +2,7 @@ package mysql
 
 import (
 	"GopherAI/common/metrics"
+	"GopherAI/internal/domain/retrieval"
 	"GopherAI/model"
 	"context"
 	"errors"
@@ -14,14 +15,17 @@ const documentMetadata = "id, file_name, size_bytes, uploaded_at, updated_at"
 
 // Documents 是资料、段落和延迟清理的数据访问入口。
 // 业务事务由调用方通过 WithTx 开启，业务服务不再直接持有 GORM 连接。
-type Documents struct{ db *gorm.DB }
+type Documents struct {
+	db   *gorm.DB
+	spec retrieval.Spec
+}
 
 func NewDocuments(db *gorm.DB) *Documents { return &Documents{db: db} }
 
 // WithTx 在同一事务里执行多步资料操作；回调里的入口复用同一个事务。
 func (d *Documents) WithTx(ctx context.Context, fn func(*Documents) error) error {
 	return d.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		return fn(&Documents{db: tx})
+		return fn(&Documents{db: tx, spec: d.spec})
 	})
 }
 
@@ -86,7 +90,13 @@ func (d *Documents) Create(ctx context.Context, username string, doc *model.Docu
 		for i := range sections {
 			sections[i].DocumentID = doc.ID
 		}
-		return query.CreateInBatches(&sections, 100).Error
+		if err := query.CreateInBatches(&sections, 100).Error; err != nil {
+			return err
+		}
+		if tx.spec.Version != "" {
+			return createIndex(tx.db, tx.spec, *doc, len(sections))
+		}
+		return nil
 	})
 }
 
@@ -101,6 +111,9 @@ func (d *Documents) Delete(ctx context.Context, username string, id uint) (int64
 			return err
 		}
 		if err := tx.deleteOwned(ctx, owner, id); err != nil {
+			return err
+		}
+		if err := removeIndexes(tx.db, owner, id); err != nil {
 			return err
 		}
 		return tx.purgeDeleted(ctx, username, owner)

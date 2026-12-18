@@ -1,6 +1,13 @@
 package citation
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
+
+// Hold a split source label until it can be distinguished from normal prose.
+var labelTail = regexp.MustCompile(`^(?:来|来源[ \t]*(?:[:：][ \t]*)?)$`)
+var idTail = regexp.MustCompile(`^` + sourcePrefix + `D(?:[0-9]+[ \t]*)?$`)
 
 // Separate the tail of a potential citation from text that can be sent immediately.
 func splitCitationTail(text string) (ready, tail string) {
@@ -13,14 +20,8 @@ func splitCitationTail(text string) (ready, tail string) {
 		rest = text[i+len("【"):]
 	}
 	rest = strings.TrimLeft(rest, " \t")
-	if rest == "" || rest == "D" {
+	if rest == "" || labelTail.MatchString(rest) || idTail.MatchString(rest) {
 		return text[:i], text[i:]
-	}
-	if rest[0] == 'D' && len(rest) > 1 && rest[1] >= '0' && rest[1] <= '9' {
-		digits := strings.TrimRight(rest[1:], " \t")
-		if !strings.ContainsFunc(digits, func(r rune) bool { return r < '0' || r > '9' }) {
-			return text[:i], text[i:]
-		}
 	}
 	return text, ""
 }
@@ -32,7 +33,7 @@ func isOpeningBracket(tail string) bool {
 
 func DiscardIncomplete(text string) string {
 	ready, tail := splitCitationTail(text)
-	if isOpeningBracket(tail) {
+	if isOpeningBracket(tail) || labelTail.MatchString(strings.TrimLeft(tail, "[【［〔 \t")) {
 		return text
 	}
 	return ready

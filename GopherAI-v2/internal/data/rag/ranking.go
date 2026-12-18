@@ -1,56 +1,19 @@
 package rag
 
 import (
+	"GopherAI/internal/domain/retrieval"
 	"cmp"
-	"path"
 	"slices"
 	"strings"
 	"unicode"
 )
 
 type rankedMatch struct {
-	match       Match
+	documentID  uint
+	section     retrieval.Section
 	score       int
 	fingerprint string
 	fields      []string
-}
-
-func rankSections(snapshots []Snapshot, query string) []rankedMatch {
-	keys := tokenize(query)
-	if len(keys.terms) == 0 {
-		return nil
-	}
-
-	var hits []rankedMatch
-	for _, snapshot := range snapshots {
-		fileName := normalizeSearch(snapshot.Document.FileName)
-		stem := strings.TrimSuffix(fileName, path.Ext(fileName))
-		var candidates []rankedMatch
-		for _, section := range snapshot.Sections {
-			title := normalizeSearch(section.Heading)
-			body := normalizeSearch(passageBody(section.Text, section.Heading))
-			score, fields := scoreSection(keys, fileName, stem, title, body)
-			if score > 0 {
-				candidates = append(candidates, rankedMatch{
-					match: Match{snapshot.Document.ID, snapshot.Document.FileName, section},
-					score: score, fingerprint: body, fields: fields,
-				})
-			}
-		}
-		sortMatches(candidates, len(keys.terms))
-		unique := make(map[string]bool, maxFileCandidates)
-		for _, candidate := range candidates {
-			if !unique[candidate.fingerprint] {
-				hits = append(hits, candidate)
-				unique[candidate.fingerprint] = true
-			}
-			if len(unique) == maxFileCandidates {
-				break
-			}
-		}
-	}
-	sortMatches(hits, len(keys.terms))
-	return hits
 }
 
 func passageBody(text, heading string) string {

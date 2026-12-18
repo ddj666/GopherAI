@@ -18,3 +18,33 @@ func TestConceptChecks(t *testing.T) {
 		}
 	}
 }
+
+func TestCacheLatencyFact(t *testing.T) {
+	cases, err := Cases("all")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range cases {
+		if c.ID != "CHAT-03" {
+			continue
+		}
+		for _, tc := range []struct {
+			text string
+			want int
+		}{
+			{"缓存保存常用数据的副本，从而降低平均访问延迟。", 1},
+			{"缓存存储常用数据。", 0},
+			{"缓存会提高平均访问延迟。", 0},
+		} {
+			var r Report
+			result := Result{Case: c}
+			result.Answer.Content = tc.text
+			r.add(result)
+			if r.Passed != tc.want {
+				t.Fatalf("%s: %v", tc.text, r.Results[0].Failures)
+			}
+		}
+		return
+	}
+	t.Fatal("CHAT-03 missing")
+}

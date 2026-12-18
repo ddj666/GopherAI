@@ -980,7 +980,31 @@
   border-block-end: 1px solid var(--line);
 }
 
+.document-library-item {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.document-index, .document-index-failure, .document-index-note {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--royal-ink);
+}
+
+.document-index[data-state="failed"] { color: var(--alert); }
+.document-index[data-state="ready"] { color: #11674e; }
+.document-index progress {
+  inline-size: min(6rem, 100%);
+  block-size: 0.5rem;
+  accent-color: var(--royal-ink);
+}
+
 .document-library-link {
+  inline-size: 100%;
   display: grid;
   flex: 1;
   min-inline-size: 0;

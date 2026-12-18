@@ -1,0 +1,7386 @@
+{
+  "candidateRecall": {
+    "lexicalRecall20": 0.7674418604651163,
+    "vectorRecall20": 1,
+    "rankedRecall12": 1,
+    "vectorOnlyEvidence": 20
+  },
+  "retriever": "hybrid",
+  "completeEvidence": {
+    "passed": 23,
+    "total": 23
+  },
+  "dataset": "1298a08b5b96cfe736cd62d517d9dbe00bcdeeb568308f5902283b9a188446a8",
+  "k": 5,
+  "metrics": {
+    "recallAt5": 1,
+    "precisionAt5": 0.2604651162790694,
+    "returnedPrecision": 0.2808139534883717,
+    "mrr": 0.992248062015504,
+    "ndcgAt5": 0.9941860465116279
+  },
+  "answerable": 86,
+  "noAnswerFalseRecallRate": 1,
+  "noAnswer": {
+    "passed": 0,
+    "total": 14
+  },
+  "meanSearchMs": 90.29050785000001,
+  "cases": [
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-001",
+      "query": "活动地点",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.3333333333333333,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 167.797362,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "活动安排",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-002",
+      "query": "14：30 开始",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.3333333333333333,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 108.946773,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "活动安排",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-003",
+      "query": "年满十八周岁",
+      "strategy": "relevance",
+      "documents": [
+        "报名说明.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.3333333333333333,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 97.676731,
+      "results": [
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名说明",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-004",
+      "query": "最近车站",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 88.45753,
+      "results": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "交通指南",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-005",
+      "query": "主班车 出发地",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 89.112529,
+      "results": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "交通指南",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 3,
+        "vectorHits20": 3,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 3
+      },
+      "split": "regression",
+      "id": "RAG-006",
+      "query": "活动举办城市 报名截止时间",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "活动变更通知.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "relevance": 3
+        },
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.6,
+        "returnedPrecision": 0.6,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 95.862132,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 3,
+        "vectorHits20": 3,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 3
+      },
+      "split": "regression",
+      "id": "RAG-007",
+      "query": "举办城市 出发城市 报名截止日期",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.6,
+        "returnedPrecision": 0.6,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 80.465562,
+      "results": [
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名说明",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 3,
+        "vectorHits20": 3,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 3
+      },
+      "split": "regression",
+      "id": "RAG-008",
+      "query": "举办城市 出发城市 报名截止日期",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.6,
+        "returnedPrecision": 0.6,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 91.071182,
+      "results": [
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名说明",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "regression",
+      "id": "RAG-009",
+      "query": "活动几点开始 最近车站",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 100.396816,
+      "results": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "活动安排",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-010",
+      "query": "最新 报名截止日期",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "活动变更通知.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "relevance": 1
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 79.101572,
+      "results": [
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 1
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名说明",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "活动变更通知",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "regression",
+      "id": "RAG-011",
+      "query": "报名截止日期 12 月 22 日",
+      "strategy": "coverage",
+      "documents": [
+        "报名说明.md",
+        "活动变更通知.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "relevance": 2
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 87.989139,
+      "results": [
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "最新报名截止日期",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 2
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名说明",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名资格",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动变更通知.md",
+          "sectionKey": "活动变更通知",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "regression",
+      "id": "RAG-012",
+      "query": "杭州 出发地 举办地点",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "relevance": 2
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 101.168204,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 2
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "活动安排",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-013",
+      "query": "凤起路",
+      "strategy": "relevance",
+      "documents": [
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.3333333333333333,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 92.877444,
+      "results": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "交通指南",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-014",
+      "query": "举办地点",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "检索资料副本.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "relevance": 3,
+          "evidenceKey": "location"
+        },
+        {
+          "fileName": "检索资料副本.md",
+          "sectionKey": "举办地点",
+          "relevance": 3,
+          "evidenceKey": "location"
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 83.251081,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "检索资料副本.md",
+          "sectionKey": "活动备份",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "活动安排",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-015",
+      "query": "API 限额 120",
+      "strategy": "relevance",
+      "documents": [
+        "技术验收资料.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "API 说明",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.25,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 90.665664,
+      "results": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "API 说明",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 3
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "QA-17",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "核对时间",
+          "startLine": 9,
+          "endLine": 10,
+          "relevance": 0
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "技术验收资料",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-016",
+      "query": "技术代号 QA-17",
+      "strategy": "relevance",
+      "documents": [
+        "技术验收资料.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "QA-17",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.25,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 95.403164,
+      "results": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "QA-17",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 3
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "技术验收资料",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "API 说明",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "核对时间",
+          "startLine": 9,
+          "endLine": 10,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-017",
+      "query": "2026年12月20日 核对时间",
+      "strategy": "coverage",
+      "documents": [
+        "技术验收资料.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "核对时间",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.25,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 90.973,
+      "results": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "核对时间",
+          "startLine": 9,
+          "endLine": 10,
+          "relevance": 3
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "QA-17",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "API 说明",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "技术验收资料",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "regression",
+      "id": "RAG-018",
+      "query": "活动联系人电话号码",
+      "strategy": "coverage",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 85.282263,
+      "results": [
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "活动安排",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "报名说明.md",
+          "sectionKey": "报名截止日期",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "regression",
+      "id": "RAG-019",
+      "query": "火星探测器轨道",
+      "strategy": "relevance",
+      "documents": [
+        "活动安排.md",
+        "报名说明.md",
+        "活动变更通知.md",
+        "交通指南.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 95.807401,
+      "results": [
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "主班车出发地",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "交通指南.md",
+          "sectionKey": "最近车站",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "举办地点",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "活动安排",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        },
+        {
+          "fileName": "活动安排.md",
+          "sectionKey": "开始时间",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "regression",
+      "id": "RAG-020",
+      "query": "OAuth 授权流程",
+      "strategy": "relevance",
+      "documents": [
+        "技术验收资料.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 87.175765,
+      "results": [
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "QA-17",
+          "startLine": 6,
+          "endLine": 7,
+          "relevance": 0
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "API 说明",
+          "startLine": 3,
+          "endLine": 4,
+          "relevance": 0
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "核对时间",
+          "startLine": 9,
+          "endLine": 10,
+          "relevance": 0
+        },
+        {
+          "fileName": "技术验收资料.md",
+          "sectionKey": "技术验收资料",
+          "startLine": 1,
+          "endLine": 1,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-021",
+      "query": "几点报到",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 80.947061,
+      "results": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-022",
+      "query": "坐地铁到哪一站",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 92.66328,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-023",
+      "query": "开车去停哪儿",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 87.39678,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-024",
+      "query": "讲座啥时开始",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 84.247845,
+      "results": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-025",
+      "query": "杭州签到",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "其他城市活动.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 102.787561,
+      "results": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "上海活动签到",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京停车位置",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-026",
+      "query": "杭州停车",
+      "strategy": "relevance",
+      "documents": [
+        "杭州交通指南.md",
+        "其他城市活动.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 85.707394,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京停车位置",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "上海活动签到",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-027",
+      "query": "上海公交",
+      "strategy": "relevance",
+      "documents": [
+        "其他城市活动.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "上海公交换乘",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 95.540495,
+      "results": [
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "上海公交换乘",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "上海活动签到",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京停车位置",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-028",
+      "query": "南京签到",
+      "strategy": "relevance",
+      "documents": [
+        "其他城市活动.md",
+        "杭州活动安排.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京活动签到",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 96.693557,
+      "results": [
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京停车位置",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "上海活动签到",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "regression",
+      "id": "RAG-029",
+      "query": "签到时间 最近地铁站",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 93.012107,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "regression",
+      "id": "RAG-030",
+      "query": "公交换乘 停车位置",
+      "strategy": "coverage",
+      "documents": [
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.6666666666666666,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 79.504838,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "regression",
+      "id": "RAG-031",
+      "query": "签到地点 开场时间",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 1,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 86.983427,
+      "results": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "regression",
+      "id": "RAG-032",
+      "query": "开场时间 公交换乘",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 90.18269,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-033",
+      "query": "最新集合地点",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州活动变更通知.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "最新集合地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 1
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.25,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 102.372485,
+      "results": [
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "最新集合地点",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 1
+        },
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "生效日期",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-034",
+      "query": "杭州日期变更",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州活动变更通知.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "生效日期",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 1
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.25,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 84.903357,
+      "results": [
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "生效日期",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 1
+        },
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "最新集合地点",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "regression",
+      "id": "RAG-035",
+      "query": "新旧签到地点对比",
+      "strategy": "coverage",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州活动变更通知.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "最新集合地点",
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.5,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 81.232814,
+      "results": [
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "最新集合地点",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "杭州活动变更通知.md",
+          "sectionKey": "生效日期",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "regression",
+      "id": "RAG-036",
+      "query": "免费住宿",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md",
+        "其他城市活动.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 88.898668,
+      "results": [
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京停车位置",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州到达车站",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "regression",
+      "id": "RAG-037",
+      "query": "餐饮补贴",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md",
+        "其他城市活动.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 101.235415,
+      "results": [
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "上海活动签到",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动开场",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州公交换乘",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "regression",
+      "id": "RAG-038",
+      "query": "发票税号",
+      "strategy": "relevance",
+      "documents": [
+        "杭州活动安排.md",
+        "杭州交通指南.md",
+        "其他城市活动.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 84.971579,
+      "results": [
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京停车位置",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州活动安排.md",
+          "sectionKey": "杭州活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "杭州交通指南.md",
+          "sectionKey": "杭州停车位置",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "上海活动签到",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "其他城市活动.md",
+          "sectionKey": "南京活动签到",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-039",
+      "query": "遗失物品领取",
+      "strategy": "relevance",
+      "documents": [
+        "会务手册.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "遗失物品领取",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 89.852323,
+      "results": [
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "遗失物品领取",
+          "startLine": 121,
+          "endLine": 122,
+          "relevance": 3
+        },
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "志愿者撤场",
+          "startLine": 124,
+          "endLine": 125,
+          "relevance": 0
+        },
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "会务岗位35",
+          "startLine": 103,
+          "endLine": 104,
+          "relevance": 0
+        },
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "会务岗位19",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        },
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "会务岗位21",
+          "startLine": 61,
+          "endLine": 62,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "regression",
+      "id": "RAG-040",
+      "query": "志愿者撤场",
+      "strategy": "relevance",
+      "documents": [
+        "会务手册.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "志愿者撤场",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 97.599671,
+      "results": [
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "志愿者撤场",
+          "startLine": 124,
+          "endLine": 125,
+          "relevance": 3
+        },
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "会务岗位29",
+          "startLine": 85,
+          "endLine": 86,
+          "relevance": 0
+        },
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "会务岗位39",
+          "startLine": 115,
+          "endLine": 116,
+          "relevance": 0
+        },
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "会务岗位27",
+          "startLine": 79,
+          "endLine": 80,
+          "relevance": 0
+        },
+        {
+          "fileName": "会务手册.md",
+          "sectionKey": "会务岗位36",
+          "startLine": 106,
+          "endLine": 107,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "semantic",
+      "id": "RAG-041",
+      "query": "取车要带什么驾照材料",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "驾驶资格",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 89.463373,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "驾驶资格",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "单据C42",
+          "startLine": 61,
+          "endLine": 62,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "夜间交接",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "semantic",
+      "id": "RAG-042",
+      "query": "还车时油箱没加满会扣钱吗",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "燃油结算",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 88.673772,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "燃油结算",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "异地还车",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "提前归还",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "semantic",
+      "id": "RAG-043",
+      "query": "路上剐蹭后先联系谁",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "事故报备",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 89.983433,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "事故报备",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "故障救援",
+          "startLine": 25,
+          "endLine": 26,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "单据C42",
+          "startLine": 61,
+          "endLine": 62,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "semantic",
+      "id": "RAG-044",
+      "query": "想多开一天得提前多久说",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "延期申请",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 97.309969,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "延期申请",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "提前归还",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "新版营业时间",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "旧版营业时间",
+          "startLine": 64,
+          "endLine": 65,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "接驳频率",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "semantic",
+      "id": "RAG-045",
+      "query": "信用多高可以不用交押金",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "免押条件",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 85.166492,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "免押条件",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "异地网点",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "夜间交接",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "燃油结算",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "短租违约",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "semantic",
+      "id": "RAG-046",
+      "query": "自驾能开到外省吗",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "跨区限制",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 81.47889,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "跨区限制",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "异地网点",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "异地还车",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "经济型里程",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "燃油结算",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "spoken",
+      "id": "RAG-047",
+      "query": "车钥匙弄丢了得赔多少",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 84.590871,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "异地还车",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "夜间交接",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "儿童座椅",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "spoken",
+      "id": "RAG-048",
+      "query": "带猫把座椅蹭了一身毛要加钱吗",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "清洁要求",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 81.928455,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "清洁要求",
+          "startLine": 22,
+          "endLine": 23,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "儿童座椅",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "配件预订",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "异地还车",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "spoken",
+      "id": "RAG-049",
+      "query": "半夜车趴窝了咋办",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "故障救援",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 0.3333333333333333,
+        "ndcgAt5": 0.5
+      },
+      "searchMs": 102.924574,
+      "results": [
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "夜间交接",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "故障救援",
+          "startLine": 25,
+          "endLine": 26,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "第 1 名无关，排在有效命中之前",
+        "第 2 名无关，排在有效命中之前"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "spoken",
+      "id": "RAG-050",
+      "query": "早还两天能退多少",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "提前归还",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 88.318564,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "提前归还",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "异地还车",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "短租违约",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "长租违约",
+          "startLine": 52,
+          "endLine": 53,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "dev",
+      "category": "multi",
+      "id": "RAG-051",
+      "query": "机场在哪取车，接驳车多久一班",
+      "strategy": "coverage",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "机场柜台",
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "接驳频率",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 96.811782,
+      "results": [
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "接驳频率",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "机场柜台",
+          "startLine": 31,
+          "endLine": 32,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "延期申请",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "异地网点",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "dev",
+      "category": "multi",
+      "id": "RAG-052",
+      "query": "晚上还车钥匙放哪，停车票交给谁",
+      "strategy": "coverage",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "夜间交接",
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 89.063158,
+      "results": [
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "夜间交接",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "异地还车",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "dev",
+      "category": "multi",
+      "id": "RAG-053",
+      "query": "儿童座椅每天多少钱，要在哪预订",
+      "strategy": "coverage",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "儿童座椅",
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "配件预订",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 90.189046,
+      "results": [
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "配件预订",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "儿童座椅",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "经济型里程",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "接驳频率",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "dev",
+      "category": "multi",
+      "id": "RAG-054",
+      "query": "异地还车加多少钱，允许在哪些城市还",
+      "strategy": "coverage",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "异地还车",
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "异地网点",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 83.973302,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "异地还车",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "异地网点",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "经济型里程",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "similar",
+      "id": "RAG-055",
+      "query": "经济型车每天能免费跑多远",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "经济型里程",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 84.905997,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "经济型里程",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "豪华型里程",
+          "startLine": 46,
+          "endLine": 47,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "儿童座椅",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "春季优惠",
+          "startLine": 67,
+          "endLine": 68,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "similar",
+      "id": "RAG-056",
+      "query": "豪华型车的免费里程是多少",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "豪华型里程",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 88.67624,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "豪华型里程",
+          "startLine": 46,
+          "endLine": 47,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "经济型里程",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "免押条件",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "秋季优惠",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "similar",
+      "id": "RAG-057",
+      "query": "短租订单取消扣什么",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "短租违约",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 83.976542,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "短租违约",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "长租违约",
+          "startLine": 52,
+          "endLine": 53,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "燃油结算",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "提前归还",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "similar",
+      "id": "RAG-058",
+      "query": "长租取消的违约金",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "长租违约",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 83.418797,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "长租违约",
+          "startLine": 52,
+          "endLine": 53,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "短租违约",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "提前归还",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "异地还车",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "term",
+      "id": "RAG-059",
+      "query": "ETC 扣款时间",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 83.711508,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "短租违约",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "异地还车",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "提前归还",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "term",
+      "id": "RAG-060",
+      "query": "故障码 E17 指什么",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "故障码E17",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 90.431011,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "故障码E17",
+          "startLine": 58,
+          "endLine": 59,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "故障救援",
+          "startLine": 25,
+          "endLine": 26,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "燃油结算",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "term",
+      "id": "RAG-061",
+      "query": "C42 对应什么单据",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "单据C42",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 79.127688,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "单据C42",
+          "startLine": 61,
+          "endLine": 62,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "机场柜台",
+          "startLine": 31,
+          "endLine": 32,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "事故报备",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "短租违约",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "long",
+      "id": "RAG-062",
+      "query": "轮胎胎纹更换阈值",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md",
+        "租车作业手册.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "轮胎磨损",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 85.427199,
+      "results": [
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "轮胎磨损",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "故障码E17",
+          "startLine": 58,
+          "endLine": 59,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "雨刮检查",
+          "startLine": 235,
+          "endLine": 236,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "分区25巡查",
+          "startLine": 79,
+          "endLine": 80,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "免押条件",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "long",
+      "id": "RAG-063",
+      "query": "充电卡用完要放回哪里",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md",
+        "租车作业手册.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "充电卡归还",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 90.633438,
+      "results": [
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "充电卡归还",
+          "startLine": 136,
+          "endLine": 137,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "异地网点",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "ETC结算",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "夜间交接",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "dev",
+      "category": "long",
+      "id": "RAG-064",
+      "query": "雨刮胶条检查日",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md",
+        "租车作业手册.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "雨刮检查",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 83.51158,
+      "results": [
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "雨刮检查",
+          "startLine": 235,
+          "endLine": 236,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "分区70巡查",
+          "startLine": 217,
+          "endLine": 218,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "分区75巡查",
+          "startLine": 232,
+          "endLine": 233,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "分区74巡查",
+          "startLine": 229,
+          "endLine": 230,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车作业手册.md",
+          "sectionKey": "分区72巡查",
+          "startLine": 223,
+          "endLine": 224,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "dev",
+      "category": "absent",
+      "id": "RAG-065",
+      "query": "租车会员生日折扣有多少",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 99.064059,
+      "results": [
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "秋季优惠",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "儿童座椅",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "春季优惠",
+          "startLine": 67,
+          "endLine": 68,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "提前归还",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "豪华型里程",
+          "startLine": 46,
+          "endLine": 47,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "dev",
+      "category": "absent",
+      "id": "RAG-066",
+      "query": "机场柜台能兑换外币吗",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 93.603144,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "机场柜台",
+          "startLine": 31,
+          "endLine": 32,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "接驳频率",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "夜间交接",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "异地网点",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "dev",
+      "category": "absent",
+      "id": "RAG-067",
+      "query": "儿童座椅的生产厂家是谁",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 91.36061,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "儿童座椅",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "配件预订",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "新版营业时间",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "异地网点",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "dev",
+      "category": "absent",
+      "id": "RAG-068",
+      "query": "车内无线网络密码怎么申请",
+      "strategy": "relevance",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 86.903901,
+      "results": [
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "配件预订",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "延期申请",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "夜间交接",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "夜间票据",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "遗失钥匙",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "dev",
+      "category": "version",
+      "id": "RAG-069",
+      "query": "新旧版门店分别几点营业",
+      "strategy": "coverage",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "旧版营业时间",
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "新版营业时间",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 85.185745,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "旧版营业时间",
+          "startLine": 64,
+          "endLine": 65,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "新版营业时间",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "异地网点",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "接驳频率",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "延期申请",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "dev",
+      "category": "version",
+      "id": "RAG-070",
+      "query": "春秋两季工作日租金优惠有何不同",
+      "strategy": "coverage",
+      "documents": [
+        "租车规则.md",
+        "租车补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "春季优惠",
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "秋季优惠",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 91.325567,
+      "results": [
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "春季优惠",
+          "startLine": 67,
+          "endLine": 68,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车补充.md",
+          "sectionKey": "秋季优惠",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 3
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "短租违约",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "长租违约",
+          "startLine": 52,
+          "endLine": 53,
+          "relevance": 0
+        },
+        {
+          "fileName": "租车规则.md",
+          "sectionKey": "经济型里程",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "semantic",
+      "id": "RAG-071",
+      "query": "有人排队等这本书我还能晚点还吗",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "续借限制",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 85.499425,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "续借限制",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "互借取件",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "占座清理",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "semantic",
+      "id": "RAG-072",
+      "query": "撕掉几页要赔多少钱",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "破损赔偿",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 89.323243,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "破损赔偿",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "打印服务",
+          "startLine": 22,
+          "endLine": 23,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "外文报刊",
+          "startLine": 52,
+          "endLine": 53,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "中文报刊",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "占座清理",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "semantic",
+      "id": "RAG-073",
+      "query": "最晚能在关门前多久进去",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 94.211057,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "寄存超期",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "暑期自习",
+          "startLine": 67,
+          "endLine": 68,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "寒期自习",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "semantic",
+      "id": "RAG-074",
+      "query": "在家看论文要先连什么网络",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "数字资源",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 86.212989,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "数字资源",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "互借取件",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "寒期自习",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "讲座预约",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "semantic",
+      "id": "RAG-075",
+      "query": "离开多久位置会让给别人",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "占座清理",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 82.065132,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "占座清理",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "寄存超期",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "寒期自习",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "semantic",
+      "id": "RAG-076",
+      "query": "卡找不到了怎么防别人冒用",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "读者证冻结",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 95.118768,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "读者证冻结",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "互借取件",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "续借限制",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "占座清理",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "spoken",
+      "id": "RAG-077",
+      "query": "能带奶茶进去看书吗",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "饮食规定",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 91.279921,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "饮食规定",
+          "startLine": 19,
+          "endLine": 20,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "古籍阅览",
+          "startLine": 31,
+          "endLine": 32,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "数字资源",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "spoken",
+      "id": "RAG-078",
+      "query": "打一页黑白的多少钱",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "打印服务",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 81.416151,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "打印服务",
+          "startLine": 22,
+          "endLine": 23,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "破损赔偿",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "外文报刊",
+          "startLine": 52,
+          "endLine": 53,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "中文报刊",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "spoken",
+      "id": "RAG-079",
+      "query": "书后面配的碟去哪拿呀",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "光盘借阅",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 85.182889,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "光盘借阅",
+          "startLine": 25,
+          "endLine": 26,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "互借取件",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "读者证冻结",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "破损赔偿",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "设备RF09",
+          "startLine": 61,
+          "endLine": 62,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 1,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "spoken",
+      "id": "RAG-080",
+      "query": "柜子里的东西能放到几点",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "寄存超期",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 93.445585,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "寄存超期",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "占座清理",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "寒期自习",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "暑期自习",
+          "startLine": 67,
+          "endLine": 68,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "test",
+      "category": "multi",
+      "id": "RAG-081",
+      "query": "古籍在哪看，拍摄需要谁批准",
+      "strategy": "coverage",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "古籍阅览",
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "拍摄审批",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 86.730305,
+      "results": [
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "拍摄审批",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "古籍阅览",
+          "startLine": 31,
+          "endLine": 32,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "讲座预约",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "数字资源",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "test",
+      "category": "multi",
+      "id": "RAG-082",
+      "query": "讲座怎么报名，提前多久检票",
+      "strategy": "coverage",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "讲座预约",
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 90.286141,
+      "results": [
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "讲座预约",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "研讨室时长",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "占座清理",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "test",
+      "category": "multi",
+      "id": "RAG-083",
+      "query": "校际互借上限是多少，在哪里取书",
+      "strategy": "coverage",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "校际互借",
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "互借取件",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 85.538998,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "校际互借",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "互借取件",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "续借限制",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "本科生借期",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "研究生借期",
+          "startLine": 46,
+          "endLine": 47,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "test",
+      "category": "multi",
+      "id": "RAG-084",
+      "query": "研讨室能坐几个人，一次能订多久",
+      "strategy": "coverage",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "研讨室容量",
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "研讨室时长",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 84.574092,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "研讨室容量",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "研讨室时长",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "研究生借期",
+          "startLine": 46,
+          "endLine": 47,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "占座清理",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "讲座预约",
+          "startLine": 34,
+          "endLine": 35,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "similar",
+      "id": "RAG-085",
+      "query": "本科生普通书借期",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "本科生借期",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 85.582771,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "本科生借期",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "研究生借期",
+          "startLine": 46,
+          "endLine": 47,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "校际互借",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "续借限制",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "互借取件",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "similar",
+      "id": "RAG-086",
+      "query": "研究生普通书多久归还",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "研究生借期",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 89.123049,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "研究生借期",
+          "startLine": 46,
+          "endLine": 47,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "本科生借期",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "寄存超期",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "校际互借",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "暑期自习",
+          "startLine": 67,
+          "endLine": 68,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "similar",
+      "id": "RAG-087",
+      "query": "中文报刊可以复制几页",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "中文报刊",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 94.439465,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "中文报刊",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "外文报刊",
+          "startLine": 52,
+          "endLine": 53,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "打印服务",
+          "startLine": 22,
+          "endLine": 23,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "校际互借",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "破损赔偿",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "similar",
+      "id": "RAG-088",
+      "query": "外文报刊复印上限",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "外文报刊",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 96.646228,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "外文报刊",
+          "startLine": 52,
+          "endLine": 53,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "中文报刊",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "校际互借",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "研讨室时长",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "数字资源",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "term",
+      "id": "RAG-089",
+      "query": "TP312 是哪类书",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "索书号TP312",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 88.902484,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "索书号TP312",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "研讨室时长",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "寒期自习",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "校际互借",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "term",
+      "id": "RAG-090",
+      "query": "ISBN 全称是什么",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "标识ISBN",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 87.727421,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "标识ISBN",
+          "startLine": 58,
+          "endLine": 59,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "索书号TP312",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "破损赔偿",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "读者证冻结",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "新版开放日",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "term",
+      "id": "RAG-091",
+      "query": "RF09 设备用途",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "设备RF09",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 96.062286,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "设备RF09",
+          "startLine": 61,
+          "endLine": 62,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "中文报刊",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "外文报刊",
+          "startLine": 52,
+          "endLine": 53,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "打印服务",
+          "startLine": 22,
+          "endLine": 23,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "新版开放日",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "long",
+      "id": "RAG-092",
+      "query": "地下库房记录湿度的时刻",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md",
+        "图书馆作业手册.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆作业手册.md",
+          "sectionKey": "除湿巡检",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 93.090227,
+      "results": [
+        {
+          "fileName": "图书馆作业手册.md",
+          "sectionKey": "除湿巡检",
+          "startLine": 37,
+          "endLine": 38,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "寄存超期",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "古籍阅览",
+          "startLine": 31,
+          "endLine": 32,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "寒期自习",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆作业手册.md",
+          "sectionKey": "展柜照明",
+          "startLine": 235,
+          "endLine": 236,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "long",
+      "id": "RAG-093",
+      "query": "修补地图采用哪种纸",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md",
+        "图书馆作业手册.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆作业手册.md",
+          "sectionKey": "修复材料",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 88.994155,
+      "results": [
+        {
+          "fileName": "图书馆作业手册.md",
+          "sectionKey": "修复材料",
+          "startLine": 136,
+          "endLine": 137,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "破损赔偿",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "新版开放日",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆作业手册.md",
+          "sectionKey": "分区77巡查",
+          "startLine": 241,
+          "endLine": 242,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆作业手册.md",
+          "sectionKey": "分区71巡查",
+          "startLine": 220,
+          "endLine": 221,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 1,
+        "vectorHits20": 1,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 1
+      },
+      "split": "test",
+      "category": "long",
+      "id": "RAG-094",
+      "query": "展柜照度上限",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md",
+        "图书馆作业手册.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆作业手册.md",
+          "sectionKey": "展柜照明",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 82.576291,
+      "results": [
+        {
+          "fileName": "图书馆作业手册.md",
+          "sectionKey": "展柜照明",
+          "startLine": 235,
+          "endLine": 236,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "寄存超期",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "研讨室时长",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "拍摄审批",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "test",
+      "category": "absent",
+      "id": "RAG-095",
+      "query": "图书馆咖啡店人均消费多少",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 96.085153,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "打印服务",
+          "startLine": 22,
+          "endLine": 23,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "研讨室容量",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "中文报刊",
+          "startLine": 49,
+          "endLine": 50,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "外文报刊",
+          "startLine": 52,
+          "endLine": 53,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "本科生借期",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "test",
+      "category": "absent",
+      "id": "RAG-096",
+      "query": "研讨室配备什么品牌投影仪",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 80.85534,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "研讨室容量",
+          "startLine": 40,
+          "endLine": 41,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "研讨室时长",
+          "startLine": 10,
+          "endLine": 11,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "设备RF09",
+          "startLine": 61,
+          "endLine": 62,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "光盘借阅",
+          "startLine": 25,
+          "endLine": 26,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "索书号TP312",
+          "startLine": 55,
+          "endLine": 56,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "test",
+      "category": "absent",
+      "id": "RAG-097",
+      "query": "借阅证卡面设计师是谁",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 80.502831,
+      "results": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "读者证冻结",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "互借取件",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "续借限制",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "本科生借期",
+          "startLine": 43,
+          "endLine": 44,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 0,
+        "vectorHits20": 0,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 0
+      },
+      "split": "test",
+      "category": "absent",
+      "id": "RAG-098",
+      "query": "古籍展览有没有停车补贴",
+      "strategy": "relevance",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [],
+      "correctNoMatch": false,
+      "searchMs": 84.328567,
+      "results": [
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "拍摄审批",
+          "startLine": 1,
+          "endLine": 2,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "古籍阅览",
+          "startLine": 31,
+          "endLine": 32,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "破损赔偿",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "讲座检票",
+          "startLine": 4,
+          "endLine": 5,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "打印服务",
+          "startLine": 22,
+          "endLine": 23,
+          "relevance": 0
+        }
+      ],
+      "findings": [
+        "无答案用例返回了段落"
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "test",
+      "category": "version",
+      "id": "RAG-099",
+      "query": "新版和旧版周日是否开放",
+      "strategy": "coverage",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "旧版开放日",
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "新版开放日",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 93.154077,
+      "results": [
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "新版开放日",
+          "startLine": 13,
+          "endLine": 14,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "旧版开放日",
+          "startLine": 64,
+          "endLine": 65,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "暑期自习",
+          "startLine": 67,
+          "endLine": 68,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "寒期自习",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "routes": {
+        "lexicalHits20": 2,
+        "vectorHits20": 2,
+        "vectorOnlyHits20": 0,
+        "rankedHits12": 2
+      },
+      "split": "test",
+      "category": "version",
+      "id": "RAG-100",
+      "query": "寒暑假自习室关门时间区别",
+      "strategy": "coverage",
+      "documents": [
+        "图书馆规则.md",
+        "图书馆补充.md"
+      ],
+      "relevantSections": [
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "暑期自习",
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "寒期自习",
+          "relevance": 3
+        }
+      ],
+      "metrics": {
+        "recallAt5": 1,
+        "precisionAt5": 0.4,
+        "returnedPrecision": 0.4,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "searchMs": 92.742376,
+      "results": [
+        {
+          "fileName": "图书馆补充.md",
+          "sectionKey": "寒期自习",
+          "startLine": 16,
+          "endLine": 17,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "暑期自习",
+          "startLine": 67,
+          "endLine": 68,
+          "relevance": 3
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "闭馆提示",
+          "startLine": 7,
+          "endLine": 8,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "旧版开放日",
+          "startLine": 64,
+          "endLine": 65,
+          "relevance": 0
+        },
+        {
+          "fileName": "图书馆规则.md",
+          "sectionKey": "寄存超期",
+          "startLine": 28,
+          "endLine": 29,
+          "relevance": 0
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "noAnswerChanges": {
+      "RAG-018": false,
+      "RAG-019": false,
+      "RAG-020": false,
+      "RAG-036": false,
+      "RAG-037": false,
+      "RAG-038": false,
+      "RAG-065": false,
+      "RAG-068": false,
+      "RAG-095": false,
+      "RAG-097": false,
+      "RAG-098": false
+    },
+    "metricDelta": {
+      "recallAt5": 0.2325581395348837,
+      "precisionAt5": 0.046511627906976494,
+      "returnedPrecision": -0.3903100775193803,
+      "mrr": 0.22480620155038766,
+      "ndcgAt5": 0.22866699040202432
+    },
+    "noAnswerPassedDelta": -11,
+    "caseDeltas": {
+      "RAG-001": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6666666666666667,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-002": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6666666666666667,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-003": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6666666666666667,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-004": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-005": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-009": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.2666666666666666,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-010": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.04999999999999999,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-011": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.09999999999999998,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-012": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-013": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6666666666666667,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-014": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-015": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.75,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-016": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.25,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-017": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.75,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-021": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-022": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-023": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-024": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-025": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-026": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-027": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-028": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-029": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-030": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.33333333333333337,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-032": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-033": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.75,
+        "mrr": 0,
+        "ndcgAt5": 0.08268058728704286
+      },
+      "RAG-034": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.75,
+        "mrr": 0,
+        "ndcgAt5": 0.08268058728704286
+      },
+      "RAG-035": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.5,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-039": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-040": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-041": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-042": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-043": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-044": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-045": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-046": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-047": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-048": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-049": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 0.3333333333333333,
+        "ndcgAt5": 0.5
+      },
+      "RAG-050": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-051": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-052": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-053": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-054": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-055": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.3,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-056": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.3,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-057": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.3,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-058": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.3,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-059": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-060": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.3,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-061": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-062": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-063": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-064": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-069": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-070": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.09999999999999998,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-071": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-072": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-073": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-074": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-075": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-076": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-077": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-078": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-079": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-080": {
+        "recallAt5": 1,
+        "precisionAt5": 0.2,
+        "returnedPrecision": 0.2,
+        "mrr": 1,
+        "ndcgAt5": 1
+      },
+      "RAG-081": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-082": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-083": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-084": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-085": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.3,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-086": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.3,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-087": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.3,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-088": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.3,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-089": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-090": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-091": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-092": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-093": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-094": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.8,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-099": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      },
+      "RAG-100": {
+        "recallAt5": 0,
+        "precisionAt5": 0,
+        "returnedPrecision": -0.6,
+        "mrr": 0,
+        "ndcgAt5": 0
+      }
+    }
+  }
+}

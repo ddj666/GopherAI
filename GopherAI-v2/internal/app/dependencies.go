@@ -2,6 +2,7 @@ package app
 
 import (
 	"GopherAI/common/chatimage"
+	"GopherAI/config"
 	chatapp "GopherAI/internal/application/chat"
 	documentapp "GopherAI/internal/application/document"
 	historyapp "GopherAI/internal/application/history"
@@ -10,6 +11,7 @@ import (
 	sessionapp "GopherAI/internal/application/session"
 	userapp "GopherAI/internal/application/user"
 	mysqlstore "GopherAI/internal/data/mysql"
+	"GopherAI/internal/data/qdrant"
 	"GopherAI/internal/integration/mcp"
 	"GopherAI/internal/llm"
 	"GopherAI/internal/llm/deepseek"
@@ -23,12 +25,41 @@ import (
 	httpuser "GopherAI/internal/transport/httpapi/user"
 	"GopherAI/model"
 	"context"
+	"errors"
 	"io"
 	"log"
 	"net/http"
+	"strings"
+	"time"
 
 	"gorm.io/gorm"
 )
+
+// NewEvaluationHandler uses a dedicated evaluation collection and the production worker.
+func NewEvaluationHandler(ctx context.Context, db *gorm.DB, c config.RAGConfig) (http.Handler, func(), error) {
+	if !c.IndexEnabled || (c.Mode != "hybrid" && c.Mode != "hybrid-ranked") || !strings.HasPrefix(c.Qdrant.Collection, "gopherai_eval_") {
+		return nil, nil, errors.New("hybrid evaluation requires indexing and a dedicated gopherai_eval_ collection")
+	}
+	if _, err := VectorSpec(c); err != nil {
+		return nil, nil, err
+	}
+	client, err := qdrant.New(c.Qdrant)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer client.Close()
+	setup, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	if err = client.EnsureCollection(setup); err != nil {
+		return nil, nil, err
+	}
+	docs, stop, err := startIndexing(ctx, db, c)
+	if err != nil {
+		return nil, nil, err
+	}
+	handler, closeHandler := newHTTPHandler(db, docs, nil)
+	return handler, func() { closeHandler(); stop() }, nil
+}
 
 // NewHTTPHandler wires the HTTP app without starting listeners or background maintenance.
 func NewHTTPHandler(db *gorm.DB) (http.Handler, func()) {

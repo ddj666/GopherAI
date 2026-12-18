@@ -1,0 +1,551 @@
+[
+  {
+    "id": "RAG-041",
+    "split": "dev",
+    "category": "semantic",
+    "query": "取车要带什么驾照材料",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "驾驶资格",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-042",
+    "split": "dev",
+    "category": "semantic",
+    "query": "还车时油箱没加满会扣钱吗",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "燃油结算",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-043",
+    "split": "dev",
+    "category": "semantic",
+    "query": "路上剐蹭后先联系谁",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "事故报备",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-044",
+    "split": "dev",
+    "category": "semantic",
+    "query": "想多开一天得提前多久说",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "延期申请",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-045",
+    "split": "dev",
+    "category": "semantic",
+    "query": "信用多高可以不用交押金",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "免押条件",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-046",
+    "split": "dev",
+    "category": "semantic",
+    "query": "自驾能开到外省吗",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "跨区限制",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-047",
+    "split": "dev",
+    "category": "spoken",
+    "query": "车钥匙弄丢了得赔多少",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "遗失钥匙",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-048",
+    "split": "dev",
+    "category": "spoken",
+    "query": "带猫把座椅蹭了一身毛要加钱吗",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "清洁要求",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-049",
+    "split": "dev",
+    "category": "spoken",
+    "query": "半夜车趴窝了咋办",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "故障救援",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-050",
+    "split": "dev",
+    "category": "spoken",
+    "query": "早还两天能退多少",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "提前归还",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-051",
+    "split": "dev",
+    "category": "multi",
+    "query": "机场在哪取车，接驳车多久一班",
+    "strategy": "coverage",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "机场柜台",
+        "relevance": 3
+      },
+      {
+        "fileName": "租车补充.md",
+        "sectionKey": "接驳频率",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-052",
+    "split": "dev",
+    "category": "multi",
+    "query": "晚上还车钥匙放哪，停车票交给谁",
+    "strategy": "coverage",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "夜间交接",
+        "relevance": 3
+      },
+      {
+        "fileName": "租车补充.md",
+        "sectionKey": "夜间票据",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-053",
+    "split": "dev",
+    "category": "multi",
+    "query": "儿童座椅每天多少钱，要在哪预订",
+    "strategy": "coverage",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "儿童座椅",
+        "relevance": 3
+      },
+      {
+        "fileName": "租车补充.md",
+        "sectionKey": "配件预订",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-054",
+    "split": "dev",
+    "category": "multi",
+    "query": "异地还车加多少钱，允许在哪些城市还",
+    "strategy": "coverage",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "异地还车",
+        "relevance": 3
+      },
+      {
+        "fileName": "租车补充.md",
+        "sectionKey": "异地网点",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-055",
+    "split": "dev",
+    "category": "similar",
+    "query": "经济型车每天能免费跑多远",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "经济型里程",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-056",
+    "split": "dev",
+    "category": "similar",
+    "query": "豪华型车的免费里程是多少",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "豪华型里程",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-057",
+    "split": "dev",
+    "category": "similar",
+    "query": "短租订单取消扣什么",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "短租违约",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-058",
+    "split": "dev",
+    "category": "similar",
+    "query": "长租取消的违约金",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "长租违约",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-059",
+    "split": "dev",
+    "category": "term",
+    "query": "ETC 扣款时间",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "ETC结算",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-060",
+    "split": "dev",
+    "category": "term",
+    "query": "故障码 E17 指什么",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "故障码E17",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-061",
+    "split": "dev",
+    "category": "term",
+    "query": "C42 对应什么单据",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "单据C42",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-062",
+    "split": "dev",
+    "category": "long",
+    "query": "轮胎胎纹更换阈值",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md",
+      "租车作业手册.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车作业手册.md",
+        "sectionKey": "轮胎磨损",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-063",
+    "split": "dev",
+    "category": "long",
+    "query": "充电卡用完要放回哪里",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md",
+      "租车作业手册.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车作业手册.md",
+        "sectionKey": "充电卡归还",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-064",
+    "split": "dev",
+    "category": "long",
+    "query": "雨刮胶条检查日",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md",
+      "租车作业手册.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车作业手册.md",
+        "sectionKey": "雨刮检查",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-065",
+    "split": "dev",
+    "category": "absent",
+    "query": "租车会员生日折扣有多少",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-066",
+    "split": "dev",
+    "category": "absent",
+    "query": "机场柜台能兑换外币吗",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-067",
+    "split": "dev",
+    "category": "absent",
+    "query": "儿童座椅的生产厂家是谁",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-068",
+    "split": "dev",
+    "category": "absent",
+    "query": "车内无线网络密码怎么申请",
+    "strategy": "relevance",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": []
+  },
+  {
+    "id": "RAG-069",
+    "split": "dev",
+    "category": "version",
+    "query": "新旧版门店分别几点营业",
+    "strategy": "coverage",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "旧版营业时间",
+        "relevance": 3
+      },
+      {
+        "fileName": "租车补充.md",
+        "sectionKey": "新版营业时间",
+        "relevance": 3
+      }
+    ]
+  },
+  {
+    "id": "RAG-070",
+    "split": "dev",
+    "category": "version",
+    "query": "春秋两季工作日租金优惠有何不同",
+    "strategy": "coverage",
+    "documents": [
+      "租车规则.md",
+      "租车补充.md"
+    ],
+    "relevantSections": [
+      {
+        "fileName": "租车规则.md",
+        "sectionKey": "春季优惠",
+        "relevance": 3
+      },
+      {
+        "fileName": "租车补充.md",
+        "sectionKey": "秋季优惠",
+        "relevance": 3
+      }
+    ]
+  }
+]

@@ -44,7 +44,7 @@ func (g *Generation) RecordStep(step chat.ToolStep) (chat.ToolStep, error) {
 // stoppedStep is called while Finish holds the generation lock.
 func (g *Generation) stoppedStep() *chat.ToolStep {
 	switch g.progress.Type {
-	case "", "preparing", "generating":
+	case "", "preparing", "generating", "screening":
 		return nil
 	}
 	return &chat.ToolStep{

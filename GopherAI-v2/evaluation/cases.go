@@ -9,7 +9,7 @@ import (
 	"sort"
 )
 
-//go:embed cases/*.json evidence.json fixtures/*.md fixtures/*.txt rag_cases.json rag_extended.json
+//go:embed cases/*.json evidence.json fixtures/*.md fixtures/*.txt rag_cases.json rag_extended.json rag_dev.json rag_test.json
 var dataset embed.FS
 
 type Case struct {

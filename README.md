@@ -2,7 +2,9 @@
 
 **基于 Go、React 和 DeepSeek 构建的多工具 AI 智能助手**
 
-v2.0.0 · 2026-12-15 更新，汇总稳定版功能、实测结果和本地运行方法。
+**v2.1.0 稳定版 · 2026-12-18**　[版本记录](CHANGELOG.md) · [发布核验](docs/acceptance.md#v210-发布核验) · [升级与回退](docs/implementation-plan.md#15-版本切换和回退)
+
+默认在本地按关键词检索。启用混合检索后，百炼负责向量化，Qdrant 保存向量，Go 融合候选并筛选证据。
 
 ## 项目介绍
 
@@ -34,18 +36,20 @@ Go 主服务采用模块化单体。数据访问与模型调用并列，由应�
 ## 核心技术实现
 
 - [Agent](docs/technical-overview.md#agent-工具循环) 逐轮校验工具参数和权限，复用同一请求内的结果，有额度上限。
-- [轻量级 RAG](docs/technical-overview.md#多文件-rag) 利用关键词、同义词和字段覆盖重排，返回最多五段。无需向量数据库。
+- [文档检索](docs/rag-architecture.md)默认在本机按关键词检索。可选百炼 Embedding Flash 和 Qdrant，通过 RRF 融合与 Go 规则重排返回最多五段。固定 100 题中 Recall@5 从 76.74% 提高至 100%，见[复测结果](docs/rag-evaluation.md#漏召回误召回与首字复验)。该结果限于固定合成题集。
 - [上下文](docs/technical-overview.md#长对话上下文) 结合近期八轮、摘要、结构化记忆与原话检索。
 - [恢复机制](docs/technical-overview.md#流式与恢复) 按请求编号核对结果，完成事件在保存后发送。
 
 ## 性能与质量评测
 
-2026-12-15 综合性能对照，每组十个固定场景，各预热一次后正式执行五次。模型调用 110 → 85 次，SQL 1,188 → 860 次，输入 Token 166,648 → 70,194，输出 4,311 → 3,113。数据来自本地样本，首段时间按场景取中位数。
+v2.1.0 在固定 100 题上连续复测五轮，语义与口语命中 20/20，多证据完整 23/23，无答案正确 14/14。独立概念解释 P02 十对样本的首字中位数从 610 降至 334.5 ms。该结果只适用于所测场景。[检索和首字复验](docs/rag-evaluation.md#漏召回误召回与首字复验) · [在线问答和引用](docs/ai-evaluation.md#混合检索修复后全量回归)
+
+v2.0.0 历史性能对照（2026-12-15），每组十个固定场景，各预热一次后正式执行五次。模型调用 110 → 85 次，SQL 1,188 → 860 次，输入 Token 166,648 → 70,194，输出 4,311 → 3,113。数据来自本地样本，首段时间按场景取中位数。
 
 ![资源消耗降幅](docs/assets/diagrams/resources.svg)
 ![首段等待时间](docs/assets/diagrams/latency.svg)
 
-发布前另抽测五个场景。普通流式和资料接天气首段分别为 470 ms 和 791 ms。增加回答约束后，五个场景输入中位数较上一轮增加约 6% 至 10%。[性能记录](docs/performance-acceptance.md)
+v2.0.0 发布前另抽测五个场景。普通流式和资料接天气首段分别为 470 ms 和 791 ms。增加回答约束后，五个场景输入中位数较上一轮增加约 6% 至 10%。[性能记录](docs/performance-acceptance.md)
 
 | 固定题集 | 实测结果 |
 | --- | --- |
@@ -55,7 +59,7 @@ Go 主服务采用模块化单体。数据访问与模型调用并列，由应�
 
 ## 技术栈
 
-React 19、TypeScript、Vite、Ant Design X、Go、Gin、GORM、MySQL 8+、RabbitMQ、Eino、DeepSeek、MCP。
+React 19、TypeScript、Vite、Ant Design X、Go、Gin、GORM、MySQL 8+、RabbitMQ、Eino、DeepSeek、MCP。可选 Qdrant 与百炼 qwen3.7-text-embedding-flash。
 
 ## 项目结构
 
@@ -95,8 +99,24 @@ Go 默认监听 9090。空库启动建表后按[账号初始化](docs/implementa
 
 ## 项目来源与致谢
 
-本项目基于 [youngyangyang04/GopherAI](https://github.com/youngyangyang04/GopherAI) 二次开发，沿用 GPL-3.0。2026-12-15 发布的 v2.0.0 公开版以稳定版快照为起点，保留 Go 与 React 实现，省略原版 Vue、设计草稿和本地开发历史。修改范围及验证结果见[版本记录](CHANGELOG.md)。感谢原作者和社区提供 Go 服务、账号与会话基础。当前版本的 React 迁移、统一问答、文档检索、记忆管理及验证范围见[项目说明](docs/portfolio.md)。
+本项目基于 [youngyangyang04/GopherAI](https://github.com/youngyangyang04/GopherAI) 二次开发，沿用 GPL-3.0。公开仓库从 v2.0.0 稳定版快照开始，保留 Go 与 React 实现，省略原版 Vue、设计草稿和本地开发历史。修改范围及验证结果见[版本记录](CHANGELOG.md)。感谢原作者和社区提供 Go 服务、账号与会话基础。当前版本的 React 迁移、统一问答、文档检索、记忆管理及验证范围见[项目说明](docs/portfolio.md)。
 
 ## 开源协议
 
 沿用仓库 [GNU GPL v3](LICENSE)。
+
+
+## 启用混合检索
+
+```mermaid
+flowchart LR
+  A[React 资料库] --> B[Go 切段] --> C[(MySQL 原文与任务)]
+  C --> D[后台向量化] --> E[(Qdrant)]
+  F[本轮授权资料] --> G[关键词召回]
+  F --> H[问题向量化] --> E
+  E --> I[RRF 与规则重排]
+  G --> I
+  I --> J[核对原文与引用]
+```
+
+从 V2 目录按[部署步骤](docs/rag-index-maintenance.md)配置百炼环境变量、启动 Qdrant 并执行 `go run ./cmd/rag-init`。开启 `index_enabled` 会把新增资料的分段发送至百炼。确认索引就绪后设置 `mode = "hybrid-ranked"` 并重启，检索词也会发送至百炼。需要完全停止向量化时，切回 `lexical` 并关闭索引任务后重启。
