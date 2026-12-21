@@ -25,6 +25,7 @@ type Result struct {
 }
 
 type Report struct {
+	Agent       *AgentBaseline `json:"agent,omitempty"`
 	Manual      *ReviewSummary `json:"manualSummary,omitempty"`
 	Performance *Performance   `json:"performance,omitempty"`
 	Original    Score          `json:"original"`
@@ -62,7 +63,7 @@ func (r *Report) add(result Result) {
 		switch result.Suite {
 		case "extended":
 			r.Extended.check(passed)
-		case "performance":
+		case "agent", "performance":
 			return
 		default:
 			r.Original.check(passed)
@@ -90,36 +91,42 @@ func (r *Report) add(result Result) {
 	}
 
 	result.Failures = append(result.Failures, conceptFailures(result.ID, text)...)
-	checkWeatherValues(&result)
-	nextTool := 0
-	toolsOK := true
-	for _, step := range result.Answer.Steps {
-		validStatus := step.Status == "ok" || step.Status == "completed"
-		if result.Setup == "weather-error" && step.Name == "get_weather" {
-			validStatus = step.Status == "failed"
+	toolsOK := false
+	if result.Agent != nil {
+		toolsOK = agentTools(result)
+	} else {
+		checkWeatherValues(&result)
+		nextTool := 0
+		toolsOK = true
+		for _, step := range result.Answer.Steps {
+			validStatus := step.Status == "ok" || step.Status == "completed"
+			if result.Setup == "weather-error" && step.Name == "get_weather" {
+				validStatus = step.Status == "failed"
+			}
+			if !slices.Contains(result.Tools, step.Name) || !validStatus {
+				toolsOK = false
+			}
+			if nextTool < len(result.Tools) && result.Tools[nextTool] == step.Name {
+				nextTool++
+			}
 		}
-		if !slices.Contains(result.Tools, step.Name) || !validStatus {
-			toolsOK = false
-		}
-		if nextTool < len(result.Tools) && result.Tools[nextTool] == step.Name {
-			nextTool++
-		}
+		toolsOK = toolsOK && nextTool == len(result.Tools) &&
+			(result.City == "" && len(result.WeatherCities) == 0 || slices.Equal(result.WeatherCities, []string{result.City}))
 	}
-	toolsOK = toolsOK && nextTool == len(result.Tools) &&
-		(result.City == "" && len(result.WeatherCities) == 0 || slices.Equal(result.WeatherCities, []string{result.City}))
 	r.Tools.check(toolsOK)
 	if !toolsOK {
 		result.Failures = append(result.Failures, "工具、执行结果、顺序或天气城市不符合要求")
 	}
-	for index, step := range result.Answer.Steps {
-		for _, prior := range result.Answer.Steps[:index] {
-			if prior.Name == step.Name && prior.Input == step.Input {
-				result.Failures = append(result.Failures, "记录到重复工具步骤 "+step.Name)
-				break
+	if result.Agent == nil {
+		for index, step := range result.Answer.Steps {
+			for _, prior := range result.Answer.Steps[:index] {
+				if prior.Name == step.Name && prior.Input == step.Input {
+					result.Failures = append(result.Failures, "记录到重复工具步骤 "+step.Name)
+					break
+				}
 			}
 		}
 	}
-
 	validIDs := make(map[string]bool)
 	validFiles := make(map[string]bool)
 	for _, citation := range result.Answer.Citations {

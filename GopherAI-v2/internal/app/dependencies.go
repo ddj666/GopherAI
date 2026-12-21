@@ -3,6 +3,7 @@ package app
 import (
 	"GopherAI/common/chatimage"
 	"GopherAI/config"
+	"GopherAI/internal/agent/budget"
 	chatapp "GopherAI/internal/application/chat"
 	documentapp "GopherAI/internal/application/document"
 	historyapp "GopherAI/internal/application/history"
@@ -69,7 +70,7 @@ func NewHTTPHandler(db *gorm.DB) (http.Handler, func()) {
 
 func newHTTPHandler(db *gorm.DB, documents *documentapp.Service, cleanup memoryapp.Notifier) (http.Handler, func()) {
 	// 唯一的模型创建入口：聊天、摘要和图片描述都从这里取模型实例。
-	models := llm.ProviderFunc(deepseek.NewChatModel)
+	models := llm.NewManagedProvider(llm.ProviderFunc(deepseek.NewChatModel), budget.Admit)
 	store := mysqlstore.NewChatStore(db)
 	contextBuilder, summaries := chatapp.NewContextBuilder(mysqlstore.NewPromptStore(db), models)
 	weather := mcp.NewWeatherClient()

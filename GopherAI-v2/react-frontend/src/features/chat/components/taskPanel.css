@@ -1,0 +1,16 @@
+.chat-task-panel {
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.chat-task-panel summary { cursor: pointer; font-weight: 600; }
+.chat-task-panel summary span { font-weight: 400; margin-inline-start: 12px; }
+.chat-task-panel ol { padding: 0; margin: 8px 0 0; }
+.chat-task-panel li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.chat-task-panel small { text-align: right; min-width: 5em; }
+.chat-task-panel [data-state="completed"] small { color: #168060; }
+.chat-task-panel [data-state="running"] small { color: #5363cf; }

@@ -187,10 +187,12 @@ func (s *ChatStore) PrepareTurn(ctx context.Context, userName string, req Prepar
 				}
 				turn.ReplyID = nil
 			}
+			turn.TaskPlan = nil
+			turn.ExecutionMetrics = nil
 			turn.ExecutionID = req.ExecutionID
 			turn.Status = model.ChatProcessing
 			turn.ErrorMessage = ""
-			if err := tx.Model(&turn).Updates(map[string]any{"status": turn.Status, "error_message": "", "history_version": version, "execution_id": turn.ExecutionID, "reply_id": nil, "steps": nil}).Error; err != nil {
+			if err := tx.Model(&turn).Updates(map[string]any{"status": turn.Status, "error_message": "", "history_version": version, "execution_id": turn.ExecutionID, "reply_id": nil, "steps": nil, "task_plan": nil, "execution_metrics": nil}).Error; err != nil {
 				return err
 			}
 		}
@@ -226,7 +228,7 @@ func (s *ChatStore) SaveReply(ctx context.Context, userName, content string, sta
 		}
 		turn.Status = status
 		update := tx.Model(turn).Where("status = ? AND execution_id = ?", model.ChatProcessing, turn.ExecutionID).
-			Select("ReplyID", "Status", "Citations", "ContextDocumentIDs", "TrackedDocuments", "PromptTokens", "Steps", "UpdatedAt", "HistoryVersion").Updates(turn)
+			Select("ReplyID", "Status", "Citations", "ContextDocumentIDs", "TrackedDocuments", "PromptTokens", "Steps", "TaskPlan", "ExecutionMetrics", "UpdatedAt", "HistoryVersion").Updates(turn)
 		if update.Error != nil {
 			return update.Error
 		}
@@ -249,7 +251,7 @@ func (s *ChatStore) FailTurn(ctx context.Context, turn *model.ChatTurn, message 
 		}
 		turn.HistoryVersion = version
 		update := tx.Model(turn).Where("status = ? AND execution_id = ?", model.ChatProcessing, turn.ExecutionID).
-			Select("Status", "ErrorMessage", "Steps", "HistoryVersion").Updates(turn)
+			Select("Status", "ErrorMessage", "Steps", "TaskPlan", "ExecutionMetrics", "HistoryVersion").Updates(turn)
 		if update.Error != nil {
 			return update.Error
 		}

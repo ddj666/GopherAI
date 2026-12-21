@@ -1,0 +1,399 @@
+[
+  {
+    "id": "PL01-J",
+    "question": "什么是 Redis？",
+    "documents": [],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL02-J",
+    "question": "请对比杭州和上海两场技术交流会的举办地点、开场时间以及报名费用，最后用表格汇总。",
+    "documents": [
+      "PL-杭州活动安排.md",
+      "PL-上海活动安排.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL02-S",
+    "question": "请对比杭州和上海两场技术交流会的举办地点、开场时间以及报名费用，最后用表格汇总。",
+    "documents": [
+      "PL-杭州活动安排.md",
+      "PL-上海活动安排.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL03-J",
+    "question": "根据这两份活动通知，找出各自的举办城市和活动地点，然后分别查询举办城市当前的天气，最后根据天气给出出行建议。",
+    "documents": [
+      "PL-杭州活动安排.md",
+      "PL-上海活动安排.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL03-S",
+    "question": "根据这两份活动通知，找出各自的举办城市和活动地点，然后分别查询举办城市当前的天气，最后根据天气给出出行建议。",
+    "documents": [
+      "PL-杭州活动安排.md",
+      "PL-上海活动安排.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL04-J",
+    "question": "同时查询杭州、上海和南京的天气，分别列出温度、天气情况和湿度，再比较哪个城市更适合户外活动。",
+    "documents": [],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL04-S",
+    "question": "同时查询杭州、上海和南京的天气，分别列出温度、天气情况和湿度，再比较哪个城市更适合户外活动。",
+    "documents": [],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL05-J",
+    "question": "比较杭州和南京两场活动的开场时间和报名费用，同时查询两个城市的天气。如果资料中没有某项信息，请明确告诉我。",
+    "documents": [
+      "PL-杭州活动安排.md",
+      "PL-费用缺失通知.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL05-S",
+    "question": "比较杭州和南京两场活动的开场时间和报名费用，同时查询两个城市的天气。如果资料中没有某项信息，请明确告诉我。",
+    "documents": [
+      "PL-杭州活动安排.md",
+      "PL-费用缺失通知.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL06-S",
+    "question": "请先制定任务计划，再分别查阅资料中的活动举办城市、最近地铁站和报名年龄。完成每项查询后，汇总最终结果，并附上对应的资料来源。",
+    "documents": [
+      "PL-杭州活动安排.md",
+      "PL-交通指南.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL07-J",
+    "question": "请对比杭州和上海两场活动的举办城市和活动地点，缺失的信息请明确说明，并标注来源。",
+    "documents": [
+      "PL-杭州与上海活动汇总.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL08-S",
+    "question": "请根据活动通知查询举办城市当前的天气，标注城市来源。",
+    "documents": [
+      "PL-城市通知.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL09-J",
+    "question": "根据报名通知，报名费和活动地点分别是什么？请注明来源。",
+    "documents": [
+      "PL-报名通知.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL10-J",
+    "question": "请查上海场的活动地点和报名费用",
+    "documents": [
+      "PL-杭州与上海场次汇总.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL11-S",
+    "question": "根据通知查举办城市天气，不要查班车出发地",
+    "documents": [
+      "PL-活动与交通通知.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL12-J",
+    "question": "只查杭州天气，顺便查一下通知里的报名费用",
+    "documents": [
+      "PL-活动与交通通知.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL13-J",
+    "question": "当前报名费用是多少，活动几点开始",
+    "documents": [
+      "PL-费用调整通知.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL14-J",
+    "question": "查杭州场的报名费用。",
+    "documents": [
+      "PL-场次收取标准.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL15-J",
+    "question": "请查上海场的报名费和开场时间。",
+    "documents": [
+      "PL-场次时间.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL16-J",
+    "question": "当前报名费用是多少？",
+    "documents": [
+      "PL-费用分类.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL17-S",
+    "question": "当前报名费用是多少？",
+    "documents": [
+      "PL-标准变动.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL18-J",
+    "question": "只查杭州的天气，顺便查一下通知里的城市。",
+    "documents": [
+      "PL-活动通知城市.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL19-S",
+    "question": "只查杭州气温，顺便查上海场报名费。",
+    "documents": [
+      "PL-场次通知.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL20-J",
+    "question": "请查上海场的活动地点和报名费用。",
+    "documents": [
+      "PL-分场费用.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL21-J",
+    "question": "只查杭州天气并查上海场报名费。",
+    "documents": [
+      "PL-场次通知.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL22-S",
+    "question": "只查杭州气温并查上海场报名费。",
+    "documents": [
+      "PL-场次通知.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL23-J",
+    "question": "请查上海场的活动地点和报名费用。",
+    "documents": [
+      "上海活动.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL24-J",
+    "question": "请查上海场的活动地点和报名费用。",
+    "documents": [
+      "上海场.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL25-S",
+    "question": "请查杭州场的报名费用是多少。",
+    "documents": [
+      "上海场.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL26-J",
+    "question": "只查杭州天气和上海、南京两场的报名费。",
+    "documents": [
+      "PL-上海南京报名通知.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL27-J",
+    "question": "请查上海场的活动地点和报名费用。",
+    "documents": [
+      "上海活动安排.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL28-S",
+    "question": "请查杭州场的报名费用是多少。",
+    "documents": [
+      "上海活动安排.md"
+    ],
+    "stream": true,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  },
+  {
+    "id": "PL29-J",
+    "question": "请查询上海、南京两场报名费和杭州、北京两地的天气。",
+    "documents": [
+      "PL-上海南京报名通知.md"
+    ],
+    "stream": false,
+    "suite": "planning",
+    "agent": {
+      "group": "planning"
+    }
+  }
+]

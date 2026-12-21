@@ -2,6 +2,7 @@ package memory
 
 import (
 	"GopherAI/common/metrics"
+	"GopherAI/internal/agent/budget"
 	modelusage "GopherAI/internal/llm"
 	"GopherAI/utils"
 	"context"
@@ -61,7 +62,7 @@ func summarizeWith(ctx context.Context, chat model.ToolCallingChatModel, previou
 	if len(keys) > 0 && len(keys[0]) > 0 {
 		request = "已有事项名称：" + strings.Join(keys[0], "、") + "\n\n" + request
 	}
-	reply, err := modelusage.Generate(ctx, metrics.Summary, chat, []*schema.Message{
+	reply, err := modelusage.Generate(ctx, metrics.Summary, modelusage.Manage(chat, budget.Admit), []*schema.Message{
 		schema.SystemMessage(summaryInstructions), schema.UserMessage(request),
 	})
 	if err != nil {

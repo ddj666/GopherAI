@@ -2,6 +2,7 @@ package image
 
 import (
 	"GopherAI/common/metrics"
+	"GopherAI/internal/agent/budget"
 	modelusage "GopherAI/internal/llm"
 	"GopherAI/utils"
 	"context"
@@ -34,7 +35,7 @@ func Describe(ctx context.Context, chat model.ToolCallingChatModel, dataURL stri
 		{Type: schema.ChatMessagePartTypeImageURL, ImageURL: &schema.ChatMessageImageURL{URL: dataURL}},
 	}
 	message.Content = ""
-	reply, err := modelusage.Generate(ctx, metrics.ImageDescription, chat, []*schema.Message{message})
+	reply, err := modelusage.Generate(ctx, metrics.ImageDescription, modelusage.Manage(chat, budget.Admit), []*schema.Message{message})
 	if err != nil {
 		return "", err
 	}

@@ -1,6 +1,9 @@
 package chat
 
-import memorypolicy "GopherAI/internal/domain/memory"
+import (
+	"GopherAI/internal/domain/markdown"
+	memorypolicy "GopherAI/internal/domain/memory"
+)
 
 type TurnStatus string
 
@@ -20,14 +23,15 @@ const (
 )
 
 type Citation struct {
-	SectionID  uint   `json:"sectionId,omitempty"`
-	DocumentID uint   `json:"documentId,string,omitempty"`
-	ID         string `json:"id"`
-	FileName   string `json:"fileName"`
-	Heading    string `json:"heading,omitempty"`
-	StartLine  int    `json:"startLine"`
-	EndLine    int    `json:"endLine"`
-	Excerpt    string `json:"excerpt"`
+	Headings   markdown.Context `json:"-" gorm:"-"`
+	SectionID  uint             `json:"sectionId,omitempty"`
+	DocumentID uint             `json:"documentId,string,omitempty"`
+	ID         string           `json:"id"`
+	FileName   string           `json:"fileName"`
+	Heading    string           `json:"heading,omitempty"`
+	StartLine  int              `json:"startLine"`
+	EndLine    int              `json:"endLine"`
+	Excerpt    string           `json:"excerpt"`
 }
 
 type ToolStep struct {
@@ -40,9 +44,11 @@ type ToolStep struct {
 }
 
 type Progress struct {
-	RequestID string `json:"requestId"`
-	StepID    string `json:"stepId"`
-	Type      string `json:"type"`
-	Status    string `json:"status"`
-	Message   string `json:"message"`
+	Plan        *Plan  `json:"taskPlan,omitempty"`
+	ExecutionID string `json:"executionId,omitempty"`
+	RequestID   string `json:"requestId"`
+	StepID      string `json:"stepId"`
+	Type        string `json:"type"`
+	Status      string `json:"status"`
+	Message     string `json:"message"`
 }

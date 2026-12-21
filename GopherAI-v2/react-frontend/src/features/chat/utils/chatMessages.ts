@@ -1,4 +1,4 @@
-import type { ChatProgressState, ChatResult, HistoryMessage, ToolStep, TurnStatus } from '../api/chat'
+import type { TaskPlan, ChatProgressState, ChatResult, HistoryMessage, ToolStep, TurnStatus } from '../api/chat'
 import type { DocumentCitation } from '../../citations/types'
 import type { ImageDimensions } from '../../images/api/images'
 import type { DocumentScopeRequest } from '../../documents/api/documents'
@@ -12,6 +12,7 @@ export interface ChatMessage extends ImageDimensions {
   requestId?: string
   imageId?: string
   pending?: boolean
+  taskPlan?: TaskPlan
   progress?: ChatProgressState
   status?: TurnStatus | 'unknown' | 'unsaved'
   error?: string
@@ -67,6 +68,12 @@ function requestMessageKey(message: ChatMessage) {
   return message.requestId === undefined ? message.id : message.requestId + ':' + message.role
 }
 
+export function visiblePlan(message: { taskPlan?: TaskPlan; executionId?: string }) {
+  const plan = message.taskPlan
+  return plan?.schemaVersion === 1 && plan.executionId === message.executionId &&
+    Array.isArray(plan.tasks) && plan.tasks.length > 0 ? plan : undefined
+}
+
 export function fromHistory(item: HistoryMessage): ChatMessage {
   const role = item.is_user ? 'user' : 'assistant'
   return {
@@ -84,6 +91,7 @@ export function fromHistory(item: HistoryMessage): ChatMessage {
     sources: item.sources,
     citations: item.citations,
     steps: item.steps,
+    taskPlan: visiblePlan(item),
   }
 }
 
@@ -102,6 +110,7 @@ export function turnMessages(result: ChatResult, recovered: boolean): ChatMessag
     error: result.message,
     // 没有保存成功时回答不存在，步骤挂在提问上，失败态也能看到 02 / 步骤。
     steps: result.replyId ? undefined : result.steps,
+    taskPlan: result.replyId ? undefined : visiblePlan(result),
     recovered,
   }
   if (!result.replyId) return [user]
@@ -116,6 +125,7 @@ export function turnMessages(result: ChatResult, recovered: boolean): ChatMessag
     sources: result.sources,
     citations: result.citations,
     steps: result.steps,
+    taskPlan: visiblePlan(result),
     recovered,
   }]
 }

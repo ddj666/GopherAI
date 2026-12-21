@@ -19,7 +19,7 @@ func writeResult(c *gin.Context, started bool, result chatapp.AutoResult) {
 				"sessionId": result.SessionID, "sessionTitle": result.SessionTitle, "requestId": result.RequestID,
 				"sessionUpdatedAt": result.SessionUpdatedAt,
 				"replyId":          result.ReplyID, "sources": result.Sources, "citations": result.Citations,
-				"steps": result.Steps,
+				"steps": result.Steps, "taskPlan": result.TaskPlan, "executionId": result.ExecutionID,
 			})
 		}
 		return

@@ -1,6 +1,7 @@
 package runtime
 
 import (
+	"GopherAI/internal/agent/budget"
 	"GopherAI/internal/agent/citation"
 	"GopherAI/internal/agent/loop"
 	"GopherAI/internal/agent/tool"
@@ -43,6 +44,7 @@ type RunResult struct {
 }
 
 type EventSink struct {
+	Plan     func(string, *chat.Plan) error
 	Progress func(stage, input, message string) error
 	Step     func(chat.ToolStep) error
 	Delta    func(string) error
@@ -62,7 +64,7 @@ type Runner struct {
 }
 
 func New(llm model.ToolCallingChatModel, buildTools BuildTools) *Runner {
-	return &Runner{model: llm, buildTools: buildTools}
+	return &Runner{model: modelusage.Manage(llm, budget.Admit), buildTools: buildTools}
 }
 
 var phoneOnly = regexp.MustCompile(`^(根据资料，|按资料，|请查资料，|资料有没有写|文档有没有写)[^，,、。！？!?；;与和及或并还另]{1,40}(电话|手机号|座机)(号码)?(是多少|是什么)?[？?]?(只按资料回答。?)?$`)
@@ -85,26 +87,32 @@ var definition = regexp.MustCompile(`^(请)?(用一句话|简要|简单)?(解释
 var needsContext = regexp.MustCompile(`天气|气象|气温|预报|下雨|降雨|湿度|风速|温度|气候|空气质量|台风|降雪|预警|今天|明天|当前|实时|最新|资料|文档|文件|图片|图中|上次|之前|历史|刚才|记忆|我们|我的|这个|那个|查询|引用|搜索|查一下|顺便|并且|然后|再查|记录|对话|聊天|附件|那份|这份`)
 
 func standaloneDefinition(req RunRequest) bool {
-	return req.Stream && req.AllowDirectReuse && len(req.Scope.DocumentIDs) == 0 && !req.Scope.SelectedDocuments &&
+	return req.AllowDirectReuse && len(req.Scope.DocumentIDs) == 0 && !req.Scope.SelectedDocuments &&
 		req.Scope.ExpandBefore == 0 && len(req.Messages) == 1 && req.Messages[0] != nil && req.Messages[0].Role == schema.User &&
 		req.Messages[0].Content == req.Question && definition.MatchString(req.Question) && !needsContext.MatchString(req.Question)
 }
 
 func (r *Runner) Run(ctx context.Context, req RunRequest, events EventSink) (result RunResult, err error) {
+	ctx = budget.Ensure(ctx, req.Scope.ExecutionID, req.Question)
 	requestID := req.Scope.RequestID
 	references := citation.New(req.Scope.DocumentIDs)
-	if events.Delta != nil && standaloneDefinition(req) {
+	if standaloneDefinition(req) {
+		var directSink func(string) error
+		if req.Stream {
+			directSink = events.Delta
+		}
 		if err = (loop.Events{Progress: events.Progress}).ReportProgress(ctx, "generating", "", "正在生成回答"); err != nil {
 			return result, err
 		}
 		messages := []*schema.Message{schema.SystemMessage("你是 GopherAI 助手。直接简明解释概念，遵守用户的篇幅要求，说明必要条件，不编造引用。"), req.Messages[0]}
-		result.Content, result.Citations, err = generateModelReply(ctx, requestID, "", r.model, references, &result.PromptTokens, messages, "", events.Delta)
+		result.Content, result.Citations, err = generateModelReply(ctx, requestID, "", r.model, references, &result.PromptTokens, messages, "", directSink)
 		return result, err
 	}
 	tools, err := r.buildTools(req, references)
 	if err != nil {
 		return result, err
 	}
+
 	withTools, err := r.model.WithTools(tools.Registry.Definitions())
 	if err != nil {
 		return result, err
@@ -116,7 +124,7 @@ func (r *Runner) Run(ctx context.Context, req RunRequest, events EventSink) (res
 		}
 	}()
 	loopEvents := loop.Events{
-		Progress: events.Progress,
+		Progress: events.Progress, Plan: events.Plan,
 		Step: func(step chat.ToolStep) error {
 			result.Steps = append(result.Steps, step)
 			if events.Step != nil {
@@ -126,7 +134,7 @@ func (r *Runner) Run(ctx context.Context, req RunRequest, events EventSink) (res
 		},
 	}
 	decision, err := loop.Run(ctx, withTools, loop.Request{
-		RequestID: requestID, Messages: req.Messages, Registry: tools.Registry, FirstTool: tools.FirstTool,
+		Resolve: references.Resolve, DocumentIDs: req.Scope.DocumentIDs, ExecutionID: req.Scope.ExecutionID, Question: req.Question, RequestID: requestID, Messages: req.Messages, Registry: tools.Registry, FirstTool: tools.FirstTool,
 		AllowDirectReuse: req.AllowDirectReuse, Stream: req.Stream,
 	}, loopEvents)
 	if err != nil {
@@ -164,6 +172,14 @@ func (r *Runner) Run(ctx context.Context, req RunRequest, events EventSink) (res
 		result.Content = "本轮资料未找到所问的电话号码，无法确认。"
 		if stream != nil {
 			err = stream(result.Content)
+		}
+		return result, err
+	}
+	if checked := checkedDocumentReply(req.Question, decision.Facts, result.Steps); checked != "" {
+		result.Content = checked
+		result.Citations = references.Sources(checked)
+		if stream != nil {
+			err = stream(checked)
 		}
 		return result, err
 	}

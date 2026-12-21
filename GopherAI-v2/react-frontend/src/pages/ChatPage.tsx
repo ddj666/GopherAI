@@ -1,13 +1,10 @@
 import { App, Button, Modal } from 'antd'
-import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { clearToken } from '../shared/api/credentials'
 import { useDocumentAvailability } from '../features/documents/useDocumentAvailability'
 import { useChatDraft } from '../features/chat/hooks/useChatDraft'
 import type { ChatSearchItem } from '../features/search/api/search'
-import { ChatSearch } from '../features/search/ChatSearch'
-import { HistorySearchWindow } from '../features/search/HistorySearchWindow'
-import { SessionMemories } from '../features/memory/SessionMemories'
 import { useChat } from '../features/chat/hooks/useChat'
 import { clearPendingChatRequests } from '../features/chat/hooks/useChatSend'
 import { isDraft } from '../features/sessions/useChatSessions'
@@ -19,11 +16,32 @@ import { ChatHeader } from '../features/chat/components/ChatHeader'
 import { MessageList } from '../features/chat/components/MessageList'
 import { ChatComposer } from '../features/chat/components/ChatComposer'
 import { ChatToolbar } from '../features/chat/components/ChatToolbar'
+import { AppProviders } from '../app/providers'
+import '@fontsource/barlow-condensed/800.css'
+import '@fontsource/jetbrains-mono/400.css'
 import '../features/chat/chat.css'
 
+const ChatSearch = lazy(() => import('../features/search/ChatSearch').then(m => ({ default: m.ChatSearch })))
+const SessionMemories = lazy(() => import('../features/memory/SessionMemories').then(m => ({ default: m.SessionMemories })))
+const HistorySearchWindow = lazy(() => import('../features/search/HistorySearchWindow').then(m => ({ default: m.HistorySearchWindow })))
+
 export default function ChatPage() {
+  return <AppProviders><ChatContent /></AppProviders>
+}
+
+function ChatContent() {
   const navigate = useNavigate()
   const { message } = App.useApp()
+  const location = useLocation()
+  const welcomed = useRef(false)
+  useEffect(() => {
+    if (location.state?.signedIn && !welcomed.current) {
+      welcomed.current = true
+      void message.success('登录成功')
+      void navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [location, message, navigate])
+
   const [confirmingLogout, setConfirmingLogout] = useState(false)
   const [memoriesOpen, setMemoriesOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -181,9 +199,11 @@ export default function ChatPage() {
             <Button className="chat-jump-latest" onClick={historyScroll.scrollToLatest}>回到最新消息</Button>
           )}
           {readingSearch && (
-            <HistorySearchWindow key={readingSearch.key} sessionId={readingSearch.sessionId}
-              messageId={readingSearch.messageId} offset={readingSearch.offset} pointRef={windowPoint}
-              documents={documents} onLatest={returnToLatest} />
+            <Suspense fallback={<span role="status">正在加载…</span>}>
+              <HistorySearchWindow key={readingSearch.key} sessionId={readingSearch.sessionId}
+                messageId={readingSearch.messageId} offset={readingSearch.offset} pointRef={windowPoint}
+                documents={documents} onLatest={returnToLatest} />
+            </Suspense>
           )}
         </div>
         <ChatComposer
@@ -225,10 +245,16 @@ export default function ChatPage() {
         />
       </main>
       {memoriesOpen && chat.activeSession && (
-        <SessionMemories key={activeId} sessionId={activeId}
-          onClose={() => setMemoriesOpen(false)} onSource={openMemorySource} />
+        <Suspense fallback={<span role="status">正在加载…</span>}>
+          <SessionMemories key={activeId} sessionId={activeId}
+            onClose={() => setMemoriesOpen(false)} onSource={openMemorySource} />
+        </Suspense>
       )}
-      <ChatSearch open={searchOpen} onClose={() => setSearchOpen(false)} onChoose={openSearchResult} />
+      {searchOpen && (
+        <Suspense fallback={<span role="status">正在打开搜索…</span>}>
+          <ChatSearch open onClose={() => setSearchOpen(false)} onChoose={openSearchResult} />
+        </Suspense>
+      )}
       <Modal
         title="退出登录"
         open={confirmingLogout}

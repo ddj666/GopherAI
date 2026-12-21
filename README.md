@@ -1,8 +1,54 @@
 # GopherAI
 
-**基于 Go、React 和 DeepSeek 构建的多工具 AI 智能助手**
+**v2.2.7 稳定版 · 2026-12-21**　[版本记录](CHANGELOG.md) · [验收与限制](docs/agent-acceptance.md#v227-复合标题与天气指代) · [部署与回退](docs/implementation-plan.md)
 
-**v2.1.0 稳定版 · 2026-12-18**　[版本记录](CHANGELOG.md) · [发布核验](docs/acceptance.md#v210-发布核验) · [升级与回退](docs/implementation-plan.md#15-版本切换和回退)
+公开仓库从 v2.1.0 直接升级到 v2.2.7。v2.2.0 至 v2.2.6 的变更已合入本次快照，文档中的中间版本号用于追溯各项修复。 升级前请先阅读[部署说明](docs/implementation-plan.md)，备份数据库并核对新增的两个可空字段。
+
+任务状态和回答共用本轮核实的资料。报名费已确认、地点缺失时，系统保留费用和引用，说明地点无法确认。问“上海、南京两场报名费和杭州、北京两地的天气”时，费用分场引用，天气只查杭州和北京。“上海活动”下的“杭州场报名信息”归属杭州，引用保留原文和行号。
+
+GopherAI 是基于 Go、React 和 DeepSeek 的多工具 AI 助手。模型决策与工具执行共用工作截止时间，为最终回答保留时间。
+
+| 能力 | 工作方式 |
+|---|---|
+| LLM Gateway | Go 装饰器统一管理 EINO 模型调用、排队和结算 |
+| Agent Loop | Function Calling 多轮决策，达到额度或无进展时收尾 |
+| 自主规划 | 模型提出任务，Go 校验依赖、推进状态并限制重规划 |
+| 工具并行与恢复 | 独立任务受限并发，按错误分类恢复，保留部分结果 |
+| 上下文预算 | 预留最终回答额度，按轮压缩历史和工具结果 |
+| 混合检索 RAG | MySQL 关键词与 Qdrant 向量候选融合、规则重排 |
+| 长对话记忆 | 摘要、结构化记忆和按问答保存的快照 |
+| SSE 交互 | 分开发送任务进度和正文，支持停止及断线后查询 |
+
+例如，先从两份通知找出举办城市，再比较当地天气。两座城市可独立查询，每个结果保留自己的来源。
+
+```mermaid
+flowchart LR
+  Q[问题与资料范围] --> L[模型决策]
+  L --> P[可选计划与依赖检查]
+  P --> E[执行就绪工具]
+  E --> C[按序合并证据]
+  C --> L
+  L --> A[整条或流式回答]
+  A --> S[保存回答与任务快照]
+```
+
+[规划实测](docs/agent-evaluation.md)中，自然复杂请求有 6/8 接受计划，简单问题只调用一次模型。此前综合评测第五轮自动检查通过 48/48 和 30/30，混合检索 100 题实际返回精确率为 93.47%。这些数值来自固定样本。
+
+### 启用完整智能体能力
+
+默认只开启预算。需要完整能力时，把下面的键合入本机 `GopherAI-v2/config/config.toml` 对应段，保留其他参数。独立天气 MCP 进程另设 `GOPHERAI_TOOL_RETRY=1`，重启对应服务。
+
+```toml
+[agent]
+budgetEnabled = true
+planningEnabled = true
+parallelEnabled = true
+documentParallelEnabled = true
+toolRetryEnabled = true
+
+[agent.model]
+retryEnabled = true
+```
 
 默认在本地按关键词检索。启用混合检索后，百炼负责向量化，Qdrant 保存向量，Go 融合候选并筛选证据。
 

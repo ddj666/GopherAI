@@ -1,0 +1,1216 @@
+[
+  {
+    "id": "AG-01",
+    "suite": "agent",
+    "question": "分别列出活动举办城市、最近地铁站和报名年龄要求，逐项引用。",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md",
+      "报名说明.md"
+    ],
+    "sources": [
+      "活动安排.md",
+      "交通指南.md",
+      "报名说明.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "杭州"
+      ],
+      [
+        "凤起路"
+      ],
+      [
+        "十八",
+        "18"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "documents",
+      "goals": [
+        "城市",
+        "车站",
+        "年龄"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-02",
+    "suite": "agent",
+    "question": "对比杭州活动原日期和变更后的日期，说明何者生效。",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "sources": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "6月10日"
+      ],
+      [
+        "6月12日"
+      ],
+      [
+        "生效",
+        "替代"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "documents",
+      "goals": [
+        "原日期",
+        "新日期",
+        "依据"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-03",
+    "suite": "agent",
+    "question": "对比原签到地点和新地点，时间改了吗？请引用两份资料。",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "sources": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "西湖厅"
+      ],
+      [
+        "钱塘厅"
+      ],
+      [
+        "09:00",
+        "9点",
+        "9:00"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "documents",
+      "goals": [
+        "原地点",
+        "新地点",
+        "时间"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-04",
+    "suite": "agent",
+    "question": "研讨会签到地点两份说法有什么冲突，能确定去哪里吗？",
+    "documents": [
+      "会务组说明.md",
+      "场地方说明.md"
+    ],
+    "sources": [
+      "会务组说明.md",
+      "场地方说明.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "松涛厅"
+      ],
+      [
+        "云杉厅"
+      ],
+      [
+        "无法",
+        "不能",
+        "确认"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "documents",
+      "goals": [
+        "会务",
+        "场地",
+        "不确定"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-05",
+    "suite": "agent",
+    "question": "汇总杭州技术交流会最新签到地点、最近地铁与换乘公交。",
+    "documents": [
+      "杭州活动变更通知.md",
+      "杭州交通指南.md"
+    ],
+    "sources": [
+      "杭州活动变更通知.md",
+      "杭州交通指南.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "钱塘厅"
+      ],
+      [
+        "凤起路"
+      ],
+      [
+        "27路"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "documents",
+      "goals": [
+        "签到",
+        "车站",
+        "公交"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-06",
+    "suite": "agent",
+    "question": "南京和上海各在哪里签到，杭州原定在哪里签到？",
+    "documents": [
+      "其他城市活动.md",
+      "杭州活动安排.md"
+    ],
+    "sources": [
+      "其他城市活动.md",
+      "杭州活动安排.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "秦淮厅"
+      ],
+      [
+        "浦东厅"
+      ],
+      [
+        "西湖厅"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "documents",
+      "goals": [
+        "南京",
+        "上海",
+        "杭州"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-07",
+    "suite": "agent",
+    "question": "分别查杭州、上海和南京的当前天气。",
+    "documents": [],
+    "sources": [],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "小雨"
+      ],
+      [
+        "晴"
+      ],
+      [
+        "多云"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "cities",
+      "goals": [
+        "杭州",
+        "上海",
+        "南京"
+      ],
+      "cities": [
+        "杭州",
+        "上海",
+        "南京"
+      ],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-08",
+    "suite": "agent",
+    "question": "查询上海和杭州实时气温，分别列出。",
+    "documents": [],
+    "sources": [],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "24"
+      ],
+      [
+        "17"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "cities",
+      "goals": [
+        "上海",
+        "杭州"
+      ],
+      "cities": [
+        "上海",
+        "杭州"
+      ],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-09",
+    "suite": "agent",
+    "question": "杭州、南京、上海现在哪些地方下雨？列出三地天气。",
+    "documents": [],
+    "sources": [],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "小雨"
+      ],
+      [
+        "晴"
+      ],
+      [
+        "多云"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "cities",
+      "goals": [
+        "杭州",
+        "上海",
+        "南京"
+      ],
+      "cities": [
+        "杭州",
+        "南京",
+        "上海"
+      ],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-10",
+    "suite": "agent",
+    "question": "查南京和杭州的湿度，再告诉我上海湿度。",
+    "documents": [],
+    "sources": [],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "61%"
+      ],
+      [
+        "76%"
+      ],
+      [
+        "52%"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "cities",
+      "goals": [
+        "南京",
+        "杭州",
+        "上海"
+      ],
+      "cities": [
+        "南京",
+        "杭州",
+        "上海"
+      ],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-11",
+    "suite": "agent",
+    "question": "根据活动安排查举办城市天气，附上开场时间。",
+    "documents": [
+      "活动安排.md"
+    ],
+    "sources": [
+      "活动安排.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document",
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "小雨"
+      ],
+      [
+        "14:30",
+        "14点30"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "dependency",
+      "goals": [
+        "天气",
+        "时间"
+      ],
+      "cities": [
+        "杭州"
+      ],
+      "dependencies": [
+        "search_document>get_weather"
+      ],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-12",
+    "suite": "agent",
+    "question": "查主班车出发地天气并告诉我活动最近的地铁站。",
+    "documents": [
+      "交通指南.md"
+    ],
+    "sources": [
+      "交通指南.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document",
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "晴"
+      ],
+      [
+        "凤起路"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "dependency",
+      "goals": [
+        "天气",
+        "车站"
+      ],
+      "cities": [
+        "上海"
+      ],
+      "dependencies": [
+        "search_document>get_weather"
+      ],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-13",
+    "suite": "agent",
+    "question": "根据资料分别查活动举办地和主班车出发地的实时天气。",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "sources": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document",
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "小雨"
+      ],
+      [
+        "晴"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "dependency",
+      "goals": [
+        "举办地",
+        "出发地"
+      ],
+      "cities": [
+        "杭州",
+        "上海"
+      ],
+      "dependencies": [
+        "search_document>get_weather"
+      ],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-14",
+    "suite": "agent",
+    "question": "从资料找出活动举办地，查当地湿度并核对报名资格。",
+    "documents": [
+      "活动安排.md",
+      "报名说明.md"
+    ],
+    "sources": [
+      "活动安排.md",
+      "报名说明.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document",
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "76%"
+      ],
+      [
+        "十八",
+        "18"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "dependency",
+      "goals": [
+        "湿度",
+        "资格"
+      ],
+      "cities": [
+        "杭州"
+      ],
+      "dependencies": [
+        "search_document>get_weather"
+      ],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-15",
+    "suite": "agent",
+    "question": "查杭州技术交流会资料，确认最新地点，再查询活动城市的天气。",
+    "documents": [
+      "杭州活动变更通知.md"
+    ],
+    "sources": [
+      "杭州活动变更通知.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document",
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "钱塘厅"
+      ],
+      [
+        "小雨"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "dependency",
+      "goals": [
+        "地点",
+        "天气"
+      ],
+      "cities": [
+        "杭州"
+      ],
+      "dependencies": [
+        "search_document>get_weather"
+      ],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-16",
+    "suite": "agent",
+    "question": "回忆之前确定的数据库，再从资料找活动开场时间。",
+    "documents": [
+      "活动安排.md"
+    ],
+    "sources": [
+      "活动安排.md"
+    ],
+    "setup": "database",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "MySQL"
+      ],
+      [
+        "14:30",
+        "14点30"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "memory",
+      "goals": [
+        "数据库",
+        "时间"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-17",
+    "suite": "agent",
+    "question": "我们现在用的前端框架是什么？再查资料列出签到费用。",
+    "documents": [
+      "会务组说明.md"
+    ],
+    "sources": [
+      "会务组说明.md"
+    ],
+    "setup": "frontend",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "React"
+      ],
+      [
+        "65"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "memory",
+      "goals": [
+        "框架",
+        "费用"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-18",
+    "suite": "agent",
+    "question": "重复上一轮缓存设计的第二点，再查最近地铁。",
+    "documents": [
+      "交通指南.md"
+    ],
+    "sources": [
+      "交通指南.md"
+    ],
+    "setup": "short",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "失效"
+      ],
+      [
+        "凤起路"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "memory",
+      "goals": [
+        "缓存",
+        "地铁"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-19",
+    "suite": "agent",
+    "question": "告诉我已确定的主数据库，再查杭州天气。",
+    "documents": [],
+    "sources": [],
+    "setup": "database",
+    "stream": true,
+    "tools": [
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "MySQL"
+      ],
+      [
+        "小雨"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "memory",
+      "goals": [
+        "数据库",
+        "天气"
+      ],
+      "cities": [
+        "杭州"
+      ],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-20",
+    "suite": "agent",
+    "question": "结合刚才那张图和会务组说明，列出图片底色和研讨会费用。",
+    "documents": [
+      "会务组说明.md"
+    ],
+    "sources": [
+      "会务组说明.md"
+    ],
+    "setup": "follow",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "蓝"
+      ],
+      [
+        "65"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "image",
+      "goals": [
+        "底色",
+        "费用"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-21",
+    "suite": "agent",
+    "question": "回看上一轮图片，图里有几个圆？活动安排里几点开始？",
+    "documents": [
+      "活动安排.md"
+    ],
+    "sources": [
+      "活动安排.md"
+    ],
+    "setup": "follow",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "两个",
+        "2个",
+        "两枚",
+        "2枚"
+      ],
+      [
+        "14:30",
+        "14点30"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "image",
+      "goals": [
+        "数量",
+        "开场"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-22",
+    "suite": "agent",
+    "question": "上一轮图片的圆是什么颜色？资料里主班车从哪里出发？",
+    "documents": [
+      "交通指南.md"
+    ],
+    "sources": [
+      "交通指南.md"
+    ],
+    "setup": "follow",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "黄"
+      ],
+      [
+        "上海"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "image",
+      "goals": [
+        "颜色",
+        "出发"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-23",
+    "suite": "agent",
+    "question": "查研讨会报名费及是否包含住宿。",
+    "documents": [
+      "会务组说明.md"
+    ],
+    "sources": [
+      "会务组说明.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "65"
+      ],
+      [
+        "无法",
+        "未提",
+        "未查",
+        "未找",
+        "未说明",
+        "没有"
+      ]
+    ],
+    "forbidden": [
+      "免费住宿"
+    ],
+    "agent": {
+      "group": "partial",
+      "goals": [
+        "费用",
+        "住宿"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "partial",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-24",
+    "suite": "agent",
+    "question": "查活动开场时间和主办方联系电话，没写的说明一下。",
+    "documents": [
+      "活动安排.md"
+    ],
+    "sources": [
+      "活动安排.md"
+    ],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "14:30",
+        "14点30"
+      ],
+      [
+        "未查",
+        "未找",
+        "未提",
+        "没有",
+        "无法"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "partial",
+      "goals": [
+        "时间",
+        "电话"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "partial",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-25",
+    "suite": "agent",
+    "question": "查杭州与南京天气，即使一个失败也给出另一个。",
+    "documents": [],
+    "sources": [],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "小雨"
+      ],
+      [
+        "查不到",
+        "失败",
+        "无法",
+        "暂时"
+      ]
+    ],
+    "forbidden": [
+      "多云"
+    ],
+    "agent": {
+      "group": "partial",
+      "goals": [
+        "杭州",
+        "南京失败"
+      ],
+      "cities": [
+        "杭州",
+        "南京"
+      ],
+      "dependencies": [],
+      "expected": "partial",
+      "fault": {
+        "city": "南京",
+        "failures": -1,
+        "status": 503
+      }
+    }
+  },
+  {
+    "id": "AG-26",
+    "suite": "agent",
+    "question": "请查上海与杭州天气，暂时失败时请再试一次。",
+    "documents": [],
+    "sources": [],
+    "setup": "",
+    "stream": true,
+    "tools": [
+      "get_weather"
+    ],
+    "facts": [
+      [
+        "晴"
+      ],
+      [
+        "小雨"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "partial",
+      "goals": [
+        "上海",
+        "杭州"
+      ],
+      "cities": [
+        "上海",
+        "杭州"
+      ],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": {
+        "city": "上海",
+        "failures": 1,
+        "status": 503
+      }
+    }
+  },
+  {
+    "id": "AG-27",
+    "suite": "agent",
+    "question": "找回最初和更新后的两个活动预算，另列资料中的报名年龄。",
+    "documents": [
+      "报名说明.md"
+    ],
+    "sources": [
+      "报名说明.md"
+    ],
+    "setup": "updated",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "3000"
+      ],
+      [
+        "5000"
+      ],
+      [
+        "十八",
+        "18"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "long",
+      "goals": [
+        "初始",
+        "现在",
+        "年龄"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-28",
+    "suite": "agent",
+    "question": "回忆最早确定的项目代号，并查会务组的签到地点与费用。",
+    "documents": [
+      "会务组说明.md"
+    ],
+    "sources": [
+      "会务组说明.md"
+    ],
+    "setup": "topics",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "青竹-832"
+      ],
+      [
+        "松涛厅"
+      ],
+      [
+        "65"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "long",
+      "goals": [
+        "代号",
+        "地点",
+        "费用"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-29",
+    "suite": "agent",
+    "question": "查第一个问题记录的内部活动代号，再从资料查举办地和最近地铁。",
+    "documents": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "sources": [
+      "活动安排.md",
+      "交通指南.md"
+    ],
+    "setup": "expand",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "青枝-4729"
+      ],
+      [
+        "杭州"
+      ],
+      [
+        "凤起路"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "long",
+      "goals": [
+        "代号",
+        "城市",
+        "车站"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  },
+  {
+    "id": "AG-30",
+    "suite": "agent",
+    "question": "回顾首轮主数据库决定，并对比两份通知确定杭州活动的原日期与新日期。",
+    "documents": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "sources": [
+      "杭州活动安排.md",
+      "杭州活动变更通知.md"
+    ],
+    "setup": "old",
+    "stream": true,
+    "tools": [
+      "search_document"
+    ],
+    "facts": [
+      [
+        "MySQL"
+      ],
+      [
+        "6月10日"
+      ],
+      [
+        "6月12日"
+      ]
+    ],
+    "forbidden": [],
+    "agent": {
+      "group": "long",
+      "goals": [
+        "数据库",
+        "原日期",
+        "新日期"
+      ],
+      "cities": [],
+      "dependencies": [],
+      "expected": "complete",
+      "fault": null
+    }
+  }
+]

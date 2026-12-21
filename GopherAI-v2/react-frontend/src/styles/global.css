@@ -131,22 +131,43 @@ input, textarea {
   font-weight: 400;
 }
 
-.account-form .ant-input,
-.account-form .ant-input-affix-wrapper {
+.account-form input, .account-form button {
+  font: inherit;
+  font-size: 14px;
+  min-height: 38px;
+  border-radius: var(--radius);
+}
+
+.account-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 11px;
+  color: var(--ink);
   background: var(--void);
   border: 1px solid var(--line-2);
-  min-height: 38px;
 }
 
-.account-form .ant-input-affix-wrapper .ant-input {
-  min-height: 0;
+.account-form input::placeholder { color: var(--ink-2); }
+.account-form input:hover { border-color: var(--volt); }
+.account-form button { cursor: pointer; border: 0; }
+.password-field { position: relative; }
+.password-field input { padding-right: 54px; }
+.password-field button {
+  position: absolute;
+  inset: 0 1px 0 auto;
+  color: var(--ink-2);
   background: transparent;
+  padding: 0 10px;
 }
 
-.account-form .ant-btn {
-  min-height: 38px;
+.password-field button:hover { color: var(--volt); }
+.account-form button[type="submit"] {
   font-weight: 700;
+  color: var(--void);
+  background: var(--volt);
 }
+.account-form button[type="submit"]:hover { background: var(--volt-hover); }
+.account-form button:disabled { opacity: .6; cursor: wait; }
 
 .form-error {
   margin: 0;
@@ -156,9 +177,8 @@ input, textarea {
 }
 
 @media (pointer: coarse) {
-  .account-form .ant-input,
-  .account-form .ant-input-affix-wrapper,
-  .account-form .ant-btn {
+  .account-form input,
+  .account-form button {
     min-height: 44px;
   }
 }

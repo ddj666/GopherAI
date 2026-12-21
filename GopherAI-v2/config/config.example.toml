@@ -50,3 +50,52 @@ host = "127.0.0.1"
 grpc_port = 6334
 collection = "gopherai_document_sections_qwen_flash_v1"
 index_version = "qwen37-embedding-flash-v1"
+
+[agent]
+budgetEnabled = true
+planningEnabled = false
+parallelEnabled = false
+documentParallelEnabled = false
+toolRetryEnabled = false
+maxRounds = 5
+maxExecutions = 3
+maxHistoryExecutions = 3
+maxCallsPerRound = 4
+requestTimeoutSeconds = 120
+finalReserveSeconds = 20
+
+[agent.budget]
+contextTokens = 32000
+outputReserve = 3500
+safetyReserve = 1500
+normalInputTokens = 96000
+normalOutputTokens = 12000
+longOutputTokens = 6000
+summaryOutputTokens = 3500
+plannedInputTokens = 160000
+plannedOutputTokens = 20000
+
+[agent.model]
+retryEnabled = false
+maxAttempts = 2
+maxConcurrency = 6
+imageConcurrency = 2
+summaryConcurrency = 1
+retryBaseDelayMs = 200
+retryMaxDelayMs = 2000
+retryJitter = 0.2
+
+[agent.executor]
+requestConcurrency = 3
+globalConcurrency = 12
+weatherPoolSize = 3
+documentConcurrency = 2
+maxNormalAttempts = 12
+maxPlannedAttempts = 22
+
+[agent.planner]
+maxTasks = 8
+maxRounds = 8
+maxExecutions = 8
+maxReplans = 2
+maxNoProgressRounds = 2

@@ -190,6 +190,15 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
       turnId: userMessage.turnId,
     }
 
+    function updatePlan(plan: ChatMessage['taskPlan']) {
+      if (!plan || plan.schemaVersion !== 1 || plan.executionId !== request.executionId ||
+        !Array.isArray(plan.tasks) || !plan.tasks.length || settled) return false
+      const current = reply.taskPlan
+      if (current && (plan.sequence <= current.sequence || plan.planVersion < current.planVersion)) return false
+      reply.taskPlan = plan
+      return true
+    }
+
     // 正文逐段收齐，仅合并写入页面的次数。每次发送单独持有帧编号。
     let frame: number | undefined
     function cancelFrame() {
@@ -232,7 +241,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
       register(result)
       const messages = turnMessages(result, recovered)
       if (!result.replyId && reply.content && result.status !== 'completed') {
-        messages.push({ ...reply, pending: false, status: result.status })
+        messages.push({ ...reply, taskPlan: messages[0]?.taskPlan, pending: false, status: result.status })
       }
       writeTurn(origin, requestId, messages)
       rememberRequest(requestId, result.status === 'processing')
@@ -246,9 +255,10 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
             controller.signal, polling.signal, AbortSignal.timeout(5000),
           ]))
           if (!isCurrent() || polling.signal.aborted) return
-          if (snapshot && snapshot.status !== 'processing') return
-          if (snapshot && !stoppingAttempt) {
-            const changed = snapshot.progress?.stepId !== reply.progress?.stepId ||
+          if (snapshot && !stoppingAttempt &&
+              (!snapshot.executionId || snapshot.executionId === request.executionId)) {
+            if (snapshot.status !== 'processing') return
+            const changed = updatePlan(snapshot.taskPlan) || snapshot.progress?.stepId !== reply.progress?.stepId ||
               (snapshot.steps?.length ?? 0) !== (reply.steps?.length ?? 0)
             if (changed) {
               reply.progress = snapshot.progress
@@ -355,6 +365,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
               userMessage.turnId = event.result.userMessageId
               reply.turnId = event.result.userMessageId
             } else if (event.type === 'progress') {
+              if (event.progress.taskPlan && !updatePlan(event.progress.taskPlan)) return
               reply.progress = event.progress
             } else if (event.type === 'step') {
               if (event.step.stepId && reply.progress?.stepId === event.step.stepId) reply.progress = undefined

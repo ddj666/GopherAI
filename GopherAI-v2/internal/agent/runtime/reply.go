@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"GopherAI/common/metrics"
+	"GopherAI/internal/agent/budget"
 	"GopherAI/internal/agent/citation"
 	"GopherAI/internal/domain/chat"
 	modelusage "GopherAI/internal/llm"
@@ -35,7 +36,7 @@ func evidenceNotice(base string, steps []chat.ToolStep, refs *citation.Registry)
 		return base + `只答所问字段，日期和单位完整保留，不重复总结。逐项按下列情形回答：
 每项先写实际值，再紧跟支持该值的 excerpt 的完整 id，格式如「具体值[D1]」。按本轮实际编号替换示例，不能只写编号、裸数字或占位符。比较文件时原值引用原文件，新值引用新文件。仅有转述时说明未查到另一份原文。
 单纯缺少字段时只写本轮资料未找到什么、无法确认，不推断否定，不列其他内容，不附编号。
-先核对事项、字段和适用条件。单一有效值直接回答，相同值合并引用。只有旧版时标明历史值和来源，说明当前值无法确认，缺失或未提及不构成冲突。不同值分别引用，明确生效、替代或优先级时说明变更并采用适用值。只有同条件下多个有效说法互不相容才称冲突并请用户确认。
+先核对事项、字段和适用条件。以局部正文和章节为准，多场文件名不能证明场次。不得将其他场次的金额和地点填入缺失项。取消免费不说明现价，未公布时说明取消和未知两点。服务端标为缺失的字段不可按已确认输出。单一有效值直接回答，相同值合并引用。只有旧版时标明历史值和来源，说明当前值无法确认，缺失或未提及不构成冲突。不同值分别引用，明确生效、替代或优先级时说明变更并采用适用值。只有同条件下多个有效说法互不相容才称冲突并请用户确认。
 询问变更原因时必须先核对前提。若只查到原安排，按两部分回答：先指出原文涉及的活动名称和原安排并标注来源，再说明无法证实变更及原因。此时原安排是有效证据，不能只答未查到。`
 	}
 	if len(steps) == 0 {
@@ -50,8 +51,19 @@ func generateModelReply(
 ) (string, []chat.Citation, error) {
 	// 最终调用继续携带工具定义并保持 auto，和工具轮共用前缀；用尾部提示禁止再调用工具。
 	// 上游在 tool_choice=none 时不计工具定义，最终这一跳会整段失去前缀，所以不再用 none。
+	managed := modelusage.Manage(withTools, budget.Admit)
 	finalMode := model.WithToolChoice(schema.ToolChoiceForbidden)
 	if notice != "" {
+		for i := len(messages) - 1; i >= 0; i-- {
+			if messages[i].Role != schema.User {
+				continue
+			}
+			q := messages[i].Content
+			if len(q) <= 480 && strings.ContainsAny(q, "，；、") {
+				notice += "\n再次核对原问题中的每一项，比较要列出各方结论，只有用户询问历史时才提历史。原问题：" + q
+			}
+			break
+		}
 		messages = append(messages, schema.UserMessage(notice))
 		finalMode = model.WithToolChoice(schema.ToolChoiceAllowed)
 	}
@@ -85,13 +97,13 @@ func generateModelReply(
 	}
 
 	if stream == nil {
-		reply, err := modelusage.Generate(ctx, metrics.FinalAnswer, withTools, messages, finalMode)
+		reply, err := modelusage.Generate(ctx, metrics.FinalAnswer, managed, messages, finalMode)
 		if err != nil {
 			return "", nil, err
 		}
 		if len(reply.ToolCalls) > 0 || modelusage.IncompleteReply(reply) || strings.TrimSpace(reply.Content) == "" {
 			// 模型没遵守尾部提示时，退回强制不调用工具；这一跳会失去前缀，但保证有答案。
-			reply, err = modelusage.Generate(ctx, metrics.AnswerFallback, withTools, messages, model.WithToolChoice(schema.ToolChoiceForbidden))
+			reply, err = modelusage.Generate(ctx, metrics.AnswerFallback, managed, messages, model.WithToolChoice(schema.ToolChoiceForbidden))
 			if err != nil {
 				return "", nil, err
 			}
@@ -108,21 +120,12 @@ func generateModelReply(
 		return finalize(reply.Content)
 	}
 
-	recordStream := metrics.From(ctx).Model(metrics.FinalAnswer)
-	var streamUsage *metrics.Usage
-	finishStream := func() {
-		if recordStream != nil {
-			recordStream(streamUsage)
-			recordStream = nil
-		}
-	}
-	defer finishStream()
 	started := time.Now()
-	reader, err := withTools.Stream(ctx, messages, finalMode)
+	reader, closeStream, err := modelusage.OpenStream(ctx, managed, messages, finalMode)
 	if err != nil {
 		return "", nil, err
 	}
-	defer reader.Close()
+	defer closeStream()
 	var answer strings.Builder
 	var finished bool
 	for {
@@ -132,9 +135,6 @@ func generateModelReply(
 		}
 		if err != nil {
 			return "", nil, err
-		}
-		if usage := modelusage.ModelUsage(chunk); usage != nil {
-			streamUsage = usage
 		}
 		if len(chunk.ToolCalls) > 0 {
 			// 尾部提示没能阻止模型继续调用工具；不把工具调用当正文，流结束后再降级。
@@ -146,7 +146,7 @@ func generateModelReply(
 		if chunk.ResponseMeta != nil && chunk.ResponseMeta.FinishReason == "stop" {
 			finished = true
 		}
-		if chunk.ResponseMeta != nil && chunk.ResponseMeta.Usage != nil {
+		if modelusage.ModelUsage(chunk) != nil {
 			modelusage.LogUsage(requestID, "final_stream", chunk)
 			*promptTokens = modelusage.PromptTokensOf(chunk)
 		}
@@ -160,13 +160,16 @@ func generateModelReply(
 			answer.WriteString(chunk.Content)
 		}
 	}
-	finishStream()
+	closeStream()
+	if err := ctx.Err(); err != nil {
+		return "", nil, err
+	}
 	if !finished || strings.TrimSpace(answer.String()) == "" {
 		if answer.Len() > 0 {
 			return "", nil, errors.New("incomplete final reply")
 		}
 		// 流式最终调用没有正文：先退回强制不调用工具，再退回工具轮里已写出的正文。
-		reply, err := modelusage.Generate(ctx, metrics.AnswerFallback, withTools, messages, model.WithToolChoice(schema.ToolChoiceForbidden))
+		reply, err := modelusage.Generate(ctx, metrics.AnswerFallback, managed, messages, model.WithToolChoice(schema.ToolChoiceForbidden))
 		if err == nil && len(reply.ToolCalls) == 0 && !modelusage.IncompleteReply(reply) && strings.TrimSpace(reply.Content) != "" {
 			modelusage.LogUsage(requestID, "final_stream_fallback", reply)
 			*promptTokens = modelusage.PromptTokensOf(reply)
@@ -181,6 +184,9 @@ func generateModelReply(
 				return "", nil, err
 			}
 			return finalize(lastContent)
+		}
+		if errors.Is(err, budget.ErrLimit) {
+			return "", nil, err
 		}
 		return "", nil, errors.New("incomplete final reply")
 	}

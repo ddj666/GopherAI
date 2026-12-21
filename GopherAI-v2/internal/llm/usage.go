@@ -2,6 +2,7 @@ package llm
 
 import (
 	"GopherAI/common/metrics"
+
 	"context"
 	"log"
 
@@ -28,10 +29,11 @@ func LogUsage(requestID, stage string, message *schema.Message) {
 	}
 	usage := message.ResponseMeta.Usage
 	cached := usage.PromptTokenDetails.CachedTokens
-	missed := usage.PromptTokens - cached
-	if missed < 0 {
-		missed = 0
+	if cached <= 0 || cached > usage.PromptTokens {
+		log.Printf("auto chat request=%s stage=%s prompt_tokens=%d cache_known=false completion_tokens=%d", requestID, stage, usage.PromptTokens, usage.CompletionTokens)
+		return
 	}
+	missed := usage.PromptTokens - cached
 	log.Printf("auto chat request=%s stage=%s prompt_tokens=%d cached_tokens=%d cache_miss_tokens=%d completion_tokens=%d",
 		requestID, stage, usage.PromptTokens, cached, missed, usage.CompletionTokens)
 }
@@ -53,10 +55,7 @@ func ModelUsage(message *schema.Message) *metrics.Usage {
 }
 
 func Generate(ctx context.Context, stage metrics.ModelStage, llm model.ToolCallingChatModel, messages []*schema.Message, options ...model.Option) (*schema.Message, error) {
-	record := metrics.From(ctx).Model(stage)
-	reply, err := llm.Generate(ctx, messages, options...)
-	record(ModelUsage(reply))
-	return reply, err
+	return llm.Generate(context.WithValue(ctx, stageKey{}, stage), messages, options...)
 }
 
 func IncompleteReply(msg *schema.Message) bool {

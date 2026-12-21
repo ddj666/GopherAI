@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"GopherAI/internal/agent/budget"
 	"GopherAI/internal/agent/citation"
 	agentmemory "GopherAI/internal/agent/memory"
 	"GopherAI/internal/agent/prompt"
@@ -15,6 +16,7 @@ import (
 	"context"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/cloudwego/eino/schema"
 )
@@ -34,7 +36,7 @@ func (service *Service) runAgent(ctx context.Context, req agentruntime.RunReques
 		scope := req.Scope
 		documents := documenttool.NewSearch(service.documents.ForTurn(), references.Add, scope.DocumentOwner, scope.SelectedDocuments, scope.DocumentIDs)
 		weather := weathertool.New(scope.RequestID, service.weather, func(city, source string) tool.Result {
-			return weathertool.VerifySource(city, source, req.Question, req.Messages, references.Resolve(source), documents.Searched())
+			return weathertool.VerifySource(city, source, req.Question, req.Messages, references.Resolve(source))
 		}, references.RecordWeather)
 		weather.Satisfied = weathertool.WeatherOnly(req.Question)
 		docFirst := documents.Prefer(ctx, req.Question)
@@ -74,6 +76,7 @@ func explicitHistorySearch(question string) bool {
 }
 
 func (service *Service) generateTurn(ctx context.Context, req AutoRequest, question model.Message, prepared PreparedTurn, turn *model.ChatTurn, events agentruntime.EventSink) (string, error) {
+	ctx = budget.Start(ctx, req.ExecutionID, question.Content)
 	documents := prepared.Documents
 	contextResult, err := service.context.Build(ctx, prompt.Input{
 		NewSession: prepared.NewSession,
@@ -93,6 +96,7 @@ func (service *Service) generateTurn(ctx context.Context, req AutoRequest, quest
 	if len(selection.Items) != len(contextResult.Memory.Items) {
 		contextResult.ApplyMemory(selection)
 	}
+	var dependencies sync.Mutex
 	historyDocuments, scope := contextResult.DocumentIDs, contextResult.Scope
 	var tools agentHistoryTools
 	// 可展开的旧轮次也可能返回图片编号。
@@ -104,14 +108,18 @@ func (service *Service) generateTurn(ctx context.Context, req AutoRequest, quest
 	if scope.ExpandBefore > 0 {
 		tools.expand = func(expandCtx context.Context, turnID uint) (string, error) {
 			text, ids, err := service.context.Expand(expandCtx, scope, turnID)
+			dependencies.Lock()
 			historyDocuments = append(historyDocuments, ids...)
+			dependencies.Unlock()
 			return text, err
 		}
 	}
 	if scope.ExpandBefore > 0 && (!contextResult.EarlierInFull || explicitHistorySearch(question.Content)) {
 		tools.search = func(searchCtx context.Context, query string, limit int) ([]tool.HistoryMatch, error) {
 			matches, ids, err := service.context.SearchEarlier(searchCtx, scope, query, limit)
+			dependencies.Lock()
 			historyDocuments = append(historyDocuments, ids...)
+			dependencies.Unlock()
 			return matches, err
 		}
 	}

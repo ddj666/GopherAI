@@ -70,6 +70,7 @@ type Outcome struct {
 }
 
 type Generation struct {
+	plan           *chat.Plan
 	key            Execution
 	ctx            context.Context
 	cancel         context.CancelFunc
@@ -128,4 +129,17 @@ func (g *Generation) Finish(outcome Outcome, save func(Outcome) error) (Outcome,
 	g.finalized = err == nil
 	g.stopSaveFailed = err != nil && outcome.Status == chat.Stopped
 	return outcome, err
+}
+
+func (g *Generation) Plan() *chat.Plan { g.mu.Lock(); defer g.mu.Unlock(); return g.plan.Copy() }
+func (g *Generation) UpdatePlan(p *chat.Plan) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.stopped || g.finalized || g.key.ExecutionID != p.ExecutionID {
+		return ErrStopped
+	}
+	if g.plan == nil || p.Sequence > g.plan.Sequence {
+		g.plan = p.Copy()
+	}
+	return nil
 }

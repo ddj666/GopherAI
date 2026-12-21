@@ -65,8 +65,42 @@ type RAGConfig struct {
 	Qdrant             QdrantConfig    `toml:"qdrant"`
 }
 
+type BudgetConfig struct {
+	PlannedInputTokens, PlannedOutputTokens int
+	ContextTokens                           int
+	OutputReserve                           int
+	SafetyReserve                           int
+	NormalInputTokens                       int
+	NormalOutputTokens                      int
+	LongOutputTokens                        int
+	SummaryOutputTokens                     int
+}
+type ModelPolicy struct {
+	RetryEnabled                                                                                         bool
+	MaxAttempts, MaxConcurrency, ImageConcurrency, SummaryConcurrency, RetryBaseDelayMs, RetryMaxDelayMs int
+	RetryJitter                                                                                          float64
+}
+type AgentConfig struct {
+	Model                                                                                                        ModelPolicy
+	PlanningEnabled, ParallelEnabled, DocumentParallelEnabled, ToolRetryEnabled                                  bool
+	MaxRounds, MaxExecutions, MaxHistoryExecutions, MaxCallsPerRound, RequestTimeoutSeconds, FinalReserveSeconds int
+	Executor                                                                                                     struct{ RequestConcurrency, GlobalConcurrency, WeatherPoolSize, DocumentConcurrency, MaxNormalAttempts, MaxPlannedAttempts int }
+	Planner                                                                                                      struct{ MaxTasks, MaxRounds, MaxExecutions, MaxReplans, MaxNoProgressRounds int }
+	BudgetEnabled                                                                                                *bool
+	Budget                                                                                                       BudgetConfig
+}
+
+// AgentSettings also supports offline callers without an initialized configuration.
+func AgentSettings() AgentConfig {
+	if config == nil {
+		return AgentConfig{}
+	}
+	return config.Agent
+}
+
 type Config struct {
-	RAG            RAGConfig `toml:"rag"`
+	Agent          AgentConfig `toml:"agent"`
+	RAG            RAGConfig   `toml:"rag"`
 	MysqlConfig    `toml:"mysqlConfig"`
 	JwtConfig      `toml:"jwtConfig"`
 	MainConfig     `toml:"mainConfig"`
@@ -79,7 +113,11 @@ var config *Config
 // InitConfig 初始化项目配置，把加载错误交回调用方判断。
 func InitConfig() error {
 	loaded := new(Config)
-	if _, err := toml.DecodeFile("config/config.toml", loaded); err != nil {
+	meta, err := toml.DecodeFile("config/config.toml", loaded)
+	if err != nil {
+		return err
+	}
+	if err := validateAgent(loaded.Agent, meta); err != nil {
 		return err
 	}
 	config = loaded

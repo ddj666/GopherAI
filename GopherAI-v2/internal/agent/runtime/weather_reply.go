@@ -21,7 +21,12 @@ func weatherLines(steps []chat.ToolStep, refs *citation.Registry) []string {
 			continue
 		}
 		if step.Status != "ok" {
-			if step.Output == "暂时查不到该城市的实时天气。" {
+			switch step.Output {
+			case "工具调用超时。":
+				lines = append(lines, step.Input+"天气查询超时，暂时无法确认。")
+			case "工具阶段时间不足，未能开始查询。":
+				lines = append(lines, step.Input+"天气未能在时限内开始查询，暂时无法确认。")
+			case "暂时查不到该城市的实时天气。":
 				lines = append(lines, "暂时查不到"+step.Input+"的实时天气，请稍后重试。")
 			}
 			continue
@@ -40,10 +45,18 @@ func weatherLines(steps []chat.ToolStep, refs *citation.Registry) []string {
 	return lines
 }
 
-const weatherNotice = "工具阶段已结束。系统已逐城市展示实时天气或查询失败信息，并标注地点来源。不要调用工具，不要复述天气或观测值。仅回答用户另外提出的问题或建议，每项单独一行，以「补充：」开头，资料事实标注本轮引用。没有其他问题时只输出「无」。"
+const weatherNotice = "工具阶段已结束。系统已逐城市展示实时天气或查询失败信息，并标注城市来源，但没有展示具体地点。如果用户问了地点，必须逐项输出「补充：城市的活动地点为原文完整场馆名 [D编号]」，不要省略场馆。不要调用工具，不要复述天气或观测值。如果要求比较或建议，单独一行写「补充：更推荐某地，因为…」，必须给出明确选择，只以晴雨和体感作解释，禁止列出气温、风速、湿度、温度等字段名或数值，否则整行将被过滤。只补充用户确实问到的其他事项，未问历史时不提历史。先检查用户原问题和已有上下文。每一项都要输出，不能省略，每项单独一行，以「补充：」开头，资料事实标注本轮引用。没有其他问题时只输出「无」。"
 
 // 在整行通过检查前不下发，避免跨 delta 的错误数字进入页面和停止快照。
 var weatherClaim = regexp.MustCompile(`(?i)气温|温度|湿度|风速|风力|摄氏|华氏|百分之|humidity|temperature|wind speed|[°℃℉]|[0-9]\s*(?:度|级|km/h|m/s|公里每小时|米每秒|mph|节)`)
+
+// Keep qualitative advice, but never let it supply a second set of readings.
+var qualitativeAdvice = regexp.MustCompile(`建议|推荐|适合|适宜|出行|带伞|防晒`)
+var numericClaim = regexp.MustCompile(`[0-9０-９零〇一二两三四五六七八九十百千万%％°℃℉]`)
+
+func unsafeWeatherClaim(line string) bool {
+	return weatherClaim.MatchString(line) && (!qualitativeAdvice.MatchString(line) || numericClaim.MatchString(line))
+}
 
 var percentage = regexp.MustCompile(`[0-9]+(?:\.[0-9]+)?\s*[%％]`)
 
@@ -105,8 +118,18 @@ func generateFinalReply(ctx context.Context, requestID string, llm model.ToolCal
 	}
 	appendExtra := func(line string) error {
 		extra, ok := strings.CutPrefix(strings.TrimSpace(line), "补充：")
+		if !ok {
+			extra, ok = strings.CutPrefix(strings.TrimSpace(line), "补充:")
+		}
+		// A supported document line can survive a missing formatting prefix.
+		if !ok && len(refs.DocumentIDs()) > 0 {
+			clean := strings.TrimSpace(line)
+			if citation.ContainsMarker(clean) && len(refs.Sources(clean)) > 0 || strings.Contains(clean, "未找到") && strings.Contains(clean, "无法确认") {
+				extra, ok = clean, true
+			}
+		}
 		extra = strings.TrimSpace(extra)
-		if !ok || extra == "" || extra == "无" || weatherClaim.MatchString(extra) || unsupportedPercentage(extra, refs) {
+		if !ok || extra == "" || extra == "无" || unsafeWeatherClaim(extra) || unsupportedPercentage(extra, refs) {
 			return nil
 		}
 		return emit(extra)
@@ -129,7 +152,11 @@ func generateFinalReply(ctx context.Context, requestID string, llm model.ToolCal
 			}
 		}
 	}
-	text, _, err := generateModelReply(ctx, requestID, evidenceNotice(weatherNotice, steps, refs), llm, refs, promptTokens, messages, lastContent, delta)
+	notice := evidenceNotice(weatherNotice, steps, refs)
+	if len(refs.DocumentIDs()) > 0 {
+		notice += "\n优先输出所问资料中的每个字段，部分任务缺信息也必须保留其他已查到的值。每行严格使用「补充：对象 字段 值 [D编号]」，缺失项另起一行「补充：本轮未找到对象的某字段，无法确认」。不要用表格。"
+	}
+	text, _, err := generateModelReply(ctx, requestID, notice, llm, refs, promptTokens, messages, lastContent, delta)
 	if err != nil {
 		return "", nil, err
 	}

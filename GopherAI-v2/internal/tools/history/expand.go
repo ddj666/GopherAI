@@ -3,8 +3,10 @@ package history
 import (
 	"GopherAI/internal/agent/tool"
 	"GopherAI/internal/domain/document"
+	"GopherAI/internal/domain/storage"
 	"context"
 	"encoding/json"
+	"errors"
 	"log"
 	"strconv"
 	"strings"
@@ -31,6 +33,9 @@ func Expand(requestID string, expand func(context.Context, uint) (string, error)
 				Execute: func(ctx context.Context, round int) tool.Result {
 					text, err := expand(ctx, id)
 					if err != nil {
+						if errors.Is(err, storage.ErrTemporary) {
+							return tool.Result{Status: "unavailable", ErrorCode: "temporary_storage", Retryable: true, Message: "历史暂时不可用。"}
+						}
 						log.Printf("auto chat request=%s round=%d tool=expand_turn turn=%d error=%v", requestID, round, id, err)
 						return tool.Result{Status: "not_found", Message: "没有这一轮对话，或它还没有完成。"}
 					}

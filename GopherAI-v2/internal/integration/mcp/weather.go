@@ -1,10 +1,12 @@
 package mcp
 
 import (
+	"GopherAI/config"
 	"context"
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 
 	"github.com/mark3labs/mcp-go/client"
 	"github.com/mark3labs/mcp-go/client/transport"
@@ -12,17 +14,60 @@ import (
 )
 
 type WeatherClient struct {
+	pool chan *weatherConn
+	done chan struct{}
+	once sync.Once
+}
+
+func NewWeatherClient() *WeatherClient {
+	n := config.AgentSettings().Executor.WeatherPoolSize
+	if n <= 0 {
+		n = 3
+	}
+	n = min(n, 32)
+	w := &WeatherClient{pool: make(chan *weatherConn, n), done: make(chan struct{})}
+	for range n {
+		w.pool <- &weatherConn{access: make(chan struct{}, 1)}
+	}
+	return w
+}
+func (w *WeatherClient) Close() error {
+	var err error
+	w.once.Do(func() {
+		close(w.done)
+		for i := 0; i < cap(w.pool); i++ {
+			if e := (<-w.pool).Close(); e != nil {
+				err = e
+			}
+		}
+	})
+	return err
+}
+func (w *WeatherClient) FetchWeather(ctx context.Context, city string) (string, error) {
+	select {
+	case <-w.done:
+		return "", context.Canceled
+	case <-ctx.Done():
+		return "", ctx.Err()
+	case conn := <-w.pool:
+		defer func() { w.pool <- conn }()
+		select {
+		case <-w.done:
+			return "", context.Canceled
+		default:
+			return conn.FetchWeather(ctx, city)
+		}
+	}
+}
+
+type weatherConn struct {
 	access chan struct{}
 	url    string
 	client *client.Client
 	closed bool
 }
 
-func NewWeatherClient() *WeatherClient {
-	return &WeatherClient{access: make(chan struct{}, 1)}
-}
-
-func (w *WeatherClient) Close() error {
+func (w *weatherConn) Close() error {
 	w.access <- struct{}{}
 	defer func() { <-w.access }()
 	w.closed = true
@@ -34,7 +79,7 @@ func (w *WeatherClient) Close() error {
 	return err
 }
 
-func (w *WeatherClient) FetchWeather(ctx context.Context, city string) (string, error) {
+func (w *weatherConn) FetchWeather(ctx context.Context, city string) (string, error) {
 	url := strings.TrimSpace(os.Getenv("MCP_WEATHER_URL"))
 	if url == "" {
 		url = "http://localhost:8081/mcp"

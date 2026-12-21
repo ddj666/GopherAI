@@ -1,6 +1,8 @@
 package chat
 
 import (
+	"GopherAI/common/metrics"
+	"GopherAI/internal/agent/budget"
 	"GopherAI/internal/domain/chat"
 	"GopherAI/model"
 	"context"
@@ -16,6 +18,9 @@ func (service *Service) finalizeTurn(ctx context.Context, generation *Generation
 	failed := Outcome{Status: chat.Failed, Message: replyFailed}
 	outcome := Outcome{Status: chat.Completed, Content: result.Content}
 	if cause != nil {
+		if errors.Is(cause, budget.ErrLimit) {
+			failed.Message = budget.ErrLimit.Error()
+		}
 		if hasImage && errors.Is(cause, os.ErrNotExist) {
 			failed.Message = "找不到这张图片，请重新上传后发送。"
 		}
@@ -35,6 +40,26 @@ func (service *Service) finalizeTurn(ctx context.Context, generation *Generation
 		pending := *turn
 		session := *conversation
 		pending.Steps = outcome.Steps
+		pending.TaskPlan = generation.plan.Copy()
+		terminal := string(outcome.Status)
+		if outcome.Status == chat.Stopped {
+			terminal = "canceled"
+		}
+		pending.TaskPlan.Finish(terminal)
+		completed, replans := 0, 0
+		if pending.TaskPlan != nil {
+			replans = pending.TaskPlan.PlanVersion - 1
+			for _, t := range pending.TaskPlan.Tasks {
+				if t.Status == "completed" {
+					completed++
+				}
+			}
+		}
+		reason := terminal
+		if pending.TaskPlan != nil && pending.TaskPlan.Reason != "" && outcome.Status == chat.Completed {
+			reason = pending.TaskPlan.Reason
+		}
+		pending.ExecutionMetrics = metrics.From(ctx).Execution(turn.ExecutionID, terminal, reason, completed, replans)
 		var err error
 		if outcome.Status == chat.Failed {
 			err = service.failAutoTurn(saveCtx, &pending, outcome.Message)
@@ -46,6 +71,7 @@ func (service *Service) finalizeTurn(ctx context.Context, generation *Generation
 		}
 		if err == nil {
 			*turn, *conversation = pending, session
+			result.TaskPlan = pending.TaskPlan
 		}
 		return err
 	}

@@ -2,8 +2,10 @@ package history
 
 import (
 	"GopherAI/internal/agent/tool"
+	"GopherAI/internal/domain/storage"
 	"context"
 	"encoding/json"
+	"errors"
 	"log"
 	"strconv"
 	"strings"
@@ -36,6 +38,9 @@ func Search(requestID string, lookup Lookup) tool.Entry {
 					matches, err := lookup(ctx, query, limit)
 					switch {
 					case err != nil:
+						if errors.Is(err, storage.ErrTemporary) {
+							return tool.Result{Status: "unavailable", ErrorCode: "temporary_storage", Retryable: true, Message: "历史暂时不可用。"}
+						}
 						log.Printf("auto chat request=%s search history failed: %v", requestID, err)
 						return tool.Result{Status: "unavailable", Message: "暂时无法查找较早对话。"}
 					case len(matches) == 0:

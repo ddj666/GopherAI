@@ -4,8 +4,10 @@ import (
 	"GopherAI/internal/agent/tool"
 	"GopherAI/internal/data/rag"
 	"GopherAI/internal/domain/chat"
+	"GopherAI/internal/domain/markdown"
 	"GopherAI/model"
 	"context"
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -25,9 +27,9 @@ type Search struct {
 	ids             []uint
 	selected        bool
 	snapshots       map[uint]rag.Snapshot
+	paths           map[uint]map[int]markdown.Context
 	names           []tool.DocumentName
 	sentCatalog     bool
-	searched        bool
 	seen            map[uint]map[int]bool
 	exhausted       bool
 	keywordSearches int
@@ -41,8 +43,6 @@ func NewSearch(reader Reader, record func(chat.Citation) chat.Citation, owner in
 	}
 }
 
-func (d *Search) Searched() bool { return d.searched }
-
 func (d *Search) CatalogDocumentIDs() []uint {
 	if !d.sentCatalog {
 		return nil
@@ -55,7 +55,53 @@ func (d *Search) CatalogDocumentIDs() []uint {
 }
 
 func (d *Search) Execute(ctx context.Context, args Query) tool.Result {
-	d.searched = true
+	degraded := false
+	result := d.retrieve(ctx, args, &degraded)
+	result.Degraded = degraded
+	return result
+}
+
+// Candidates are private to the worker. Only the ordered merge touches the shared catalog and citation registry.
+func (d *Search) candidates(ctx context.Context, args Query) tool.Result {
+	view := *d
+	view.snapshots = maps.Clone(d.snapshots)
+	view.paths = maps.Clone(d.paths)
+	view.seen = make(map[uint]map[int]bool)
+	for k, positions := range d.seen {
+		view.seen[k] = maps.Clone(positions)
+	}
+	view.record = func(c chat.Citation) chat.Citation { return c }
+	r := view.Execute(ctx, args)
+	r.Merge = &tool.Deferred{Apply: func(out *tool.Result) {
+		if view.sentCatalog {
+			d.sentCatalog = true
+			d.names = view.names
+		}
+		maps.Copy(d.snapshots, view.snapshots)
+		if d.paths == nil {
+			d.paths = make(map[uint]map[int]markdown.Context)
+		}
+		maps.Copy(d.paths, view.paths)
+		if d.seen == nil {
+			d.seen = make(map[uint]map[int]bool)
+		}
+		for k, v := range view.seen {
+			if d.seen[k] == nil {
+				d.seen[k] = make(map[int]bool)
+			}
+			maps.Copy(d.seen[k], v)
+		}
+		if args.SectionID == 0 && (len(args.IDs) == 0 || len(args.IDs) == len(d.ids)) {
+			d.keywordSearches++
+		}
+		d.exhausted = d.exhausted || view.exhausted || d.allReturned() || (d.singleCheck && d.keywordSearches >= 2)
+		for i, c := range out.Documents {
+			out.Documents[i] = d.record(c)
+		}
+	}}
+	return r
+}
+func (d *Search) retrieve(ctx context.Context, args Query, degraded *bool) tool.Result {
 	if len(d.ids) == 0 {
 		d.exhausted = true
 		if d.selected {
@@ -112,6 +158,7 @@ func (d *Search) Execute(ctx context.Context, args Query) tool.Result {
 			if err != nil {
 				return documentReadError()
 			}
+			*degraded = recall.Timing.Degraded
 			filtered = recall.Filtered
 			matches = recall.Matches
 		} else {
@@ -152,7 +199,14 @@ func (d *Search) Execute(ctx context.Context, args Query) tool.Result {
 			added = true
 		}
 		positions[match.Position] = true
+		if d.paths == nil {
+			d.paths = make(map[uint]map[int]markdown.Context)
+		}
+		if _, ok := d.paths[match.DocumentID]; !ok && match.Position >= 0 {
+			d.paths[match.DocumentID] = rag.HeadingContexts(d.snapshots[match.DocumentID])
+		}
 		ref := d.record(chat.Citation{
+			Headings:   d.paths[match.DocumentID][match.Position],
 			DocumentID: match.DocumentID, FileName: match.FileName, SectionID: match.DocumentSection.ID,
 			Heading: match.Heading, StartLine: match.StartLine, EndLine: match.EndLine, Excerpt: match.Text,
 		})
@@ -193,8 +247,14 @@ func (d *Search) loadNames(ctx context.Context) error {
 			return err
 		}
 		d.names = make([]tool.DocumentName, 0, len(docs))
+		byID := make(map[uint]string, len(docs))
 		for _, doc := range docs {
-			d.names = append(d.names, tool.DocumentName{ID: doc.ID, FileName: doc.FileName})
+			byID[doc.ID] = doc.FileName
+		}
+		for _, id := range d.ids {
+			if name, ok := byID[id]; ok {
+				d.names = append(d.names, tool.DocumentName{ID: id, FileName: name})
+			}
 		}
 	}
 	return nil

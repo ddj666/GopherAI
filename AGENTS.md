@@ -1,6 +1,6 @@
 # GopherAI 项目入口
 
-2026-12-18 更新，固定 v2.1.0 稳定版入口。见[版本记录](CHANGELOG.md)、[发布核验](docs/acceptance.md#v210-发布核验)和[升级与回退](docs/implementation-plan.md#15-版本切换和回退)。
+2026-12-21 修正复合标题和复数地点指代，累计 118 项专项，后续按实际业务反馈维护，固定本地稳定版 v2.2.7。见[版本记录](CHANGELOG.md)、[部署与回退](docs/implementation-plan.md)、[智能体验收](docs/agent-acceptance.md#v227-复合标题与天气指代)和[复杂任务样本](docs/agent-evaluation.md)。从 V2 执行 `go test -count=1 -run '^TestV22[1-7]' ./internal/data/rag ./internal/domain/location ./internal/agent/... ./internal/tools/...`。运行时由 internal/agent/loop 管理决策，planner 校验计划与字段，Loop 在并行调用结束后统一合并本轮证据，Runtime 读取请求级快照，task 管理依赖，executor 执行工具，internal/llm 管理模型调用。默认关键词检索、开启预算，其余五个开关按 [README](README.md) 启用。
 
 当前开发和验收以 [GopherAI-v2](GopherAI-v2) 的 Go 服务和 [React 前端](GopherAI-v2/react-frontend) 为准。下文代码路径均相对 V2。公开版仅包含 Go 和 React，沿用稳定版运行与验收方法。
 

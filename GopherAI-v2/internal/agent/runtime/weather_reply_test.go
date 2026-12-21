@@ -46,3 +46,30 @@ func TestNoWeatherNumbersWhenUnavailable(t *testing.T) {
 		}
 	}
 }
+
+func TestWeatherAdvice(t *testing.T) {
+	if unsafeWeatherClaim("推荐晴天出行，湿度适中。") {
+		t.Fatal("qualitative advice lost")
+	}
+	for _, s := range []string{"建议出行，温度 23°C", "推荐上海，湿度百分之九十", "建议带伞，风速９"} {
+		if !unsafeWeatherClaim(s) {
+			t.Fatal(s)
+		}
+	}
+}
+
+func TestPartialWeatherLines(t *testing.T) {
+	lines := weatherLines([]chat.ToolStep{{Name: "get_weather", Input: "杭州", Status: "ok", Output: hangzhou}, {Name: "get_weather", Input: "上海", Status: "failed", Output: "工具调用超时。"}, {Name: "get_weather", Input: "南京", Status: "failed", Output: "工具阶段时间不足，未能开始查询。"}}, citation.New(nil))
+	if len(lines) != 3 || lines[1] != "上海天气查询超时，暂时无法确认。" || lines[2] != "南京天气未能在时限内开始查询，暂时无法确认。" {
+		t.Fatal(lines)
+	}
+}
+
+func TestMixedWeatherKeepsCitedFacts(t *testing.T) {
+	refs := citation.New([]uint{1})
+	refs.Add(chat.Citation{DocumentID: 1, Excerpt: "签到时间 08:00"})
+	text, _, err := generateFinalReply(t.Context(), "mixed", &scriptedChat{replies: []*schema.Message{stoppedReply("签到时间 08:00 [D1]\n本轮未找到价格，无法确认。\n气温 34°C [D1]")}}, refs, new(int), nil, "", nil, []chat.ToolStep{{Name: "get_weather", Input: "杭州", Status: "ok", Output: hangzhou}, {Name: "search_document", Status: "ok"}})
+	if err != nil || !strings.Contains(text, "08:00") || !strings.Contains(text, "未找到") || strings.Contains(text, "34°C") {
+		t.Fatal(text, err)
+	}
+}

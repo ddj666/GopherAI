@@ -2,6 +2,7 @@ package prompt
 
 import (
 	"GopherAI/common/metrics"
+	"GopherAI/internal/agent/budget"
 	"GopherAI/internal/agent/citation"
 	"GopherAI/internal/agent/history"
 	"GopherAI/internal/agent/memory"
@@ -9,6 +10,7 @@ import (
 	"GopherAI/utils"
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"os"
 	"slices"
@@ -121,6 +123,7 @@ func (b *Builder) Build(ctx context.Context, input Input) (Context, error) {
 	window := memory.Uncovered(recent, covered)
 	messages := make([]*model.Message, 0, len(window)+1)
 	contextIDs := []uint{}
+	var turns []uint
 	for i := len(window) - 1; i >= 0; i-- {
 		entry := window[i]
 		if !entry.IsUser {
@@ -130,6 +133,7 @@ func (b *Builder) Build(ctx context.Context, input Input) (Context, error) {
 			contextIDs = append(contextIDs, entry.ContextDocumentIDs...)
 			entry.Content = citation.WithoutDocumentMarkers(entry.Content)
 		}
+		turns = append(turns, entry.TurnID)
 		messages = append(messages, &entry.Message)
 	}
 	messages = append(messages, &question)
@@ -172,6 +176,7 @@ func (b *Builder) Build(ctx context.Context, input Input) (Context, error) {
 	foldLines, foldFirst, foldLast := 0, uint(0), uint(0)
 	foldTruncated := false
 	earlierInFull := false
+	var folded []string
 	if hasOverflow {
 		// 必须在 refreshSummary 之后渲染：摘要可能刚更新，UpToTurn 前移后折叠区随之缩小。
 		// 溢出区没超过扫描上限时，refreshSummary 已经把它完整读出来了，直接复用，
@@ -197,11 +202,58 @@ func (b *Builder) Build(ctx context.Context, input Input) (Context, error) {
 		foldTruncated = truncated
 		if lines, documents, complete := foldTurns(rows, scope.DocumentIDs, truncated, covered); len(lines) > 0 {
 			earlierInFull = complete
+			folded = lines
 			foldLines = len(lines)
 			prefix = append(prefix, schema.SystemMessage(foldedPrefix+strings.Join(lines, "\n")))
 			contextIDs = append(contextIDs, documents...)
 		}
 	}
+	// Trim only before snapshot persistence. Keep memory, summary and the current user message intact.
+	limit := budget.For(question.Content).HistoryLimit()
+	cost := func() int {
+		head, _ := budget.Estimate(prefix)
+		body, _ := budget.Estimate(prompt)
+		return head + body
+	}
+	original := cost()
+	if original > limit && foldLines > 0 {
+		last := len(prefix) - 1
+		lines := folded
+		for cost() > limit && len(lines) > 1 {
+			lines = lines[len(lines)/2:]
+			prefix[last] = schema.SystemMessage(foldedPrefix + strings.Join(lines, "\n"))
+		}
+		foldLines = len(lines)
+		if cost() > limit {
+			prefix = prefix[:last]
+			foldLines = 0
+		}
+		earlierInFull = false
+	}
+	// Replace a prior attachment with its authorized lookup handle before evicting a whole turn.
+	if attached >= 0 && attached < len(prompt)-1 && cost() > limit {
+		prior := messages[attached]
+		prompt[attached] = schema.UserMessage(prior.Content + omittedImageMarker(prior.ImageID))
+	}
+	var removed []uint
+	for len(turns) > 0 && cost() > limit {
+		id := turns[0]
+		for len(turns) > 0 && turns[0] == id {
+			turns = turns[1:]
+			prompt = prompt[1:]
+		}
+		removed = append(removed, id)
+		expandBefore = max(expandBefore, id+1)
+		earlierInFull = false
+	}
+	if !earlierInFull && (len(removed) > 0 || foldLines < len(folded)) {
+		notice := fmt.Sprintf("较早对话已省略，可检索历史或用 expand_turn 展开 T%d 之前的轮次。", expandBefore)
+		if len(removed) > 0 {
+			notice += fmt.Sprintf("本次移出的轮次编号 %v。", removed)
+		}
+		prefix = append(prefix, schema.SystemMessage(notice))
+	}
+	budget.RecordTrim(ctx, original-cost())
 	log.Printf("auto chat request=%s context summary=%v up_to=%d fold_lines=%d fold_first=%d fold_last=%d truncated=%v window=%d expand_before=%d",
 		requestID, summaryIncluded, summary.UpToTurn, foldLines, foldFirst, foldLast, foldTruncated, len(window), expandBefore)
 	prompt = append(prefix, prompt...)

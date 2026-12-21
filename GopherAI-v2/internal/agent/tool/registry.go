@@ -9,13 +9,23 @@ import (
 )
 
 type Result struct {
-	History   []HistoryMatch  `json:"matches,omitempty"`
-	SourceRef string          `json:"sourceRef,omitempty"`
-	Status    string          `json:"status"`
-	Message   string          `json:"message,omitempty"`
-	Data      []string        `json:"data,omitempty"`
-	Documents []chat.Citation `json:"documents,omitempty"`
-	Files     []DocumentName  `json:"files,omitempty"`
+	CallID      string          `json:"-"`
+	TaskIDs     []string        `json:"-"`
+	ToolName    string          `json:"-"`
+	ErrorCode   string          `json:"errorCode,omitempty"`
+	Retryable   bool            `json:"retryable,omitempty"`
+	Attempts    int             `json:"-"`
+	DurationMS  int64           `json:"-"`
+	Degraded    bool            `json:"degraded,omitempty"`
+	DocumentIDs []uint          `json:"-"`
+	Merge       *Deferred       `json:"-"`
+	History     []HistoryMatch  `json:"matches,omitempty"`
+	SourceRef   string          `json:"sourceRef,omitempty"`
+	Status      string          `json:"status"`
+	Message     string          `json:"message,omitempty"`
+	Data        []string        `json:"data,omitempty"`
+	Documents   []chat.Citation `json:"documents,omitempty"`
+	Files       []DocumentName  `json:"files,omitempty"`
 }
 
 type HistoryMatch struct {
@@ -96,4 +106,27 @@ func (e Entry) ResultStep(name string, call Call, result Result) chat.ToolStep {
 		step.Output = result.Message
 	}
 	return step
+}
+
+type Deferred struct{ Apply func(*Result) }
+
+func (r Result) Cacheable() bool {
+	return !r.Degraded && (r.Status == "ok" || r.Status == "no_match" || r.Status == "no_document" || r.Status == "empty_scope")
+}
+func (r *Result) Classify() {
+	if r.ErrorCode != "" || r.Status == "ok" {
+		return
+	}
+	switch r.Status {
+	case "invalid":
+		r.ErrorCode = "invalid_arguments"
+	case "out_of_scope":
+		r.ErrorCode = "permission_denied"
+	case "limit", "exhausted":
+		r.ErrorCode = "budget_exhausted"
+	case "no_match", "no_document", "not_found", "empty_scope":
+		r.ErrorCode = "insufficient_evidence"
+	default:
+		r.ErrorCode = r.Status
+	}
 }

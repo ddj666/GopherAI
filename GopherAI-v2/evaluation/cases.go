@@ -13,6 +13,7 @@ import (
 var dataset embed.FS
 
 type Case struct {
+	Agent     *AgentSpec        `json:"agent,omitempty"`
 	Evidence  map[string]string `json:"evidence,omitempty"`
 	Forbidden []string          `json:"forbidden,omitempty"`
 	Sentences int               `json:"sentences,omitempty"`
@@ -31,6 +32,9 @@ type Case struct {
 }
 
 func Cases(suite string) ([]Case, error) {
+	if suite == "agent" {
+		return agentCases()
+	}
 	paths, err := fs.Glob(dataset, "cases/*.json")
 	if err != nil {
 		return nil, err

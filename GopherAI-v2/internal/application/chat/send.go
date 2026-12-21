@@ -2,6 +2,7 @@ package chat
 
 import (
 	"GopherAI/common/chatimage"
+	"GopherAI/config"
 	agentruntime "GopherAI/internal/agent/runtime"
 	sessionapp "GopherAI/internal/application/session"
 	mysqlstore "GopherAI/internal/data/mysql"
@@ -11,6 +12,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -47,7 +49,11 @@ func (service *Service) SendAuto(ctx context.Context, userName string, req AutoR
 	if req.ExecutionID == "" {
 		req.ExecutionID = uuid.NewString()
 	}
-	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+	seconds := config.AgentSettings().RequestTimeoutSeconds
+	if seconds <= 0 {
+		seconds = 120
+	}
+	ctx, cancel := context.WithTimeout(ctx, time.Duration(seconds)*time.Second)
 	defer cancel()
 
 	var prepared PreparedTurn
@@ -140,7 +146,18 @@ func (service *Service) SendAuto(ctx context.Context, userName string, req AutoR
 	err = update("preparing", "", "正在准备回答")
 	if err == nil {
 		result.Content, err = service.generateTurn(generation.Context(), req, question, prepared, &turn,
-			agentruntime.EventSink{Progress: update, Step: recordStep, Delta: sendDelta})
+			agentruntime.EventSink{Plan: func(kind string, p *chat.Plan) error {
+				if err := generation.UpdatePlan(p); err != nil {
+					return err
+				}
+				if progress == nil {
+					return nil
+				}
+				if err := startStream(); err != nil {
+					return err
+				}
+				return progress(Progress{RequestID: req.RequestID, ExecutionID: req.ExecutionID, Type: kind, Status: "running", StepID: "plan-" + strconv.Itoa(p.Sequence), Message: "正在处理任务", Plan: p})
+			}, Progress: update, Step: recordStep, Delta: sendDelta})
 	}
 	settled = service.finalizeTurn(ctx, generation, &turn, &conversation, &result, err, question.ImageID != "")
 	return result, nil

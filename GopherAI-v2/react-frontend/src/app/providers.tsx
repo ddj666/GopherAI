@@ -1,7 +1,6 @@
 import { App as AntApp, ConfigProvider } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import type { ReactNode } from 'react'
-import { BrowserRouter } from 'react-router'
 
 // 06「检修面板」的令牌，写成 antd 主题令牌。
 // 来源：docs/design/style-board-06-spec.html 第 1 节。
@@ -63,18 +62,16 @@ const theme = {
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-  <ConfigProvider
-    locale={zhCN}
-    button={{ autoInsertSpace: false }}
-    /* 06 的动效清单里明确「不要涟漪」，关掉 antd 6 的点击波纹。 */
-    wave={{ disabled: true }}
-    theme={theme}
-  >
-    <AntApp>
-      <BrowserRouter>
+    <ConfigProvider
+      locale={zhCN}
+      button={{ autoInsertSpace: false }}
+      /* 06 的动效清单里明确「不要涟漪」，关掉 antd 6 的点击波纹。 */
+      wave={{ disabled: true }}
+      theme={theme}
+    >
+      <AntApp>
         {children}
-      </BrowserRouter>
-    </AntApp>
-  </ConfigProvider>
+      </AntApp>
+    </ConfigProvider>
   )
 }

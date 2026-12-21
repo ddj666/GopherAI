@@ -1,13 +1,15 @@
 import { Button } from 'antd'
-import { memo, useRef, type CSSProperties } from 'react'
+import { lazy, Suspense, memo, useRef, type CSSProperties } from 'react'
 import type { DocumentCitation } from '../../citations/types'
 import { ChatImage } from '../../images/ChatImage'
 import { CitationSource, type SourceEntry } from '../../citations/CitationSource'
+import { TaskPanel } from './TaskPanel'
 import { ChatProgress } from './ChatProgress'
 import { recoveryFor, type RecoveryHandler } from '../utils/recovery'
-import { MarkdownAnswer } from './MarkdownAnswer'
 import { ToolSteps } from './ToolSteps'
 import type { ChatMessage, Turn } from '../utils/chatMessages'
+
+const MarkdownAnswer = lazy(() => import('./MarkdownAnswer').then(m => ({ default: m.MarkdownAnswer })))
 
 function sourceId(turnKey: string, number: number) {
   return turnKey + '-source-' + number
@@ -160,12 +162,15 @@ export const TurnUnit = memo(function TurnUnit({ turn, live, busy, inserted, doc
 
       {!question && answer && <p className="turn-label">{answerLabel}</p>}
 
+      <TaskPanel plan={answer?.taskPlan ?? question?.taskPlan} />
       <ToolSteps steps={steps} live={processing} />
 
       {answer?.content && (
         <div className="turn-body" ref={answerBody} tabIndex={-1} data-history-message={answer.id}
           data-search-highlight={highlightedMessage !== undefined && answer.messageId === highlightedMessage || undefined}>
-          <MarkdownAnswer text={answer.content} citation={renderCitation} />
+          <Suspense fallback={<span style={{ whiteSpace: 'pre-wrap' }}>{answer.content}</span>}>
+            <MarkdownAnswer text={answer.content} citation={renderCitation} />
+          </Suspense>
         </div>
       )}
       {sources.length > 0 && (

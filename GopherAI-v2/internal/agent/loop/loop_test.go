@@ -1,6 +1,8 @@
 package loop
 
 import (
+	"GopherAI/config"
+	"GopherAI/internal/agent/executor"
 	"GopherAI/internal/agent/tool"
 	documenttool "GopherAI/internal/tools/document"
 	historytool "GopherAI/internal/tools/history"
@@ -117,7 +119,7 @@ func TestToolPhaseDone(t *testing.T) {
 }
 
 func TestLimitMessageNamesTheQuota(t *testing.T) {
-	if limitMessage(true) == limitMessage(false) {
+	if executor.LimitMessage(true) == executor.LimitMessage(false) {
 		t.Fatal("the two quotas must explain themselves differently")
 	}
 }
@@ -139,7 +141,7 @@ func TestRemainingToolsAfterDocumentSearch(t *testing.T) {
 		{1, maxExpansions, []string{"get_weather"}},
 	} {
 		var names []string
-		for _, def := range remainingTools(reg, tc.calls, tc.expansions) {
+		for _, def := range remainingTools(reg, testEngine(tc.calls, tc.expansions)) {
 			names = append(names, def.Name)
 		}
 		if !slices.Equal(names, tc.want) {
@@ -212,4 +214,19 @@ func TestWeatherStop(t *testing.T) {
 			t.Error(tc.q)
 		}
 	}
+}
+
+const maxToolExecutions = 3
+const maxExpansions = 3
+
+func testEngine(calls, history int) *executor.Executor {
+	e := executor.New(config.AgentConfig{})
+	e.Used, e.History = calls, history
+	return e
+}
+func toolQuota(history bool, calls, expansions int) bool {
+	return testEngine(calls, expansions).Allowed(history)
+}
+func toolPhaseDone(calls, expansions, round int) bool {
+	return testEngine(calls, expansions).Done(round, maxToolRounds)
 }

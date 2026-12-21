@@ -91,6 +91,9 @@ func (h *Handler) sendAuto(c *gin.Context, streaming bool) {
 			return err
 		}
 		progress = func(value chatapp.Progress) error {
+			if value.Plan != nil {
+				return writeAutoEvent(c, value.Type, value)
+			}
 			return writeAutoEvent(c, "progress", value)
 		}
 		step = func(value model.ToolStep) error {

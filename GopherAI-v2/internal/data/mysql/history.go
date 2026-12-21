@@ -26,6 +26,8 @@ type historyRow struct {
 var ErrInvalidHistoryCursor = errors.New("历史消息游标无效。")
 
 type AutoHistoryMessage struct {
+	TaskPlan    *chat.Plan `json:"taskPlan,omitempty"`
+	ExecutionID string     `json:"executionId,omitempty"`
 	model.History
 	ID        uint                     `json:"id"`
 	TurnID    uint                     `json:"turnId"`
@@ -162,11 +164,15 @@ func makeHistoryEntries(tx *gorm.DB, userName, sessionID string, messages []hist
 		if message.IsUser {
 			entry.Error = turn.ErrorMessage
 			if turn.ReplyID == nil {
+				entry.ExecutionID = turn.ExecutionID
+				entry.TaskPlan = turn.VisiblePlan()
 				entry.Steps = turn.Steps
 			}
 		} else {
 			entry.Sources = turn.Sources
 			entry.Citations = turn.Citations
+			entry.ExecutionID = turn.ExecutionID
+			entry.TaskPlan = turn.VisiblePlan()
 			entry.Steps = turn.Steps
 		}
 		entries = append(entries, entry)
@@ -192,7 +198,7 @@ func historyTurns(tx *gorm.DB, userName, sessionID string, messages []historyRow
 			continue
 		}
 		var turns []model.ChatTurn
-		if err := tx.Select("request_id, user_message_id, reply_id, status, error_message, sources, citations, steps").
+		if err := tx.Select("request_id, user_message_id, reply_id, status, error_message, sources, citations, steps, execution_id, task_plan").
 			Where("session_id = ? AND user_name = ?", sessionID, userName).
 			Where(lookup.column+" IN ?", lookup.ids).Find(&turns).Error; err != nil {
 			return nil, err

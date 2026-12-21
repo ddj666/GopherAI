@@ -120,33 +120,53 @@ func run(ctx context.Context, database Database, cases []Case, plan *Performance
 			report.add(r.runCase(ctx, test))
 		}
 	}
+	if len(cases) > 0 && cases[0].Suite == "agent" && cases[0].Agent != nil {
+		report.Agent = agentBaseline(report.Results)
+	}
 	return report, nil
 }
 
 type runner struct {
-	waitIndex bool
-	db        *gorm.DB
-	app       http.Handler
-	account   string
-	token     string
-	weatherMu sync.Mutex
-	cities    []string
+	waitIndex      bool
+	db             *gorm.DB
+	app            http.Handler
+	account        string
+	token          string
+	fault          *toolFault
+	weatherMu      sync.Mutex
+	beijingFixture bool
+	cities         []string
 }
 
 func (r *runner) weather() *httptest.Server {
 	mcpServer := server.NewMCPServer("evaluation-weather", "1")
 	mcpServer.AddTool(mcp.NewTool("get_weather", mcp.WithString("city", mcp.Required())),
-		func(_ context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			city, err := request.RequireString("city")
 			if err != nil {
 				return mcp.NewToolResultError("缺少城市"), nil
 			}
 			r.weatherMu.Lock()
 			r.cities = append(r.cities, city)
+			fault := r.fault
+			beijing := r.beijingFixture
 			r.weatherMu.Unlock()
+			if err := fault.invoke(ctx, city); err != nil {
+				return mcp.NewToolResultError(err.Error()), nil
+			}
 			switch city {
 			case "杭州":
 				return mcp.NewToolResultText("城市: Hangzhou\n温度: 17.0°C\n天气: 小雨\n湿度: 76%\n风速: 13.0 km/h"), nil
+			case "北京":
+				if beijing {
+					return mcp.NewToolResultText("城市: Beijing\n温度: 12.0°C\n天气: 晴\n湿度: 45%\n风速: 8.0 km/h"), nil
+				}
+				return mcp.NewToolResultError("没有这个城市的固定天气"), nil
+			case "南京":
+				if fault != nil {
+					return mcp.NewToolResultText("城市: Nanjing\n温度: 20.0°C\n天气: 多云\n湿度: 61%\n风速: 9.0 km/h"), nil
+				}
+				return mcp.NewToolResultError("没有这个城市的固定天气"), nil
 			case "上海":
 				return mcp.NewToolResultText("城市: Shanghai\n温度: 24.0°C\n天气: 晴\n湿度: 52%\n风速: 8.0 km/h"), nil
 			default:
@@ -179,7 +199,7 @@ func (r *runner) runCase(ctx context.Context, test Case) Result {
 }
 
 func (r *runner) execute(ctx context.Context, test Case, result *Result) (chatapp.AutoResult, error) {
-	req := chatapp.AutoRequest{ModelType: "auto", RequestID: uuid.NewString(), Question: test.Question}
+	req := chatapp.AutoRequest{ExecutionID: uuid.NewString(), ModelType: "auto", RequestID: uuid.NewString(), Question: test.Question}
 	if test.Setup == "restricted" {
 		if _, err := r.document(ctx, "报名须知.txt"); err != nil {
 			return chatapp.AutoResult{}, err
@@ -223,16 +243,46 @@ func (r *runner) execute(ctx context.Context, test Case, result *Result) (chatap
 	if err != nil {
 		return chatapp.AutoResult{}, err
 	}
+	if test.Agent != nil && req.SessionID != "" && req.DocumentScope != nil {
+		if _, err := mysqlstore.NewChatStore(r.db).SaveDocumentScope(ctx, r.account, req.SessionID, *req.DocumentScope); err != nil {
+			return chatapp.AutoResult{}, err
+		}
+		req.DocumentScope = nil
+	}
 	r.weatherMu.Lock()
 	r.cities = nil
+	r.beijingFixture = test.ID == "PL29-J"
+	r.fault = nil
+	if test.Agent != nil {
+		r.fault = &toolFault{spec: test.Agent.Fault}
+	}
 	r.weatherMu.Unlock()
 	observed := metrics.ObserveChat(ctx, func(values map[string]any) { result.Metrics = values })
-	if test.Suite == "performance" {
+	if test.Suite == "performance" || test.Agent != nil {
 		var cancel context.CancelFunc
 		observed, cancel = context.WithTimeout(observed, 2*time.Minute)
 		defer cancel()
 	}
 	saved, err := r.send(observed, req, test.Stream)
+	if test.Suite == "planning" && err == nil {
+		var row model.ChatTurn
+		err = r.db.WithContext(ctx).Where("user_name=? AND request_id=?", r.account, req.RequestID).Take(&row).Error
+		if err == nil {
+			persisted := r.request(ctx, http.MethodGet, "/AI/chat/requests/"+req.RequestID, "", nil)
+			var read chatapp.AutoResult
+			left, _ := json.Marshal(saved.TaskPlan)
+			right, _ := json.Marshal(row.TaskPlan)
+			if json.Unmarshal(persisted.Body.Bytes(), &read) != nil || read.Content != saved.Content || read.RequestID != req.RequestID || read.ExecutionID != req.ExecutionID || row.ExecutionID != req.ExecutionID || row.ExecutionMetrics == nil || row.Status != model.ChatCompleted || !bytes.Equal(left, right) {
+				err = fmt.Errorf("planning snapshot mismatch")
+			} else {
+				plan, _ := json.Marshal(read.TaskPlan)
+				if !bytes.Equal(plan, right) {
+					err = fmt.Errorf("request snapshot mismatch")
+				}
+				result.Metrics["execution"] = json.RawMessage(*row.ExecutionMetrics)
+			}
+		}
+	}
 	result.TimedOut = observed.Err() == context.DeadlineExceeded
 	if result.TimedOut && err == nil {
 		err = context.DeadlineExceeded
@@ -315,13 +365,36 @@ func (r *runner) send(ctx context.Context, payload chatapp.AutoRequest, stream b
 	}
 	response := r.request(ctx, http.MethodPost, path, "application/json", data)
 	var saved chatapp.AutoResult
+	if stream && response.Code == http.StatusOK && !strings.HasPrefix(response.Header().Get("Content-Type"), "text/event-stream") {
+		return saved, fmt.Errorf("流式请求未返回 SSE")
+	}
 	if !stream || !strings.HasPrefix(response.Header().Get("Content-Type"), "text/event-stream") {
 		_ = json.Unmarshal(response.Body.Bytes(), &saved)
 	} else {
 		persisted := r.request(ctx, http.MethodGet, "/AI/chat/requests/"+payload.RequestID, "", nil)
 		_ = json.Unmarshal(persisted.Body.Bytes(), &saved)
+		if strings.Contains(response.Body.String(), "event: plan") {
+			fmt.Printf("plan_event request=%s updates=%d\n", payload.RequestID, strings.Count(response.Body.String(), "event: task_update"))
+		}
 		if !strings.Contains(response.Body.String(), "\nevent: done\n") && saved.Status == model.ChatCompleted {
 			return saved, fmt.Errorf("流式缺少完成事件")
+		}
+		if saved.Status == model.ChatCompleted {
+			var text strings.Builder
+			for _, event := range strings.Split(response.Body.String(), "\n\n") {
+				data, ok := strings.CutPrefix(event, "event: delta\ndata: ")
+				if !ok {
+					continue
+				}
+				var delta struct{ Content string }
+				if json.Unmarshal([]byte(data), &delta) != nil {
+					return saved, fmt.Errorf("流式正文事件无效")
+				}
+				text.WriteString(delta.Content)
+			}
+			if text.String() != saved.Content {
+				return saved, fmt.Errorf("流式正文与保存结果不一致")
+			}
 		}
 	}
 	if response.Code != http.StatusOK || saved.RequestID != payload.RequestID || saved.Status != model.ChatCompleted {

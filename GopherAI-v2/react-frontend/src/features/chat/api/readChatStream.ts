@@ -39,11 +39,15 @@ export async function readChatStream(
         onEvent({ type: 'delta', content })
         return
       }
+      case 'plan':
+      case 'task_update':
+      case 'retry':
       case 'progress': {
         const progress = JSON.parse(data) as ChatProgressState
         if (!start || progress.requestId !== requestId || progress.status !== 'running' ||
             typeof progress.stepId !== 'string' || typeof progress.type !== 'string' ||
             typeof progress.message !== 'string') throw new Error('收到的工作进度有误')
+        if (progress.executionId && progress.executionId !== start.executionId) return
         onEvent({ type: 'progress', progress })
         return
       }
@@ -57,7 +61,7 @@ export async function readChatStream(
         return
       }
       case 'done': {
-        const result = JSON.parse(data) as Pick<ChatResult, 'requestId' | 'sessionId' | 'sessionTitle' | 'sessionUpdatedAt' | 'replyId' | 'sources' | 'citations' | 'steps'>
+        const result = JSON.parse(data) as Pick<ChatResult, 'requestId' | 'sessionId' | 'sessionTitle' | 'sessionUpdatedAt' | 'replyId' | 'sources' | 'citations' | 'steps' | 'taskPlan' | 'executionId'>
         if (!start || result.requestId !== requestId || result.sessionId !== start.sessionId || !result.replyId) {
           throw new Error('回复的保存状态待确认')
         }

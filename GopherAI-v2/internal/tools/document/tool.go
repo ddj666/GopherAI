@@ -2,6 +2,7 @@ package document
 
 import (
 	"GopherAI/common/metrics"
+	"GopherAI/config"
 	"GopherAI/internal/agent/tool"
 	"context"
 	"fmt"
@@ -15,6 +16,17 @@ const Name = "search_document"
 
 // 明确要求逐项给出来源时，只有存在可查资料才默认使用资料引用。
 func (d *Search) Prefer(ctx context.Context, question string) bool {
+	if len(d.ids) > 0 && strings.Contains(question, "查") &&
+		(strings.Contains(question, "地铁") || strings.Contains(question, "车站") || strings.Contains(question, "公交")) &&
+		(strings.Contains(question, "上一轮") || strings.Contains(question, "之前") || strings.Contains(question, "前面")) {
+		if err := d.loadNames(ctx); err == nil {
+			for _, file := range d.names {
+				if strings.Contains(file.FileName, "交通") || strings.Contains(file.FileName, "路线") {
+					return true
+				}
+			}
+		}
+	}
 	return ExplicitReference(question) || (len(d.ids) > 0 && strings.Contains(question, "引用") &&
 		(strings.Contains(question, "逐项") || strings.Contains(question, "分别") || strings.Contains(question, "对应资料"))) || d.NamesSource(ctx, question)
 }
@@ -24,7 +36,12 @@ func (d *Search) Entry(question string) tool.Entry {
 	// 单项有无核对允许一次全范围换词，比较、复合提问保留定向补查。
 	d.singleCheck = (strings.Contains(question, "文档有没有") || strings.Contains(question, "资料有没有")) &&
 		!strings.ContainsAny(strings.TrimRight(question, "？?。"), "和与及或并、，,；;？?") && !strings.Contains(question, "分别") && !strings.Contains(question, "对比")
-	entry := newEntry(d.Execute, d.ids)
+	action := d.Execute
+	cfg := config.AgentSettings()
+	if cfg.ParallelEnabled && cfg.DocumentParallelEnabled {
+		action = d.candidates
+	}
+	entry := newEntry(action, d.ids)
 	if len(d.ids) == 0 && !ExplicitReference(question) {
 		entry.Unavailable = "本轮没有可查资料。"
 	}

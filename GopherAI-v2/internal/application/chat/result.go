@@ -9,6 +9,8 @@ import (
 )
 
 type AutoResult struct {
+	TaskPlan         *chat.Plan      `json:"taskPlan,omitempty"`
+	ExecutionID      string          `json:"executionId,omitempty"`
 	Progress         *chat.Progress  `json:"progress,omitempty"`
 	RequestID        string          `json:"requestId"`
 	SessionID        string          `json:"sessionId"`
@@ -30,7 +32,7 @@ type AutoResult struct {
 
 func autoResult(turn model.ChatTurn, question model.Message, conversation model.Session) AutoResult {
 	return AutoResult{
-		RequestID: turn.RequestID, SessionID: turn.SessionID, SessionTitle: conversation.Title,
+		ExecutionID: turn.ExecutionID, TaskPlan: turn.VisiblePlan(), RequestID: turn.RequestID, SessionID: turn.SessionID, SessionTitle: conversation.Title,
 		SessionCreatedAt: conversation.CreatedAt, SessionUpdatedAt: conversation.UpdatedAt,
 		UserMessageID: turn.UserMessageID,
 		ReplyID:       turn.ReplyID, Status: turn.Status, Question: question.Content, ImageID: question.ImageID,
@@ -57,6 +59,7 @@ func (service *Service) GetAutoResult(ctx context.Context, userName, requestID s
 		if run, found := service.generations.Get(key); found {
 			if progress, steps, live := run.Progress(); live {
 				result.Progress, result.Steps = progress, steps
+				result.TaskPlan = run.Plan()
 			}
 		}
 	}

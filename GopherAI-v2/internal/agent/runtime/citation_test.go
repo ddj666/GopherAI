@@ -13,7 +13,7 @@ import (
 )
 
 func verifyWeatherSource(references *citation.Registry, city, source, question string, history []*schema.Message) string {
-	return weathertool.VerifySource(city, source, question, history, references.Resolve(source), true).Status
+	return weathertool.VerifySource(city, source, question, history, references.Resolve(source)).Status
 }
 
 func TestWeatherCitationUsesTheValidatedSource(t *testing.T) {

@@ -2,6 +2,7 @@ package metrics
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"os"
 	"sync"
@@ -32,6 +33,8 @@ func ObserveChat(ctx context.Context, observe func(map[string]any)) context.Cont
 }
 
 type Chat struct {
+	logical, retries, rejected, canceled                          int
+	queue                                                         time.Duration
 	retrievals                                                    []Retrieval
 	usage                                                         [modelStageCount]stageUsage
 	observe                                                       func(map[string]any)
@@ -41,6 +44,7 @@ type Chat struct {
 	times                                                         [stageCount]time.Duration
 	requestID                                                     string
 	stream                                                        bool
+	toolRetries, compressions, trimmedTokens                      int
 	modelCalls, toolCalls, summaryCalls, fallbackCount            int
 	decisionRounds, ragSections                                   int
 	missingUsage, missingCache                                    int
@@ -144,7 +148,7 @@ func (m *Chat) log(event, status string) {
 	defer m.mu.Unlock()
 	values := map[string]any{
 		"request_id": m.requestID, "status": status, "total_ms": time.Since(m.started).Milliseconds(),
-		"model_calls": m.modelCalls, "summary_calls": m.summaryCalls,
+		"logical_calls": m.logical, "queue_ms": m.queue.Milliseconds(), "model_retries": m.retries, "model_rejected": m.rejected, "model_cancelled": m.canceled, "model_calls": m.modelCalls, "summary_calls": m.summaryCalls,
 		"usage_missing_calls": m.missingUsage, "cache_usage_missing_calls": m.missingCache,
 		"db_queries": m.dbQueries, "db_ms": m.dbTime.Milliseconds(),
 		"input_tokens": nil, "output_tokens": nil, "cache_hit_tokens": nil, "cache_miss_tokens": nil, "cache_hit_rate": nil, "cache_observed_input_tokens": nil,
@@ -195,3 +199,61 @@ func (m *Chat) log(event, status string) {
 }
 
 var chatLogger = slog.New(slog.NewJSONHandler(os.Stderr, nil))
+
+func (m *Chat) Gateway(event string, elapsed time.Duration) {
+	if m == nil {
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.queue += elapsed
+	switch event {
+	case "logical":
+		m.logical++
+	case "retry":
+		m.retries++
+	case "reject":
+		m.rejected++
+	case "cancel":
+		m.canceled++
+	}
+}
+
+func (m *Chat) Execution(id, status, reason string, completed, replans int) *string {
+	if m == nil {
+		return nil
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	data := map[string]any{"schemaVersion": 1, "executionId": id, "status": status, "logicalCalls": m.logical, "modelCalls": m.modelCalls, "toolCalls": m.toolCalls, "toolRetries": m.toolRetries, "compressions": m.compressions, "trimmedTokens": m.trimmedTokens, "modelRetries": m.retries, "queueMs": m.queue.Milliseconds(), "firstTextMs": m.firstText, "missingUsage": m.missingUsage, "completedTasks": completed, "replans": replans, "rounds": m.decisionRounds}
+	data["reason"] = reason
+	data["toolLogicalCalls"] = m.toolCalls - m.toolRetries
+	if m.missingUsage == 0 {
+		data["inputTokens"] = m.input
+		data["outputTokens"] = m.output
+	}
+	raw, err := json.Marshal(data)
+	if err != nil || len(raw) > 16000 {
+		return nil
+	}
+	text := string(raw)
+	return &text
+}
+
+func (m *Chat) ToolRetry() {
+	if m == nil {
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.toolRetries++
+}
+func (m *Chat) Compression(n int) {
+	if m == nil || n <= 0 {
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.compressions++
+	m.trimmedTokens += n
+}

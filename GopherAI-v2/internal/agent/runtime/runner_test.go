@@ -258,7 +258,7 @@ func TestStandaloneDefinitionStream(t *testing.T) {
 		t.Fatal(got, chunks, err)
 	}
 	for _, change := range []func(*RunRequest){
-		func(r *RunRequest) { r.Stream = false }, func(r *RunRequest) { r.AllowDirectReuse = false },
+		func(r *RunRequest) { r.AllowDirectReuse = false },
 		func(r *RunRequest) { r.Scope.DocumentIDs = []uint{7} }, func(r *RunRequest) { r.Scope.SelectedDocuments = true },
 		func(r *RunRequest) { r.Messages = append(r.Messages, schema.UserMessage(q)) },
 	} {

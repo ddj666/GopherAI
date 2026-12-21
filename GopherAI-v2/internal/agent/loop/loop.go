@@ -2,16 +2,19 @@ package loop
 
 import (
 	"GopherAI/common/metrics"
+	"GopherAI/config"
+	"GopherAI/internal/agent/budget"
 	"GopherAI/internal/agent/citation"
+	"GopherAI/internal/agent/executor"
+	"GopherAI/internal/agent/task"
 	"GopherAI/internal/agent/tool"
 	"GopherAI/internal/domain/chat"
 	modelusage "GopherAI/internal/llm"
 	"context"
-	"fmt"
+	"errors"
 	"log"
 	"strconv"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"github.com/cloudwego/eino/components/model"
@@ -20,14 +23,6 @@ import (
 
 const deferAnswer = "<DEFER_LONG_ANSWER>"
 const maxToolRounds = 5
-const maxToolExecutions = 3
-
-// 历史查找和展开共享配额，不占文档检索和天气的次数。
-const maxExpansions = 3
-
-// maxToolCallsPerRound 限制一次工具判断里处理的调用数，超出的调用不再执行，
-// 避免模型一次返回很多调用时把大量工具结果塞进上下文。
-const maxToolCallsPerRound = 4
 
 func instructions(registry tool.Registry) string {
 	available := func(name string) bool {
@@ -69,15 +64,19 @@ func instructions(registry tool.Registry) string {
 }
 
 type Request struct {
-	RequestID        string
-	Messages         []*schema.Message
-	AllowDirectReuse bool
-	Stream           bool
-	Registry         tool.Registry
-	FirstTool        func(context.Context) string
+	Resolve               func(string) *chat.Citation
+	DocumentIDs           []uint
+	Question, ExecutionID string
+	RequestID             string
+	Messages              []*schema.Message
+	AllowDirectReuse      bool
+	Stream                bool
+	Registry              tool.Registry
+	FirstTool             func(context.Context) string
 }
 
 type Events struct {
+	Plan     func(string, *chat.Plan) error
 	Progress func(stage, input, message string) error
 	Step     func(chat.ToolStep) error
 }
@@ -93,6 +92,7 @@ func (e Events) ReportProgress(ctx context.Context, stage, input, message string
 }
 
 type Result struct {
+	Facts       FactSnapshot
 	Messages    []*schema.Message
 	Reusable    *schema.Message
 	LastContent string
@@ -100,13 +100,20 @@ type Result struct {
 
 func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request, events Events) (Result, error) {
 	requestID, registry := req.RequestID, req.Registry
+	settings := config.AgentSettings()
+	work, cancel := workContext(ctx, settings.FinalReserveSeconds)
+	defer cancel()
+	timedOut := false
+	firstDefs := registry.Definitions()
 	firstModel := withTools
 	firstChoice := schema.ToolChoiceAllowed
-	if req.FirstTool != nil {
-		name := req.FirstTool(ctx)
+	plan := newPlanning(req, events)
+	if req.FirstTool != nil && !plan.enabled && work.Err() == nil {
+		name := req.FirstTool(work)
 		if entry, available := registry.Lookup(name); available && entry.Unavailable == "" {
 			var err error
-			firstModel, err = withTools.WithTools([]*schema.ToolInfo{entry.Definition})
+			firstDefs = []*schema.ToolInfo{entry.Definition}
+			firstModel, err = withTools.WithTools(firstDefs)
 			if err != nil {
 				return Result{}, err
 			}
@@ -114,20 +121,41 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 		}
 	}
 	system := instructions(registry)
+	if task.Complex(req.Question) {
+		system += "\n先逐项核对用户要求。跨资料时首查用 coverage，query 包含每项核心名词。若只取得部分内容或旧版，按缺失字段单独补查当前有效原文。用户明确给出的城市直接查天气，省略 sourceRef；只有从资料推断的城市才带对应 D 编号。已有证据不要重复规划。组合历史和资料的问题，先检索资料再合并已有历史。所有工具参数必须完整，不要发送空对象。"
+	}
+	if plan.enabled {
+		system += "\n工具顺序规则优先于上述首查建议。用户明确要求制定计划，或涉及跨工具依赖、三项以上独立查询、多对象多属性对比时，第一轮优先单独调用 submit_plan，不用正文模拟计划。一次检索就能解决的普通问题直接查。" + planHint + documentOrder(plan.documents)
+		if plan.comparison() {
+			system += "\n当前是多对象比较，不可用无主体的资料字段。只把用户明确询问的字段放进同一对象的 requiredFacts，禁止增加其他字段。查漏时只查缺项。多个字段可能超出单次检索的段落上限，优先按字段组合查所有对象，query 只写字段名。针对尚缺的同类字段用一次 coverage 同时补查各方，避免按城市拆散请求耗尽次数。"
+		}
+	}
 	messages := append([]*schema.Message{schema.SystemMessage(system)}, req.Messages...)
 	direct := req.AllowDirectReuse && firstChoice == schema.ToolChoiceAllowed && !hasImageContext(req.Messages)
-	if req.Stream && direct {
+	if direct {
 		messages[0] = schema.SystemMessage(system + "\n本次先决定是否需要工具，仍按需调用工具。无需工具时，能在120字内完整回答就直接作答。需要长答时只返回 " + deferAnswer + "，由下一步完整回答，不要压缩答案。")
 	}
-	type toolKey struct {
-		name string
-		args tool.ArgumentsKey
+
+	engine := executor.New(settings)
+	engine.Retry = func(ids []string) error {
+		if plan.current == nil || len(ids) == 0 {
+			return events.ReportProgress(ctx, "retry", "", "正在重试历史查询")
+		}
+		for _, id := range ids {
+			if t := task.Find(plan.current, id); t != nil && t.Status == "running" {
+				t.Status = "retrying"
+				defer func() { t.Status = "running" }()
+			}
+		}
+		return plan.send("retry")
 	}
-	cache := make(map[toolKey]toolResult)
+	engine.Notify = func(name, input, msg string) error { return events.ReportProgress(ctx, name, input, msg) }
+	rounds := settings.MaxRounds
+	if rounds <= 0 {
+		rounds = maxToolRounds
+	}
 	rejectedSteps := make(map[[2]string]bool)
 
-	executions := 0
-	expansions := 0
 	expandCalls := 0
 	expandHits := 0
 	// lastContent 保存正常完成的工具判断正文，供最终回答降级使用。
@@ -136,9 +164,17 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 	var records []toolRecord
 	lastRound := 0
 	screening := false
-	for round := 0; round < maxToolRounds; round++ {
-		// 上一轮的结果保持完整，更早轮次的结果在累计超门槛时压成卡片。
-		compactToolMessages(messages, records, round-1)
+	idle := 0
+	for round := 0; round < rounds; round++ {
+		if ctx.Err() != nil {
+			return Result{}, ctx.Err()
+		}
+		if work.Err() != nil {
+			timedOut = true
+			break
+		}
+		// 先确定本轮实际可用的工具，再按剩余额度整理输入。
+		defs := firstDefs
 		decisionModel := withTools
 		choice := schema.ToolChoiceAllowed
 		if round == 0 {
@@ -146,7 +182,8 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 			choice = firstChoice
 		}
 		if round > 0 {
-			remaining := remainingTools(registry, executions, expansions)
+			remaining := remainingTools(registry, engine)
+			defs = remaining
 			if len(remaining) == 0 {
 				break
 			}
@@ -158,6 +195,17 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 				}
 			}
 		}
+		decisionCtx := work
+		canPlan := plan.enabled && (plan.current != nil || engine.Used+engine.History == 0) && plan.failures < 2 && choice != schema.ToolChoiceForced
+		if canPlan {
+			defs = planTools(defs, plan.current != nil)
+			var err error
+			decisionModel, err = withTools.WithTools(defs)
+			if err != nil {
+				return Result{}, err
+			}
+			decisionCtx = budget.Planning(work)
+		}
 		stage, message := "generating", "正在生成回答"
 		if screening {
 			stage, message = "screening", "正在筛选相关段落"
@@ -166,13 +214,28 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 		if err := events.ReportProgress(ctx, stage, "", message); err != nil {
 			return Result{}, err
 		}
+		input := fitTools(ctx, messages, records, round-1, metrics.ToolDecision, defs...)
 		metrics.From(ctx).DecisionRound()
-		decision, err := modelusage.Generate(ctx, metrics.ToolDecision, decisionModel, modelMessages(messages, records), model.WithToolChoice(choice))
+		decision, err := modelusage.Generate(decisionCtx, metrics.ToolDecision, modelusage.Manage(decisionModel, budget.Admit), input, model.WithToolChoice(choice))
+		if ctx.Err() != nil {
+			return Result{}, ctx.Err()
+		}
+		if context.Cause(work) == executor.ErrWorkDeadline || errors.Is(err, modelusage.ErrRetryWindow) {
+			timedOut = true
+			break
+		}
+		if errors.Is(err, budget.ErrLimit) {
+			messages[0] = schema.SystemMessage(system + "\n本轮额度不足，停止调用工具。只依据现有信息回答，说明未能确认的事项。")
+			break
+		}
 		if err != nil {
 			return Result{}, err
 		}
+		if plan.enabled {
+			log.Printf("planning request=%s round=%d offered=%t", requestID, round+1, canPlan)
+		}
 		modelusage.LogUsage(requestID, "tool_round_"+strconv.Itoa(round+1), decision)
-		if round == 0 && req.Stream && direct {
+		if round == 0 && direct {
 			messages[0] = schema.SystemMessage(system)
 			if len(decision.ToolCalls) == 0 && strings.Contains(decision.Content, deferAnswer) {
 				break
@@ -181,12 +244,12 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 		if len(decision.ToolCalls) == 0 {
 			if completeDecision(decision) {
 				lastContent = decision.Content
-				if round == 0 && direct && (!req.Stream || utf8.RuneCountInString(decision.Content) <= 120) &&
+				if round == 0 && direct && utf8.RuneCountInString(decision.Content) <= 120 &&
 					!citation.ContainsMarker(decision.Content) && citation.DiscardIncomplete(decision.Content) == decision.Content {
 					return Result{Reusable: decision}, nil
 				}
 			}
-			if executions == 0 {
+			if engine.Used == 0 {
 				log.Printf("auto chat request=%s tools=none", requestID)
 			}
 			break
@@ -194,77 +257,44 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 		messages = append(messages, decision)
 		// 已有结果、耗尽和重复拒绝都不构成进展。新参数错误允许下一轮纠正。
 		progress, satisfied := false, false
+		requests := make([]executor.Request, len(decision.ToolCalls))
 		for i, call := range decision.ToolCalls {
-			if err := ctx.Err(); err != nil {
-				return Result{}, err
-			}
-			name := call.Function.Name
-			entry, registered := registry.Lookup(name)
-			var invocation tool.Call
-			var result toolResult
-			if registered {
-				invocation, result = entry.Prepare(call.Function.Arguments)
+			requests[i] = executor.Request{ID: call.ID, Name: call.Function.Name, Arguments: call.Function.Arguments}
+			if call.Function.Name == planName {
+				result := toolResult{Status: "invalid", Message: "计划必须单独提交。"}
+				if canPlan && len(requests) == 1 {
+					result = plan.submit(ctx, req, engine, call.Function.Arguments, &rounds)
+				}
+				log.Printf("planning request=%s submitted=true status=%s", requestID, result.Status)
+				requests[i].Control = &result
 			} else {
-				result = toolResult{Status: "invalid", Message: "本轮没有这个工具。"}
+				plan.prepare(&requests[i])
 			}
-			// 并行调用可能在同一轮内读完资料。仍配对回复每个调用，不再次检索或生成失败步骤。
-			exhausted := entry.Exhausted != nil && entry.Exhausted()
-			if exhausted {
-				result = toolResult{Status: "exhausted", Message: "本轮该工具检索已结束，请使用已有信息。"}
-			}
+		}
+		kind := "task_update"
+		if len(requests) == 1 && requests[0].Control != nil {
+			kind = "plan"
+		}
+		if err := plan.send(kind); err != nil {
+			return Result{}, err
+		}
+		batch, err := engine.Run(work, registry, requests, round+1)
+		timedOut = batch.TimedOut
+		if ctx.Err() != nil {
+			return Result{}, ctx.Err()
+		}
+		if err != nil {
+			return Result{}, err
+		}
+		newEvidence := plan.observeBatch(batch.Items)
+		for i, item := range batch.Items {
+			call := decision.ToolCalls[i]
+			entry, name, invocation, result, fromCache, exhausted := item.Entry, item.Name, item.Call, item.Result, item.Cached, item.Exhausted
 			if entry.Verbatim {
 				expandCalls++
 			}
-			if result.Status == "" && i >= maxToolCallsPerRound {
-				result = toolResult{Status: "limit", Message: "本轮工具调用次数已达上限。"}
-			}
-			// fromCache 命中的是同一调用在本轮里的重复请求，不再重复产出步骤。
-			fromCache := false
-			if result.Status == "" {
-				key := toolKey{name, invocation.Key}
-
-				switch {
-				case cache[key].Status != "":
-					result = cache[key]
-					fromCache = true
-
-				case entry.Unavailable != "":
-					result = toolResult{Status: "unavailable", Message: entry.Unavailable}
-				case !toolQuota(entry.History, executions, expansions):
-					result = toolResult{Status: "limit", Message: limitMessage(entry.History)}
-				default:
-					if err := events.ReportProgress(ctx, name, invocation.Input, invocation.Progress); err != nil {
-						return Result{}, err
-					}
-					progress = true
-					if entry.History {
-						expansions++
-					} else {
-						executions++
-					}
-					toolCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
-					metrics.From(ctx).Tool()
-					started := time.Now()
-					result = invocation.Execute(toolCtx, round+1)
-					elapsed := time.Since(started).Milliseconds()
-					cancel()
-					if err := ctx.Err(); err != nil {
-						return Result{}, err
-					}
-					cache[key] = result
-					details := invocation.LogDetails
-					if details == "" {
-						details = fmt.Sprintf("value=%q id=%d", invocation.Input, invocation.Key.ID)
-					} else {
-						details = fmt.Sprintf("hits=%d %s", len(result.Documents), details)
-					}
-					log.Printf("auto chat request=%s round=%d tool=%s status=%s elapsed_ms=%d %s payload_runes=%d",
-						requestID, round+1, name, result.Status, elapsed, details,
-						len([]rune(toolPayloadFor(result, entry.Verbatim))))
-				}
-			}
-			if invocation.Bind != nil && result.Status == "ok" {
-				result = invocation.Bind(result)
+			if !fromCache && result.Attempts > 0 {
+				progress = true
 			}
 			if progress && len(decision.ToolCalls) == 1 && entry.Satisfied != nil {
 				satisfied = entry.Satisfied(invocation, result)
@@ -273,10 +303,13 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 				expandHits++
 			}
 			// Every call receives a result; the page shows a rejected argument only once.
-			showStep := !fromCache && !exhausted
+			showStep := item.Control == nil && !fromCache && !exhausted
+			if item.Control != nil {
+				progress = true
+			}
 			if result.Status == "invalid" {
 				key := [2]string{name, strings.TrimSpace(call.Function.Arguments)}
-				showStep = !rejectedSteps[key]
+				showStep = item.Control == nil && !rejectedSteps[key]
 				progress = progress || showStep
 				rejectedSteps[key] = true
 			}
@@ -297,21 +330,74 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 			messages = append(messages, schema.ToolMessage(payload, call.ID))
 		}
 		lastRound = round
-		if satisfied || !progress || toolPhaseDone(executions, expansions, round) {
+		if plan.current != nil {
+			task.Refresh(plan.current)
+			if err := plan.send("task_update"); err != nil {
+				return Result{}, err
+			}
+			ready, complete := false, true
+			for _, t := range plan.current.Tasks {
+				ready = ready || t.Status == "ready"
+				complete = complete && t.Status == "completed"
+			}
+			if newEvidence {
+				idle = 0
+			} else if kind != "plan" || plan.current.PlanVersion > 1 {
+				idle++
+			}
+			messages[0] = schema.SystemMessage(system + plan.hint())
+			switch {
+			case complete:
+				plan.current.Reason = "complete"
+			case batch.TimedOut:
+				plan.current.Reason = "timeout"
+			case !ready:
+				plan.current.Reason = "blocked"
+			case idle >= positive(settings.Planner.MaxNoProgressRounds, 2):
+				plan.current.Reason = "no_progress"
+			}
+			if plan.current.Reason != "" {
+				break
+			}
+			progress = true
+			satisfied = false
+		}
+		if batch.TimedOut || satisfied || !progress || engine.Done(round, rounds) {
 			break
 		}
 
 	}
 
+	if ctx.Err() != nil {
+		return Result{}, ctx.Err()
+	}
+	if timedOut && (plan.current == nil || plan.current.Reason != "complete") {
+		system += "\n工作阶段已超时。仅使用已核实的结果，明确说明无法确认的部分，不得推测未完成查询的结果。"
+		messages[0] = schema.SystemMessage(system)
+		if plan.current != nil {
+			plan.current.Reason = "timeout"
+		}
+	}
+	if plan.current != nil {
+		if plan.current.Reason == "" {
+			plan.current.Reason = "finalize"
+		}
+		messages[0] = schema.SystemMessage(system + plan.hint())
+		if err := plan.send("task_update"); err != nil {
+			return Result{}, err
+		}
+	}
+	if plan.current == nil && len(plan.facts.order) > 0 {
+		messages[0] = schema.SystemMessage(system + plan.hint())
+	}
 	// 汇总一次请求里的展开情况，供后续校准 foldTurnTokens 与提示文案。
 	if expandCalls > 0 {
 		log.Printf("auto chat request=%s tool=expand_turn calls=%d hits=%d rounds=%d",
 			requestID, expandCalls, expandHits, lastRound+1)
 	}
 
-	// 最终回答只保留最后一轮工具结果的完整摘录，更早轮次按门槛压缩。
-	compactToolMessages(messages, records, lastRound)
-	return Result{Messages: modelMessages(messages, records), LastContent: lastContent}, nil
+	// 保护最后一轮证据及历史原文。
+	return Result{Facts: plan.facts.Clone(), Messages: fitTools(ctx, messages, records, lastRound, metrics.FinalAnswer, registry.Definitions()...), LastContent: lastContent}, nil
 }
 
 func completeDecision(msg *schema.Message) bool {
@@ -329,33 +415,13 @@ func hasImageContext(history []*schema.Message) bool {
 }
 
 // 仅收回已完成或额度用尽的工具，其他工具仍能使用前一轮查出的信息。
-func remainingTools(registry tool.Registry, executions, expansions int) []*schema.ToolInfo {
+func remainingTools(registry tool.Registry, engine *executor.Executor) []*schema.ToolInfo {
 	var available []*schema.ToolInfo
 	for _, definition := range registry.Definitions() {
 		entry, _ := registry.Lookup(definition.Name)
-		if toolQuota(entry.History, executions, expansions) && (entry.Exhausted == nil || !entry.Exhausted()) {
+		if engine.Allowed(entry.History) && (entry.Exhausted == nil || !entry.Exhausted()) {
 			available = append(available, definition)
 		}
 	}
 	return available
-}
-
-// toolQuota 判断历史工具或常规工具还有多少可用次数。
-func toolQuota(history bool, executions, expansions int) bool {
-	if history {
-		return expansions < maxExpansions
-	}
-	return executions < maxToolExecutions
-}
-
-// toolPhaseDone 判定工具阶段是否结束：两个配额都耗尽，或跳数用完。
-func toolPhaseDone(executions, expansions, round int) bool {
-	return (executions >= maxToolExecutions && expansions >= maxExpansions) || round+1 >= maxToolRounds
-}
-
-func limitMessage(history bool) string {
-	if history {
-		return "本轮历史查找或展开次数已用完。"
-	}
-	return "本轮工具执行次数已用完。"
 }

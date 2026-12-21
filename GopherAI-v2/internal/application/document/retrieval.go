@@ -6,10 +6,12 @@ import (
 	"GopherAI/model"
 	"context"
 	"errors"
+	"sync"
 )
 
-// TurnReader 只服务于一次问答的串行工具调用。固定范围内的文件在问答结束前不会被清理。
+// TurnReader 只服务于一次问答的工具调用。固定范围内的文件在问答结束前不会被清理。
 type TurnReader struct {
+	mu       sync.Mutex
 	service  *Service
 	metadata map[documentKey]model.Document
 	short    map[documentKey]string
@@ -25,6 +27,8 @@ func (s *Service) ForTurn() *TurnReader {
 }
 
 func (r *TurnReader) PinnedMetadata(ctx context.Context, owner int64, ids []uint) ([]model.Document, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	var missing []uint
 	for _, id := range ids {
 		if _, ok := r.metadata[documentKey{owner, id}]; !ok {
@@ -132,6 +136,8 @@ func (r *TurnReader) LoadSections(ctx context.Context, owner int64, ids []uint) 
 
 // LoadShortContent fetches a whole document only after keyword search misses.
 func (r *TurnReader) LoadShortContent(ctx context.Context, owner int64, id uint) (string, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	key := documentKey{owner, id}
 	if text, ok := r.short[key]; ok {
 		return text, nil

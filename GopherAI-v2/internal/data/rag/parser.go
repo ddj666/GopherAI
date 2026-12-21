@@ -1,6 +1,7 @@
 package rag
 
 import (
+	md "GopherAI/internal/domain/markdown"
 	"GopherAI/model"
 	"strings"
 )
@@ -28,24 +29,14 @@ func Split(text string, markdown bool) []model.DocumentSection {
 		body.Reset()
 		chars = 0
 	}
-	var fence string
+	var headings md.Context
 	for i, line := range strings.Split(normalizeLines(text), "\n") {
 		trimmed := strings.TrimSpace(line)
-		headingLine := false
-		if markdown {
-			switch {
-			case fence != "" && strings.HasPrefix(trimmed, fence):
-				fence = ""
-			case fence == "" && (strings.HasPrefix(trimmed, "```") || strings.HasPrefix(trimmed, "~~~")):
-				fence = trimmed[:3]
-			case fence == "":
-				if title, ok := markdownTitle(trimmed); ok {
-					flush()
-					heading = title
-					headingLine = true
-					awaitingContent = true
-				}
-			}
+		headingLine := markdown && headings.Scan(trimmed)
+		if headingLine {
+			flush()
+			heading = headings.Current()
+			awaitingContent = true
 		}
 		if trimmed == "" {
 			if !awaitingContent {
@@ -83,10 +74,6 @@ func Split(text string, markdown bool) []model.DocumentSection {
 }
 
 func markdownTitle(line string) (string, bool) {
-	level := len(line) - len(strings.TrimLeft(line, "#"))
-	if level < 1 || level > 6 || level >= len(line) || !strings.ContainsRune(" \t", rune(line[level])) {
-		return "", false
-	}
-	title := []rune(strings.TrimSpace(line[level:]))
-	return string(title[:min(len(title), 160)]), true
+	_, title, ok := md.Heading(line)
+	return title, ok
 }

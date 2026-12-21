@@ -1,8 +1,12 @@
 package loop
 
 import (
+	"GopherAI/common/metrics"
+	"GopherAI/internal/agent/budget"
 	"GopherAI/internal/agent/tool"
+	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -114,6 +118,23 @@ func compactToolResultWith(result toolResult, excerptChars int, note string) too
 }
 
 func marshalToolResult(result toolResult) (string, bool) {
+	// Only the model copy needs a breadcrumb. Public citations keep the stored title.
+	copied := false
+	for i, ref := range result.Documents {
+		var path []string
+		for _, title := range ref.Headings.Path {
+			if title != "" {
+				path = append(path, title)
+			}
+		}
+		if len(path) > 1 {
+			if !copied {
+				copied = true
+				result.Documents = slices.Clone(result.Documents)
+			}
+			result.Documents[i].Heading = strings.Join(path, " / ")
+		}
+	}
 	payload, err := json.Marshal(result)
 	if err != nil {
 		return "", false
@@ -251,5 +272,48 @@ func modelMessages(messages []*schema.Message, records []toolRecord) []*schema.M
 			}
 		}
 	}
+	return out
+}
+
+// Preserve call IDs and explicit history reads. Rebuild all duplicate references
+// after each change so they can never point to a removed payload.
+func fitTools(ctx context.Context, messages []*schema.Message, records []toolRecord, keepFrom int, stage metrics.ModelStage, defs ...*schema.ToolInfo) []*schema.Message {
+	if len(records) == 0 {
+		return messages
+	}
+	before, _ := budget.Estimate(messages)
+	for _, r := range records {
+		if r.compacted {
+			full, _ := budget.Estimate([]*schema.Message{schema.ToolMessage(toolPayloadFor(r.result, r.verbatim), r.callID)})
+			current, _ := budget.Estimate(messages[r.index : r.index+1])
+			before += max(0, full-current)
+		}
+	}
+	compactToolMessages(messages, records, keepFrom)
+	out := modelMessages(messages, records)
+	room := budget.Room(budget.WithTools(ctx, defs), stage)
+	if stage == metrics.FinalAnswer {
+		room -= 800 // final instructions
+	}
+	size, _ := budget.Estimate(out)
+	for i := range records {
+		if size <= room {
+			break
+		}
+		r := &records[i]
+		if r.verbatim || r.compacted || r.round >= keepFrom {
+			continue
+		}
+		payload := compactedPayload(r.result)
+		if len(payload) >= len(r.payload) {
+			continue
+		}
+		r.payload = payload
+		r.compacted = true
+		messages[r.index] = schema.ToolMessage(payload, r.callID)
+		out = modelMessages(messages, records)
+		size, _ = budget.Estimate(out)
+	}
+	budget.RecordToolTrim(ctx, before-size)
 	return out
 }

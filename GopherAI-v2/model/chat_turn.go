@@ -6,6 +6,8 @@ import (
 )
 
 type ChatTurn struct {
+	TaskPlan           *chat.Plan         `gorm:"type:mediumtext;serializer:json"`
+	ExecutionMetrics   *string            `gorm:"type:text"`
 	ExecutionID        string             `gorm:"size:36;not null;default:''"`
 	HistoryVersion     uint64             `gorm:"not null;default:0;index:idx_chat_turn_history,priority:2"`
 	DocumentMode       string             `gorm:"size:8"`
@@ -38,3 +40,10 @@ const (
 	ChatFailed     = chat.Failed
 	ChatStopped    = chat.Stopped
 )
+
+func (t ChatTurn) VisiblePlan() *chat.Plan {
+	if t.TaskPlan == nil || t.TaskPlan.SchemaVersion != 1 || t.ExecutionID == "" || t.TaskPlan.ExecutionID != t.ExecutionID {
+		return nil
+	}
+	return t.TaskPlan
+}

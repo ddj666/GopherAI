@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	suite := flag.String("suite", "all", "all, original, extended, evidence, chat, document, citation, weather, memory, image, rag, rag-original, rag-hybrid, performance, review")
+	suite := flag.String("suite", "all", "all, agent, original, extended, evidence, chat, document, citation, weather, memory, image, rag, rag-original, rag-hybrid, performance, review")
 	output := flag.String("output", "-", "JSON report path or - for stdout")
 	baseline := flag.String("baseline", "", "previous report from the same RAG suite")
 	repeat := flag.Int("repeat", 1, "measured runs per performance scenario")
@@ -28,7 +28,11 @@ func main() {
 	only := flag.String("case", "", "single question ID within a quality suite")
 	split := flag.String("split", "all", "rag-hybrid: all, dev, test")
 	retriever := flag.String("retriever", "lexical", "rag-hybrid retrieval method")
+	mode := flag.String("mode", "", "agent execution mode: baseline")
 	flag.Parse()
+	if *suite == "agent" && *mode != "baseline" || *suite != "agent" && *mode != "" {
+		log.Fatal("--suite agent requires --mode baseline; other modes are not implemented")
+	}
 	if (*split != "all" || *retriever != "lexical") && *suite != "rag-hybrid" {
 		log.Fatal("分组与检索器仅适用于 rag-hybrid")
 	}

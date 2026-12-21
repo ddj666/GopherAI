@@ -2,6 +2,7 @@ package memory
 
 import (
 	"GopherAI/common/metrics"
+	"GopherAI/internal/agent/budget"
 	"GopherAI/internal/agent/citation"
 	"GopherAI/internal/agent/history"
 	memorypolicy "GopherAI/internal/domain/memory"
@@ -332,7 +333,7 @@ func (m *Manager) Refresh(ctx context.Context, requestID string, scope history.S
 		jobCtx, meter := metrics.Start(m.jobContext, time.Now(), requestID, false)
 		status := "generation_failed"
 		defer func() { meter.LogSummary(status) }()
-		summaryCtx, cancel := context.WithTimeout(jobCtx, summaryTimeout)
+		summaryCtx, cancel := context.WithTimeout(budget.Start(jobCtx, requestID+"/summary", ""), summaryTimeout)
 		content, err := m.summarize(summaryCtx, previous, input, keys)
 		cancel()
 		if err != nil {

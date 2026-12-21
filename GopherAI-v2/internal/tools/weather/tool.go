@@ -13,7 +13,7 @@ func New(requestID string, fetch func(context.Context, string) (string, error), 
 	return tool.Entry{
 		Definition: &schema.ToolInfo{
 			Name: "get_weather",
-			Desc: "查指定城市实时天气。",
+			Desc: "查指定城市实时天气。当前问题已经明确给出城市名时不传 sourceRef。仅从本轮资料提取的城市才传证明该城市用途的编号，不能仅依靠活动名称。",
 			ParamsOneOf: schema.NewParamsOneOfByParams(map[string]*schema.ParameterInfo{
 				"city":      {Type: schema.String, Desc: "明确的城市名，例如杭州", Required: true},
 				"sourceRef": {Type: schema.String, Desc: "资料地点的原文编号，例如 D1。"},

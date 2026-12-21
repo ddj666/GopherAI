@@ -17,7 +17,24 @@ export interface ToolStep {
   status: 'ok' | 'failed' | 'stopped'
 }
 
+export interface TaskPlan {
+  schemaVersion: number
+  executionId: string
+  sequence: number
+  planVersion: number
+  status: string
+  tasks: {
+    id: string
+    name: string
+    status: string
+    sourceIds?: string[]
+    attempts?: number
+  }[]
+}
+
 export interface HistoryMessage extends ImageDimensions {
+  taskPlan?: TaskPlan
+  executionId?: string
   id: number
   turnId: number
   is_user: boolean
@@ -55,6 +72,8 @@ export interface ChatRequest {
 }
 
 export interface ChatProgressState {
+  taskPlan?: TaskPlan
+  executionId?: string
   requestId: string
   stepId: string
   type: string
@@ -63,6 +82,8 @@ export interface ChatProgressState {
 }
 
 export interface ChatResult extends ImageDimensions {
+  taskPlan?: TaskPlan
+  executionId?: string
   progress?: ChatProgressState
   sessionId: string
   sessionTitle?: string

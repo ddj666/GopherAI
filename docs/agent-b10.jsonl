@@ -1,0 +1,60 @@
+{"mode":"base","id":"AG-01","failures":[],"input_tokens":5051,"output_tokens":215,"model_calls":4,"tool_calls":2,"first_text_ms":2194,"total_ms":2359,"usage_missing_calls":0}
+{"mode":"base","id":"AG-02","failures":[],"input_tokens":3868,"output_tokens":245,"model_calls":3,"tool_calls":1,"first_text_ms":1699,"total_ms":1872,"usage_missing_calls":0}
+{"mode":"base","id":"AG-03","failures":[],"input_tokens":3274,"output_tokens":178,"model_calls":3,"tool_calls":1,"first_text_ms":1078,"total_ms":1314,"usage_missing_calls":0}
+{"mode":"base","id":"AG-04","failures":[],"input_tokens":3614,"output_tokens":189,"model_calls":3,"tool_calls":1,"first_text_ms":1362,"total_ms":1642,"usage_missing_calls":0}
+{"mode":"base","id":"AG-05","failures":[],"input_tokens":3946,"output_tokens":275,"model_calls":3,"tool_calls":1,"first_text_ms":1639,"total_ms":1859,"usage_missing_calls":0}
+{"mode":"base","id":"AG-06","failures":[],"input_tokens":4088,"output_tokens":178,"model_calls":3,"tool_calls":1,"first_text_ms":1152,"total_ms":1407,"usage_missing_calls":0}
+{"mode":"base","id":"AG-07","failures":[],"input_tokens":1415,"output_tokens":97,"model_calls":2,"tool_calls":3,"first_text_ms":418,"total_ms":679,"usage_missing_calls":0}
+{"mode":"base","id":"AG-08","failures":[],"input_tokens":2028,"output_tokens":120,"model_calls":3,"tool_calls":2,"first_text_ms":995,"total_ms":1485,"usage_missing_calls":0}
+{"mode":"base","id":"AG-09","failures":[],"input_tokens":1423,"output_tokens":97,"model_calls":2,"tool_calls":3,"first_text_ms":530,"total_ms":1047,"usage_missing_calls":0}
+{"mode":"base","id":"AG-10","failures":[],"input_tokens":1417,"output_tokens":97,"model_calls":2,"tool_calls":3,"first_text_ms":698,"total_ms":913,"usage_missing_calls":0}
+{"mode":"base","id":"AG-11","failures":[],"input_tokens":4710,"output_tokens":181,"model_calls":4,"tool_calls":2,"first_text_ms":1393,"total_ms":1873,"usage_missing_calls":0}
+{"mode":"base","id":"AG-12","failures":[],"input_tokens":3902,"output_tokens":190,"model_calls":3,"tool_calls":3,"first_text_ms":974,"total_ms":1288,"usage_missing_calls":0}
+{"mode":"base","id":"AG-13","failures":[],"input_tokens":3910,"output_tokens":163,"model_calls":3,"tool_calls":3,"first_text_ms":807,"total_ms":1111,"usage_missing_calls":0}
+{"mode":"base","id":"AG-14","failures":[],"input_tokens":5517,"output_tokens":190,"model_calls":4,"tool_calls":2,"first_text_ms":2246,"total_ms":2596,"usage_missing_calls":0}
+{"mode":"base","id":"AG-15","failures":["缺少事实 小雨","工具、执行结果、顺序或天气城市不符合要求"],"input_tokens":7505,"output_tokens":491,"model_calls":6,"tool_calls":1,"first_text_ms":4955,"total_ms":5320,"usage_missing_calls":0}
+{"mode":"base","id":"AG-16","failures":[],"input_tokens":3579,"output_tokens":91,"model_calls":3,"tool_calls":1,"first_text_ms":1191,"total_ms":1327,"usage_missing_calls":0}
+{"mode":"base","id":"AG-17","failures":["缺少事实 65","缺少有效来源 会务组说明.md"],"input_tokens":3175,"output_tokens":125,"model_calls":3,"tool_calls":1,"first_text_ms":1304,"total_ms":1415,"usage_missing_calls":0}
+{"mode":"base","id":"AG-18","failures":["缺少事实 凤起路","工具、执行结果、顺序或天气城市不符合要求","缺少有效来源 交通指南.md"],"input_tokens":1066,"output_tokens":38,"model_calls":1,"tool_calls":0,"first_text_ms":808,"total_ms":813,"usage_missing_calls":0}
+{"mode":"base","id":"AG-19","failures":["缺少事实 MySQL"],"input_tokens":1921,"output_tokens":83,"model_calls":3,"tool_calls":1,"first_text_ms":639,"total_ms":901,"usage_missing_calls":0}
+{"mode":"base","id":"AG-20","failures":["缺少事实 65","工具、执行结果、顺序或天气城市不符合要求","缺少有效来源 会务组说明.md"],"input_tokens":2549,"output_tokens":54,"model_calls":2,"tool_calls":0,"first_text_ms":1049,"total_ms":1213,"usage_missing_calls":0}
+{"mode":"base","id":"AG-21","failures":[],"input_tokens":2677,"output_tokens":59,"model_calls":2,"tool_calls":1,"first_text_ms":1534,"total_ms":1647,"usage_missing_calls":0}
+{"mode":"base","id":"AG-22","failures":[],"input_tokens":3876,"output_tokens":77,"model_calls":3,"tool_calls":1,"first_text_ms":3875,"total_ms":4122,"usage_missing_calls":0}
+{"mode":"base","id":"AG-23","failures":[],"input_tokens":3504,"output_tokens":113,"model_calls":3,"tool_calls":1,"first_text_ms":3320,"total_ms":3497,"usage_missing_calls":0}
+{"mode":"base","id":"AG-24","failures":[],"input_tokens":3586,"output_tokens":143,"model_calls":3,"tool_calls":1,"first_text_ms":3479,"total_ms":3696,"usage_missing_calls":0}
+{"mode":"base","id":"AG-25","failures":[],"input_tokens":1985,"output_tokens":111,"model_calls":3,"tool_calls":2,"first_text_ms":1242,"total_ms":1552,"usage_missing_calls":0}
+{"mode":"base","id":"AG-26","failures":["缺少事实 晴","工具、执行结果、顺序或天气城市不符合要求"],"input_tokens":2068,"output_tokens":117,"model_calls":3,"tool_calls":2,"first_text_ms":3005,"total_ms":4106,"usage_missing_calls":0}
+{"mode":"base","id":"AG-27","failures":[],"input_tokens":5028,"output_tokens":129,"model_calls":3,"tool_calls":1,"first_text_ms":2696,"total_ms":2876,"usage_missing_calls":0}
+{"mode":"base","id":"AG-28","failures":[],"input_tokens":5497,"output_tokens":139,"model_calls":3,"tool_calls":1,"first_text_ms":1481,"total_ms":1548,"usage_missing_calls":0}
+{"mode":"base","id":"AG-29","failures":[],"input_tokens":5756,"output_tokens":131,"model_calls":3,"tool_calls":1,"first_text_ms":1632,"total_ms":1836,"usage_missing_calls":0}
+{"mode":"base","id":"AG-30","failures":[],"input_tokens":6111,"output_tokens":253,"model_calls":3,"tool_calls":2,"first_text_ms":1546,"total_ms":1814,"usage_missing_calls":0}
+{"mode":"off","id":"AG-01","failures":[],"input_tokens":5048,"output_tokens":265,"model_calls":4,"tool_calls":2,"first_text_ms":1932,"total_ms":2072,"usage_missing_calls":0}
+{"mode":"off","id":"AG-02","failures":[],"input_tokens":3862,"output_tokens":226,"model_calls":3,"tool_calls":1,"first_text_ms":1002,"total_ms":1193,"usage_missing_calls":0}
+{"mode":"off","id":"AG-03","failures":[],"input_tokens":3274,"output_tokens":211,"model_calls":3,"tool_calls":1,"first_text_ms":3924,"total_ms":4146,"usage_missing_calls":0}
+{"mode":"off","id":"AG-04","failures":[],"input_tokens":3616,"output_tokens":237,"model_calls":3,"tool_calls":1,"first_text_ms":3295,"total_ms":3605,"usage_missing_calls":0}
+{"mode":"off","id":"AG-05","failures":[],"input_tokens":3956,"output_tokens":282,"model_calls":3,"tool_calls":1,"first_text_ms":2407,"total_ms":2739,"usage_missing_calls":0}
+{"mode":"off","id":"AG-06","failures":[],"input_tokens":4102,"output_tokens":179,"model_calls":3,"tool_calls":1,"first_text_ms":4773,"total_ms":4911,"usage_missing_calls":0}
+{"mode":"off","id":"AG-07","failures":[],"input_tokens":1415,"output_tokens":97,"model_calls":2,"tool_calls":3,"first_text_ms":809,"total_ms":1610,"usage_missing_calls":0}
+{"mode":"off","id":"AG-08","failures":[],"input_tokens":2028,"output_tokens":118,"model_calls":3,"tool_calls":2,"first_text_ms":2779,"total_ms":3384,"usage_missing_calls":0}
+{"mode":"off","id":"AG-09","failures":[],"input_tokens":1423,"output_tokens":97,"model_calls":2,"tool_calls":3,"first_text_ms":852,"total_ms":1400,"usage_missing_calls":0}
+{"mode":"off","id":"AG-10","failures":[],"input_tokens":1417,"output_tokens":97,"model_calls":2,"tool_calls":3,"first_text_ms":516,"total_ms":1075,"usage_missing_calls":0}
+{"mode":"off","id":"AG-11","failures":[],"input_tokens":4713,"output_tokens":176,"model_calls":4,"tool_calls":2,"first_text_ms":1923,"total_ms":2399,"usage_missing_calls":0}
+{"mode":"off","id":"AG-12","failures":[],"input_tokens":3990,"output_tokens":188,"model_calls":3,"tool_calls":3,"first_text_ms":1783,"total_ms":2090,"usage_missing_calls":0}
+{"mode":"off","id":"AG-13","failures":[],"input_tokens":3910,"output_tokens":163,"model_calls":3,"tool_calls":3,"first_text_ms":933,"total_ms":1273,"usage_missing_calls":0}
+{"mode":"off","id":"AG-14","failures":[],"input_tokens":5469,"output_tokens":178,"model_calls":4,"tool_calls":2,"first_text_ms":1602,"total_ms":2534,"usage_missing_calls":0}
+{"mode":"off","id":"AG-15","failures":["缺少事实 小雨","工具、执行结果、顺序或天气城市不符合要求"],"input_tokens":4910,"output_tokens":285,"model_calls":4,"tool_calls":1,"first_text_ms":1491,"total_ms":1918,"usage_missing_calls":0}
+{"mode":"off","id":"AG-16","failures":[],"input_tokens":3579,"output_tokens":85,"model_calls":3,"tool_calls":1,"first_text_ms":1331,"total_ms":1438,"usage_missing_calls":0}
+{"mode":"off","id":"AG-17","failures":[],"input_tokens":2249,"output_tokens":109,"model_calls":2,"tool_calls":1,"first_text_ms":588,"total_ms":829,"usage_missing_calls":0}
+{"mode":"off","id":"AG-18","failures":["缺少事实 失效","缺少事实 凤起路","工具、执行结果、顺序或天气城市不符合要求","缺少有效来源 交通指南.md"],"input_tokens":1066,"output_tokens":34,"model_calls":1,"tool_calls":0,"first_text_ms":446,"total_ms":450,"usage_missing_calls":0}
+{"mode":"off","id":"AG-19","failures":["缺少事实 MySQL"],"input_tokens":1933,"output_tokens":87,"model_calls":3,"tool_calls":1,"first_text_ms":747,"total_ms":1005,"usage_missing_calls":0}
+{"mode":"off","id":"AG-20","failures":[],"input_tokens":4198,"output_tokens":175,"model_calls":3,"tool_calls":1,"first_text_ms":2166,"total_ms":2379,"usage_missing_calls":0}
+{"mode":"off","id":"AG-21","failures":[],"input_tokens":2671,"output_tokens":58,"model_calls":2,"tool_calls":1,"first_text_ms":838,"total_ms":939,"usage_missing_calls":0}
+{"mode":"off","id":"AG-22","failures":[],"input_tokens":3768,"output_tokens":75,"model_calls":3,"tool_calls":1,"first_text_ms":924,"total_ms":996,"usage_missing_calls":0}
+{"mode":"off","id":"AG-23","failures":[],"input_tokens":3504,"output_tokens":116,"model_calls":3,"tool_calls":1,"first_text_ms":1428,"total_ms":1525,"usage_missing_calls":0}
+{"mode":"off","id":"AG-24","failures":[],"input_tokens":4961,"output_tokens":181,"model_calls":4,"tool_calls":2,"first_text_ms":1952,"total_ms":2025,"usage_missing_calls":0}
+{"mode":"off","id":"AG-25","failures":[],"input_tokens":1985,"output_tokens":107,"model_calls":3,"tool_calls":2,"first_text_ms":918,"total_ms":1397,"usage_missing_calls":0}
+{"mode":"off","id":"AG-26","failures":["缺少事实 晴","工具、执行结果、顺序或天气城市不符合要求"],"input_tokens":2068,"output_tokens":117,"model_calls":3,"tool_calls":2,"first_text_ms":948,"total_ms":1150,"usage_missing_calls":0}
+{"mode":"off","id":"AG-27","failures":[],"input_tokens":4992,"output_tokens":191,"model_calls":3,"tool_calls":1,"first_text_ms":1334,"total_ms":1625,"usage_missing_calls":0}
+{"mode":"off","id":"AG-28","failures":[],"input_tokens":5503,"output_tokens":170,"model_calls":3,"tool_calls":1,"first_text_ms":1418,"total_ms":1600,"usage_missing_calls":0}
+{"mode":"off","id":"AG-29","failures":[],"input_tokens":5760,"output_tokens":132,"model_calls":3,"tool_calls":1,"first_text_ms":1024,"total_ms":1164,"usage_missing_calls":0}
+{"mode":"off","id":"AG-30","failures":[],"input_tokens":6105,"output_tokens":268,"model_calls":3,"tool_calls":2,"first_text_ms":1504,"total_ms":1743,"usage_missing_calls":0}

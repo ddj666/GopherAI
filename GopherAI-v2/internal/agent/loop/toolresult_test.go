@@ -1,6 +1,8 @@
 package loop
 
 import (
+	"GopherAI/common/metrics"
+	"GopherAI/internal/agent/budget"
 	"GopherAI/internal/agent/tool"
 	"encoding/json"
 	"strings"
@@ -214,4 +216,46 @@ func TestModelMessagesPreserveVisibleEvidence(t *testing.T) {
 	if strings.Count(got[2].Content, ref.Excerpt) != 2 {
 		t.Fatal("full excerpt lost after earlier compaction")
 	}
+}
+
+func TestMixedToolBudget(t *testing.T) {
+	ctx := budget.Start(t.Context(), "mixed", "")
+	doc := toolResult{Status: "ok", Documents: []domain.DocumentCitation{{ID: "D1", DocumentID: 1, FileName: "a.md", Excerpt: strings.Repeat("杭州", 1400)}}}
+	raw := strings.Repeat("历史原文", 900)
+	var msgs []*schema.Message
+	var records []toolRecord
+	for i, id := range []string{"doc", "again", "original", "weather"} {
+		name := []string{"search_document", "search_document", "expand_turn", "get_weather"}[i]
+		result := doc
+		if i == 2 {
+			result = toolResult{Status: "ok", Message: raw}
+		}
+		if i == 3 {
+			result = toolResult{Status: "ok", Message: "杭州晴"}
+		}
+		payload := toolPayloadFor(result, i == 2)
+		msgs = append(msgs, schema.AssistantMessage("", []schema.ToolCall{{ID: id, Function: schema.FunctionCall{Name: name}}}))
+		records = append(records, toolRecord{name: name, index: len(msgs), round: i, callID: id, result: result, payload: payload, verbatim: i == 2, cached: i == 1})
+		msgs = append(msgs, schema.ToolMessage(payload, id))
+	}
+	msgs = append([]*schema.Message{schema.UserMessage(strings.Repeat("问", 18000))}, msgs...)
+	for i := range records {
+		records[i].index++
+	}
+	out := fitTools(ctx, msgs, records, 3, metrics.FinalAnswer)
+	for _, r := range records {
+		if out[r.index].ToolCallID != out[r.index-1].ToolCalls[0].ID {
+			t.Fatal(r.callID)
+		}
+	}
+	for i, s := range []string{"D1", "同前次工具结果 doc", raw, "杭州晴"} {
+		if !strings.Contains(out[records[i].index].Content, s) {
+			t.Fatal(i)
+		}
+	}
+	_, done, _, err := budget.Hold(ctx, metrics.FinalAnswer, out, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done(nil)
 }

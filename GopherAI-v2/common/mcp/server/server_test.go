@@ -10,6 +10,7 @@ import (
 )
 
 func TestWeatherRetriesAnUpstreamTimeout(t *testing.T) {
+	t.Setenv("GOPHERAI_TOOL_RETRY", "1")
 	var attempts atomic.Int32
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if attempts.Add(1) == 1 {

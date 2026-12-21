@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -74,7 +75,7 @@ func (c *WeatherAPIClient) GetWeather(ctx context.Context, city string) (*Weathe
 		log.Printf("weather upstream attempt=%d status=%d duration_ms=%d timeout=%t canceled=%t",
 			attempt, status, time.Since(start).Milliseconds(), timedOut, ctx.Err() != nil)
 		retryable := timedOut || status == http.StatusRequestTimeout || status >= 500
-		if err == nil || attempt == 2 || !retryable || ctx.Err() != nil {
+		if err == nil || os.Getenv("GOPHERAI_TOOL_RETRY") != "1" || attempt == 2 || !retryable || ctx.Err() != nil {
 			return weather, err
 		}
 	}
