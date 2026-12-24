@@ -51,7 +51,7 @@ var weatherIntent = regexp.MustCompile(`(?i)天气|气象|气温|温度|几度|�
 func HasWeatherIntent(s string) bool { return weatherIntent.MatchString(s) }
 
 var plural = regexp.MustCompile(`两个城市|各地|各自|两地`)
-var linked = regexp.MustCompile(`当地|那里|该城市|该市|那边|其天气|这座城市`)
+var linked = regexp.MustCompile(`当地|那里|该城市|该市|那边|其天气|那个城市|这座城市`)
 var limited = regexp.MustCompile(`只查|仅查|仅需|只看|只要`)
 
 func expandRoles(r roles) roles {
@@ -75,7 +75,8 @@ func needsPreviousWeatherTarget(clause string) bool {
 	rest := linked.ReplaceAllString(clause, "")
 	rest = plural.ReplaceAllString(rest, "")
 	rest = weatherIntent.ReplaceAllString(rest, "")
-	return queryWords.ReplaceAllString(rest, "") == ""
+	// Only empty connectors may remain between observations of the same target.
+	return strings.Trim(queryWords.ReplaceAllString(rest, ""), "和与及、") == ""
 }
 
 // Split at the first connector after the leading field, before the other

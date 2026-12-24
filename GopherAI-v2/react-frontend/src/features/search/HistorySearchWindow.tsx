@@ -146,7 +146,7 @@ export function HistorySearchWindow({ sessionId, messageId, offset, pointRef, do
             </div>
           )}
           {groupTurns(page?.messages ?? []).map((turn) => (
-            <TurnUnit key={turn.key} turn={turn} documents={documents} live={false} inserted={false} busy={false}
+            <TurnUnit key={turn.key} turn={turn} documents={documents} live={false} busy={false}
               highlightedMessage={highlight ? messageId : undefined} />
           ))}
           {page?.nextAfter && (

@@ -50,7 +50,7 @@ export function ChatSearch({ open, onClose, onChoose }: {
   const messages = search.items.filter(({ messageId }) => messageId !== undefined)
 
   return (
-    <Modal open={open} onCancel={onClose} footer={null} title="搜索聊天记录" transitionName="" maskTransitionName=""
+    <Modal className="search-dialog" open={open} onCancel={onClose} footer={null} title="搜索聊天记录" transitionName="" maskTransitionName=""
       afterOpenChange={(visible) => { if (visible) input.current?.focus() }}>
       <Input ref={input} value={search.query} onChange={(event) => search.changeQuery(event.target.value)}
         aria-label="搜索会话标题或消息内容" placeholder="输入关键词" maxLength={100} allowClear />

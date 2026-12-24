@@ -92,9 +92,19 @@ func unsupportedPercentage(line string, refs *citation.Registry) bool {
 
 func generateFinalReply(ctx context.Context, requestID string, llm model.ToolCallingChatModel,
 	refs *citation.Registry, promptTokens *int, messages []*schema.Message, lastContent string,
-	stream func(string) error, steps []chat.ToolStep,
+	stream func(string) error, steps []chat.ToolStep, checked ...scheduleReply,
 ) (string, []chat.Citation, error) {
+	var fixed scheduleReply
+	if len(checked) > 0 {
+		fixed = checked[0]
+	}
 	lines := weatherLines(steps, refs)
+	if len(fixed.lines) > 0 {
+		if fixed.weather && len(lines) == 0 {
+			lines = []string{"本轮未取得有效天气观测，无法确认实时天气。"}
+		}
+		lines = append(fixed.lines, lines...)
+	}
 	if len(lines) == 0 {
 		return generateModelReply(ctx, requestID, evidenceNotice(finalAnswerNotice, steps, refs), llm, refs, promptTokens, messages, lastContent, stream)
 	}
@@ -116,6 +126,9 @@ func generateFinalReply(ctx context.Context, requestID string, llm model.ToolCal
 			return "", nil, err
 		}
 	}
+	if len(fixed.lines) > 0 && !fixed.supplement {
+		return answer.String(), refs.Sources(answer.String()), nil
+	}
 	appendExtra := func(line string) error {
 		extra, ok := strings.CutPrefix(strings.TrimSpace(line), "补充：")
 		if !ok {
@@ -130,6 +143,9 @@ func generateFinalReply(ctx context.Context, requestID string, llm model.ToolCal
 		}
 		extra = strings.TrimSpace(extra)
 		if !ok || extra == "" || extra == "无" || unsafeWeatherClaim(extra) || unsupportedPercentage(extra, refs) {
+			return nil
+		}
+		if len(fixed.lines) > 0 && (protectedClaim.MatchString(extra) || strings.Contains(extra, "签到") && !strings.Contains(extra, "签到地点")) {
 			return nil
 		}
 		return emit(extra)
@@ -153,7 +169,10 @@ func generateFinalReply(ctx context.Context, requestID string, llm model.ToolCal
 		}
 	}
 	notice := evidenceNotice(weatherNotice, steps, refs)
-	if len(refs.DocumentIDs()) > 0 {
+	if len(fixed.lines) > 0 {
+		notice = evidenceNotice("系统已展示核实的日程、举办城市、地铁站及天气结果。其他问题请分别以「补充：」开头单独一行作答，引用本轮对应资料。不要重复已展示的信息，没有其他内容时只写无。", steps, refs)
+	}
+	if len(fixed.lines) == 0 && len(refs.DocumentIDs()) > 0 {
 		notice += "\n优先输出所问资料中的每个字段，部分任务缺信息也必须保留其他已查到的值。每行严格使用「补充：对象 字段 值 [D编号]」，缺失项另起一行「补充：本轮未找到对象的某字段，无法确认」。不要用表格。"
 	}
 	text, _, err := generateModelReply(ctx, requestID, notice, llm, refs, promptTokens, messages, lastContent, delta)

@@ -68,10 +68,16 @@ function requestMessageKey(message: ChatMessage) {
   return message.requestId === undefined ? message.id : message.requestId + ':' + message.role
 }
 
+export function validTasks(tasks: TaskPlan['tasks']) {
+  return Array.isArray(tasks) && tasks.length > 0 && tasks.length <= 8 && tasks.every(task =>
+    task && typeof task.id === 'string' && typeof task.name === 'string' && typeof task.status === 'string' &&
+    (task.sourceIds === undefined || (Array.isArray(task.sourceIds) && task.sourceIds.every(id => typeof id === 'string'))))
+}
+
 export function visiblePlan(message: { taskPlan?: TaskPlan; executionId?: string }) {
   const plan = message.taskPlan
-  return plan?.schemaVersion === 1 && plan.executionId === message.executionId &&
-    Array.isArray(plan.tasks) && plan.tasks.length > 0 ? plan : undefined
+  return plan?.schemaVersion === 1 && typeof plan.status === 'string' && plan.executionId === message.executionId &&
+    validTasks(plan.tasks) ? plan : undefined
 }
 
 export function fromHistory(item: HistoryMessage): ChatMessage {

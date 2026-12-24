@@ -46,24 +46,26 @@ func planTools(defs []*schema.ToolInfo, active bool) []*schema.ToolInfo {
 	}
 	return append(out, &schema.ToolInfo{Name: planName, Desc: planHint, ParamsOneOf: schema.NewParamsOneOfByParams(map[string]*schema.ParameterInfo{
 		"goal": {Type: schema.String, Required: true}, "tasks": {Type: schema.Array, Required: true, ElemInfo: &schema.ParameterInfo{Type: schema.Object, SubParams: map[string]*schema.ParameterInfo{
-			"id": {Type: schema.String}, "name": {Type: schema.String}, "tool": {Type: schema.String}, "requiredFacts": {Type: schema.Array, ElemInfo: &schema.ParameterInfo{Type: schema.String}}, "dependsOn": {Type: schema.Array, ElemInfo: &schema.ParameterInfo{Type: schema.String}}, "inputFrom": {Type: schema.Object},
+			"id": {Type: schema.String, Required: true}, "name": {Type: schema.String, Required: true}, "tool": {Type: schema.String, Required: true}, "requiredFacts": {Type: schema.Array, Required: true, ElemInfo: &schema.ParameterInfo{Type: schema.String}}, "dependsOn": {Type: schema.Array, ElemInfo: &schema.ParameterInfo{Type: schema.String}}, "inputFrom": {Type: schema.Object},
 		}}},
 	})})
 }
 
 type planning struct {
-	facts      FactSnapshot
-	candidates []chat.Citation
-	resolve    func(string) *chat.Citation
-	question   string
-	documents  []uint
-	evidence   map[string]map[string]factEvidence
-	turns      map[string]map[string]bool
-	observed   map[string]string
-	current    *chat.Plan
-	failures   int
-	enabled    bool
-	emit       func(string, *chat.Plan) error
+	// A global tool deadline interrupts the plan. Only a tool-local timeout is a failed attempt.
+	workExpired bool
+	facts       FactSnapshot
+	candidates  []chat.Citation
+	resolve     func(string) *chat.Citation
+	question    string
+	documents   []uint
+	evidence    map[string]map[string]factEvidence
+	turns       map[string]map[string]bool
+	observed    map[string]string
+	current     *chat.Plan
+	failures    int
+	enabled     bool
+	emit        func(string, *chat.Plan) error
 }
 
 func (p *planning) send(kind string) error {
@@ -93,6 +95,9 @@ func (p *planning) submit(ctx context.Context, req Request, engine *executor.Exe
 				}
 			}
 		}
+	}
+	if err == nil {
+		err = planner.ValidateScheduleScope(next.Tasks, p.question, len(p.documents))
 	}
 	if err == nil && p.comparison() {
 		err = planner.ValidateComparison(next.Tasks)
@@ -191,7 +196,7 @@ func (p *planning) prepare(r *executor.Request) {
 		for key, origin := range t.InputFrom {
 			dep := task.Find(p.current, strings.Split(origin, ".")[0])
 			var value string
-			if json.Unmarshal(args[key], &value) != nil || value == "" || !strings.Contains(p.observed[dep.ID], value) {
+			if dep == nil || json.Unmarshal(args[key], &value) != nil || value == "" || (key != "city" || dep.Tool != "search_document") && !strings.Contains(p.observed[dep.ID], value) {
 				r.Reject = "参数缺少对应前置结果，请先补查。"
 				return
 			}
@@ -235,7 +240,7 @@ func (p *planning) observeTask(item executor.Item) bool {
 		}
 		t.Status = "blocked"
 		if r.Status != "ok" {
-			if r.Status == "not_found" || r.Status == "out_of_scope" || r.Status == "unavailable" {
+			if (!p.workExpired && t.Tool == "get_weather" && r.Status == "timeout" && r.Attempts > 0) || r.Status == "not_found" || r.Status == "out_of_scope" || r.Status == "unavailable" {
 				t.Status = "failed"
 			}
 			continue
@@ -281,6 +286,9 @@ func (p *planning) observeTask(item executor.Item) bool {
 }
 
 func (p *planning) hint() string {
+	if p.current == nil && p.failures >= 2 {
+		return "\n计划未被接受，submit_plan 已停用。直接使用本轮可用的业务工具，不传 taskIds。先检索用户所问字段，再凭核实的来源查询天气。"
+	}
 	if p.current == nil && len(p.facts.order) == 0 {
 		return ""
 	}
@@ -295,3 +303,22 @@ func (p *planning) hint() string {
 }
 
 func supportsFact(field, text string) bool { return planner.MatchFactField(field, text) }
+
+// The first action is unambiguous only if all ready work is document lookup.
+// Preserve the plan tool's taskIds schema, and release the choice after one try.
+func (p *planning) scheduleLookupOnly() bool {
+	if p.current == nil || p.current.PlanVersion != 1 || len(p.candidates) > 0 || (!checkinQuestion.MatchString(p.question) && !metroQuestion.MatchString(p.question)) {
+		return false
+	}
+	ready := false
+	for _, t := range p.current.Tasks {
+		if t.Status != "ready" {
+			continue
+		}
+		if t.Tool != "search_document" || t.Attempts > 0 {
+			return false
+		}
+		ready = true
+	}
+	return ready
+}

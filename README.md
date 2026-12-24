@@ -1,10 +1,10 @@
 # GopherAI
 
-**v2.2.7 稳定版 · 2026-12-21**　[版本记录](CHANGELOG.md) · [验收与限制](docs/agent-acceptance.md#v227-复合标题与天气指代) · [部署与回退](docs/implementation-plan.md)
+**v2.3.0 稳定版 · 2026-12-24**　[版本记录](CHANGELOG.md) · [验收与限制](docs/agent-consistency-acceptance.md) · [部署与回退](docs/implementation-plan.md)
 
-公开仓库从 v2.1.0 直接升级到 v2.2.7。v2.2.0 至 v2.2.6 的变更已合入本次快照，文档中的中间版本号用于追溯各项修复。 升级前请先阅读[部署说明](docs/implementation-plan.md)，备份数据库并核对新增的两个可空字段。
+[发布说明与源码](https://github.com/ddj666/GopherAI/releases/tag/v2.3.0) · [前端验收](docs/design/frontend-v23-acceptance.md) · [任务与恢复](docs/design/agent-tasks.md)
 
-任务状态和回答共用本轮核实的资料。报名费已确认、地点缺失时，系统保留费用和引用，说明地点无法确认。问“上海、南京两场报名费和杭州、北京两地的天气”时，费用分场引用，天气只查杭州和北京。“上海活动”下的“杭州场报名信息”归属杭州，引用保留原文和行号。
+上传日程和交通指南后，可以在一个会话里核对举办城市、签到时间和最近的地铁站，再查当地天气。任务图展示真实依赖。一次检索可以完成三项资料核对，天气只使用已核实的举办城市。若资料只写了出发地，回答保留其他已确认信息，并说明天气无法确认。
 
 GopherAI 是基于 Go、React 和 DeepSeek 的多工具 AI 助手。模型决策与工具执行共用工作截止时间，为最终回答保留时间。
 
@@ -57,6 +57,14 @@ retryEnabled = true
 上传《活动安排》和《交通指南》，问“几点开始，离会场最近的车站是哪一站？”回答中的编号可展开查看原文。接着问“活动城市现在天气如何？”系统从资料确认城市，再调用独立天气服务。整个过程使用同一个聊天输入框。
 
 ## 项目演示
+
+**v2.3.0 聊天界面 · 2026-12-24**　桌面按任务依赖显示关系图，窄屏显示带前置编号的任务列表。点击回答中的引用可查看原文，再返回原编号。侧栏可开启减少动效。Go 和 React 随版本一同更新，原有账号、会话、资料与协议保留。见[前端验收及限制](docs/design/frontend-v23-acceptance.md#交付判定)。
+
+![桌面聊天页的四项任务与天气依赖](docs/assets/v23/tasks.png)
+
+[手机布局](docs/assets/v23/mobile.png) · [资料范围](docs/assets/v23/documents.png) · [两份来源和行号](docs/assets/v23/citations.png)
+
+### v2.2.7 历史界面对照
 
 ![聊天主页](docs/assets/screenshots/01-chat.png)
 

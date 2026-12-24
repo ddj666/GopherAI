@@ -1,0 +1,36 @@
+.turn-sources {
+  display: grid; gap: 16px; padding: 0; margin: 0; list-style: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+}
+.turn-sources:has(details[open]) { grid-template-columns: minmax(0, 1fr); }
+.turn-source { padding: 8px 16px; border-radius: 14px; background: var(--panel); color: var(--ink-2); font-size: 14px; }
+.turn-source summary, .turn-source.is-static { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+.turn-source summary { cursor: pointer; list-style: none; }
+.turn-source summary::after { content: ''; width: 7px; height: 7px; flex: none; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.turn-source[open] summary::after { transform: rotate(225deg); }
+.turn-source summary:hover { color: var(--volt); }
+.turn-source-badge { color: var(--volt); font: 13px var(--font-mono); }
+.turn-source-name { flex: 1; color: var(--ink); overflow-wrap: anywhere; }
+.turn-source-lines { font: 12px var(--font-mono); }
+.turn-source-heading { color: var(--ink); }
+.turn-source-body { padding-block: 8px; overflow-wrap: anywhere; }
+.turn-source-excerpt { margin: 8px 0; border-left: 2px solid var(--line-2); padding-left: 16px; white-space: pre-wrap; }
+.turn-source-body mark { color: var(--ink); background: var(--panel-2); }
+.turn-ref-link, .turn-source-action { color: var(--volt); font: inherit; padding: 0; }
+.turn-source-action { min-height: 44px; margin-right: 16px; }
+.turn-ref-link { font: 13px var(--font-mono); padding: 0 4px; }
+@media (pointer: coarse) {
+  .turn-ref-link { min-inline-size: 40px; min-block-size: 40px; }
+}
+.turn-ref-link:hover, .turn-source-action:hover { text-decoration: underline; }
+.turn-source-context { white-space: pre-wrap; overflow-wrap: anywhere; }
+.turn-source-context > span { display: block; }
+.turn-source-line-number { color: var(--ink-3); user-select: none; }
+@media (width <= 650px) { .turn-sources { grid-template-columns: minmax(0, 1fr); } }
+@keyframes source-mark { from { background: color-mix(in srgb, var(--volt) 12%, var(--panel)); } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced]) {
+    & .turn-source[open] .turn-source-body { animation: appear var(--d-step); }
+    & .turn-source[open]:focus-within { animation: source-mark var(--d-mark); }
+  }
+}

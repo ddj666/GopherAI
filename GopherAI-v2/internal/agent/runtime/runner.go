@@ -184,6 +184,6 @@ func (r *Runner) Run(ctx context.Context, req RunRequest, events EventSink) (res
 		return result, err
 	}
 	result.Content, result.Citations, err = generateFinalReply(ctx, requestID, withTools, references,
-		&result.PromptTokens, decision.Messages, decision.LastContent, stream, result.Steps)
+		&result.PromptTokens, decision.Messages, decision.LastContent, stream, result.Steps, scheduleAnswer(req.Question, decision.Facts))
 	return result, err
 }

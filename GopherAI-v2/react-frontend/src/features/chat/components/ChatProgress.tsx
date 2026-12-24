@@ -7,7 +7,7 @@ export function ChatProgress({ progress }: { progress?: ChatProgressState }) {
     const timer = window.setTimeout(() => setVisible(progress), 180)
     return () => window.clearTimeout(timer)
   }, [progress])
-  const current = !progress || visible?.requestId === progress.requestId ? visible : undefined
+  const current = progress && visible?.requestId === progress.requestId ? visible : undefined
   return (
     <p className="turn-status-text" role="status">
       <span className="turn-status-dot" aria-hidden="true" />

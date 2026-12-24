@@ -1,3 +1,4 @@
+import { AppIcon } from '../../shared/ui/AppIcon'
 import { Button } from 'antd'
 import { useEffect, useId, useState, type RefObject } from 'react'
 import { getChatImage, type ImageDimensions } from './api/images'
@@ -5,7 +6,7 @@ import { getChatImage, type ImageDimensions } from './api/images'
 const imageLimit = 5 * 1024 * 1024
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const imageAccept = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp'
-const imageRule = '只能上传 JPEG、PNG 或 WebP 图片，且不超过 5 MB'
+const imageRule = '只能上传 JPEG、PNG 或 WebP 图片，且不超过 5 MiB'
 
 interface ImagePickerProps {
   trigger: RefObject<HTMLInputElement | null>
@@ -24,7 +25,7 @@ export function ChatImagePicker({ trigger, file, disabled, onChange }: ImagePick
       <input
         className="chat-image-input"
         ref={trigger} id={inputId}
-        name="image"
+        name="image" aria-label={file ? '替换图片' : '上传图片'}
         type="file"
         accept={imageAccept}
         disabled={disabled}
@@ -45,7 +46,9 @@ export function ChatImagePicker({ trigger, file, disabled, onChange }: ImagePick
           onChange(chosen)
         }}
       />
-      <label className="chat-image-label" htmlFor={inputId}>{file ? '替换图片' : '上传图片'}</label>
+      <label className="chat-image-label" htmlFor={inputId} title={file ? '替换图片' : '上传图片'}>
+        <AppIcon name="image" /><span>{file ? '替换图片' : '图片'}</span>
+      </label>
       {/* 格式与大小的说明只在出错时出现，平时不占工具行。 */}
       {error && <span id={hintId} className="chat-image-hint is-error" role="status">{error}</span>}
     </div>
@@ -102,7 +105,7 @@ export function ChatImage({ file, imageId, imageWidth, imageHeight }: ImageSourc
 
   const current = view?.source === source ? view : null
   const image = current?.url ? (
-    <img className="chat-image" src={current.url} width={imageWidth} height={imageHeight}
+    <img className="chat-image" src={current.url} onError={() => setView({ source })} width={imageWidth} height={imageHeight}
       alt={file ? '待发送的图片预览' : '用户上传的图片'} />
   ) : (
     <span className={current ? 'chat-image-hint is-error' : 'chat-image-hint'} role="status">{current ? '图片加载失败' : '正在加载图片…'}</span>

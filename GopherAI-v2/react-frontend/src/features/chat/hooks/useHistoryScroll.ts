@@ -134,11 +134,10 @@ export function useHistoryScroll(
 
   useLayoutEffect(() => {
     if (!cachedMessages) return
-    for (const id of positions.current.keys()) {
-      if (id === sessionId) continue
-      if (!cachedMessages[id]?.length) {
-        positions.current.delete(id)
-      }
+    for (const [id, position] of positions.current) {
+      if (id === sessionId || cachedMessages[id]?.length) continue
+      // 整个会话被淘汰时也需要保留可定位的锚点。这里没有消息正文或图片。
+      if (position.anchor?.messageId === undefined) positions.current.delete(id)
     }
   }, [cachedMessages, sessionId])
 
@@ -148,6 +147,12 @@ export function useHistoryScroll(
     const anchor = restoredAnchor.current
     if (anchor && Math.abs(element.scrollTop - anchor.adjustedTop) > 1) restoredAnchor.current = null
     positions.current.set(current.current.sessionId, scrollPosition(element))
+  }
+
+  function beforeResize() {
+    const element = viewport.current
+    if (!element || isFollowingLatest()) return
+    restoredAnchor.current = { ...captureAnchor(element, false), adjustedTop: element.scrollTop }
   }
 
   function captureBeforePrepend() {
@@ -203,5 +208,5 @@ export function useHistoryScroll(
     rememberScroll()
   }
 
-  return { tail, awayFromBottom, resumePoint, rememberWindow, scrollToLatest, viewport, content, rememberScroll, rememberBeforeSwitch, captureBeforePrepend, stopRestoring, isFollowingLatest }
+  return { beforeResize, tail, awayFromBottom, resumePoint, rememberWindow, scrollToLatest, viewport, content, rememberScroll, rememberBeforeSwitch, captureBeforePrepend, stopRestoring, isFollowingLatest }
 }

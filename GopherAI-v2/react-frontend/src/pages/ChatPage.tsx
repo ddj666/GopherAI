@@ -1,6 +1,7 @@
 import { App, Button, Modal } from 'antd'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
+import { useMedia, useReducedMotion } from '../shared/hooks/useReducedMotion'
 import { clearToken } from '../shared/api/credentials'
 import { useDocumentAvailability } from '../features/documents/useDocumentAvailability'
 import { useChatDraft } from '../features/chat/hooks/useChatDraft'
@@ -30,6 +31,17 @@ export default function ChatPage() {
 }
 
 function ChatContent() {
+  const mobile = useMedia('(max-width: 860px)')
+  const motion = useReducedMotion()
+  const [collapsed, setCollapsed] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const sidebarOpen = mobile ? drawer : !collapsed
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 860px)')
+    const close = () => setDrawer(false)
+    media.addEventListener('change', close)
+    return () => media.removeEventListener('change', close)
+  }, [])
   const navigate = useNavigate()
   const { message } = App.useApp()
   const location = useLocation()
@@ -45,6 +57,7 @@ function ChatContent() {
   const [confirmingLogout, setConfirmingLogout] = useState(false)
   const [memoriesOpen, setMemoriesOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const searchTrigger = useRef<HTMLElement | null>(null)
   const [focused, setFocused] = useState<{ sessionId: string; messageId: number; key: number; offset?: number } | null>(null)
   const searchNavigation = useRef(0)
   const documentTrigger = useRef<HTMLButtonElement>(null)
@@ -53,16 +66,33 @@ function ChatContent() {
   const chat = useChat(focused?.sessionId)
   const readingSearch = focused?.sessionId === chat.activeId ? focused : null
 
+  function showSearch() {
+    searchTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setSearchOpen(true)
+  }
+
+  useLayoutEffect(() => {
+    if (searchOpen || !searchTrigger.current) return
+    const trigger = searchTrigger.current
+    searchTrigger.current = null
+    // 从手机抽屉进入搜索后原按钮已隐藏，改为返回同一导航的展开按钮。
+    if (trigger.isConnected && trigger !== document.body && !trigger.closest('[inert], dialog:not([open])')) {
+      trigger.focus({ preventScroll: true })
+    } else {
+      document.querySelector<HTMLElement>('.open-sidebar, .chat-sidebar:not([inert]) .chat-search-entry')?.focus()
+    }
+  }, [searchOpen])
+
   useEffect(() => {
     function openSearch(event: KeyboardEvent) {
-      if (!memoriesOpen && (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+      if (!memoriesOpen && !searchOpen && !confirmingLogout && !document.querySelector('dialog[open]') && (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        setSearchOpen(true)
+        showSearch()
       }
     }
     window.addEventListener('keydown', openSearch)
     return () => window.removeEventListener('keydown', openSearch)
-  }, [memoriesOpen])
+  }, [memoriesOpen, confirmingLogout, searchOpen])
   const historyScroll = useHistoryScroll(
     chat.activeId, chat.messages, chat.history?.syncVersion, chat.history?.prependVersion, chat.cachedMessages,
   )
@@ -75,9 +105,25 @@ function ChatContent() {
   const totalPages = chat.history?.totalPages
 
   // 完成反馈：同步成功后让 3px 荧光条穿过按钮一次。
-  const [syncDone, setSyncDone] = useState(false)
+  const [synced, setSynced] = useState('')
+  const visibleSession = useRef(chat.activeId)
   const syncDoneTimer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(syncDoneTimer.current), [])
+
+  useLayoutEffect(() => {
+    visibleSession.current = chat.activeId
+  }, [chat.activeId])
+
+  function toggleSidebar() {
+    historyScroll.beforeResize()
+    if (mobile) setDrawer(value => !value)
+    else {
+      setCollapsed(value => !value)
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLButtonElement>(collapsed ? '.chat-brand button' : '.open-sidebar')?.focus()
+      })
+    }
+  }
 
   const autoSync = useAutoSync({
     enabled: !readingSearch && Boolean(chat.activeSession && chat.history?.initialized),
@@ -88,15 +134,16 @@ function ChatContent() {
     cachedMessages: chat.cachedMessages,
   })
 
-  async function syncHistory() {
+  async function syncHistory(feedback = true) {
     const session = chat.activeSession
     if (!session) return
     const ok = await chat.loadHistory(session.sessionId)
     if (!ok) return
     autoSync.clearNewer(session.sessionId)
-    setSyncDone(true)
+    if (!feedback || visibleSession.current !== session.sessionId) return
+    setSynced(session.sessionId)
     window.clearTimeout(syncDoneTimer.current)
-    syncDoneTimer.current = window.setTimeout(() => setSyncDone(false), 700)
+    syncDoneTimer.current = window.setTimeout(() => setSynced(''), 700)
   }
 
   const sending = Boolean(chat.pendingId) && chat.pendingId === chat.activeId
@@ -118,6 +165,7 @@ function ChatContent() {
 
   function openSearchResult(item: ChatSearchItem) {
     rememberReading()
+    searchTrigger.current = null
     setSearchOpen(false)
     setFocused(item.messageId === undefined ? null : {
       sessionId: item.sessionId, messageId: item.messageId, key: ++searchNavigation.current,
@@ -150,7 +198,7 @@ function ChatContent() {
   function returnToLatest() {
     setFocused(null)
     historyScroll.scrollToLatest()
-    if (!sending) void syncHistory()
+    if (!sending) void syncHistory(false)
   }
 
   function logout() {
@@ -161,21 +209,23 @@ function ChatContent() {
   }
 
   return (
-    <div className="chat-page">
+    <div className={sidebarOpen ? 'chat-page' : 'chat-page is-collapsed'}>
       <SessionSidebar
-        activeId={activeId} activeName={activeName} activeSession={chat.activeSession}
+        mobile={mobile} open={sidebarOpen} pendingId={chat.pendingId} onCollapse={toggleSidebar} motion={motion}
+        activeId={activeId} activeSession={chat.activeSession}
         sessions={chat.sessions} sessionCode={sessionCode} sessionError={chat.sessionError}
         loadingSessions={chat.loadingSessions} loadingMoreSessions={chat.loadingMoreSessions}
         refreshingSessions={chat.refreshingSessions} hasMoreSessions={chat.hasMoreSessions}
         loadMoreSessions={chat.loadMoreSessions} refreshSessions={chat.refreshSessions}
         onNew={startNewConversation} onOpen={openConversation}
-        onSearch={() => setSearchOpen(true)} onLogout={() => setConfirmingLogout(true)}
+        onSearch={showSearch} onLogout={() => setConfirmingLogout(true)}
       />
       <main className="chat-main">
-        <ChatHeader
+        <ChatHeader key={activeId} sidebarOpen={sidebarOpen} mobile={mobile} onExpand={toggleSidebar}
           activeId={activeId} activeName={activeName} sessionId={chat.activeSession?.sessionId}
           sessionCode={sessionCode(activeId)} loadedPages={loadedPages} totalPages={totalPages}
-          loading={Boolean(chat.history?.loading)} sending={sending} syncDone={syncDone}
+          loading={Boolean(chat.history?.loading)} sending={sending} syncDone={synced === activeId}
+          onLatest={!readingSearch && historyScroll.awayFromBottom ? historyScroll.scrollToLatest : undefined}
           newerAvailable={autoSync.newerAvailable} onSync={readingSearch ? returnToLatest : () => void syncHistory()}
           onMemories={() => setMemoriesOpen(true)} onRename={chat.renameSession}
         />
@@ -183,7 +233,7 @@ function ChatContent() {
           <MessageList
             activeId={activeId} messages={chat.messages} history={chat.history} historyScroll={historyScroll}
             documents={documents} hidden={Boolean(readingSearch)}
-            live={sending} busy={conversationBusy} onLoadOlder={(capture) => void chat.loadOlder(capture)}
+            live={sending && !chat.sendError && !readingSearch} busy={conversationBusy} onLoadOlder={(capture) => void chat.loadOlder(capture)}
             onRetry={(question, action, city) => {
               if (action === 'documents') documentTrigger.current?.click()
               else if (action === 'image') {
@@ -195,9 +245,6 @@ function ChatContent() {
               } else void chat.retry(question, streaming)
             }}
           />
-          {!readingSearch && historyScroll.awayFromBottom && (
-            <Button className="chat-jump-latest" onClick={historyScroll.scrollToLatest}>回到最新消息</Button>
-          )}
           {readingSearch && (
             <Suspense fallback={<span role="status">正在加载…</span>}>
               <HistorySearchWindow key={readingSearch.key} sessionId={readingSearch.sessionId}
@@ -218,7 +265,7 @@ function ChatContent() {
             }
             submit(question)
           }}
-          toolbar={<>
+          notice={<>
             {chat.sendError && <div className="chat-recovery" role="status">
               {chat.sendError.text}
               {chat.sendError.kind === 'upload' && draft.image && (
@@ -232,7 +279,8 @@ function ChatContent() {
                 <Button size="small" onClick={() => documentTrigger.current?.click()}>重新选择资料</Button>
               )}
             </div>}
-            <ChatToolbar
+          </>}
+          toolbar={<ChatToolbar
             documentTrigger={documentTrigger} imageTrigger={imageTrigger}
             activeId={activeId} draftScope={draft.documentScope} image={draft.image}
             busy={conversationBusy} streaming={streaming} onStreamingChange={setStreaming}
@@ -241,7 +289,7 @@ function ChatContent() {
               if (chat.sendError?.kind === 'documents') chat.clearError(activeId)
             }}
             onDocumentsChange={updateDocuments} onImageChange={changeImage}
-          /></>}
+          />}
         />
       </main>
       {memoriesOpen && chat.activeSession && (

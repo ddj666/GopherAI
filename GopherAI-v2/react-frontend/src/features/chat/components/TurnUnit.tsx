@@ -1,12 +1,10 @@
-import { Button } from 'antd'
-import { lazy, Suspense, memo, useRef, type CSSProperties } from 'react'
+import { lazy, Suspense, memo, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { DocumentCitation } from '../../citations/types'
 import { ChatImage } from '../../images/ChatImage'
 import { CitationSource, type SourceEntry } from '../../citations/CitationSource'
 import { TaskPanel } from './TaskPanel'
-import { ChatProgress } from './ChatProgress'
-import { recoveryFor, type RecoveryHandler } from '../utils/recovery'
-import { ToolSteps } from './ToolSteps'
+import { RecoveryPanel } from './RecoveryPanel'
+import type { RecoveryHandler } from '../utils/recovery'
 import type { ChatMessage, Turn } from '../utils/chatMessages'
 
 const MarkdownAnswer = lazy(() => import('./MarkdownAnswer').then(m => ({ default: m.MarkdownAnswer })))
@@ -69,16 +67,30 @@ interface TurnUnitProps {
   /** 本会话是否有请求在跑；正常流式时 user 消息没有 status，处理中要从这里派生。 */
   live: boolean
   busy: boolean
-  /** 这一轮是刚翻页插进来的，插入动效走 is-inserted。 */
-  inserted: boolean
   documents: Set<string> | null
   onRetry?: RecoveryHandler
   highlightedMessage?: number
 }
 
-export const TurnUnit = memo(function TurnUnit({ turn, live, busy, inserted, documents, onRetry, highlightedMessage }: TurnUnitProps) {
+export const TurnUnit = memo(function TurnUnit({ turn, live, busy, documents, onRetry, highlightedMessage }: TurnUnitProps) {
   const { question, answer } = turn
   const sources = buildSources(answer, documents)
+  const prefix = useId()
+  const article = useRef<HTMLElement>(null)
+  const [fresh] = useState(() => live && answer?.pending && !question?.messageId)
+  const wasPending = useRef(false)
+  const hadRecovery = useRef(question?.recovered)
+  useLayoutEffect(() => {
+    if (wasPending.current && !answer?.pending) article.current?.setAttribute('data-settled', '')
+    if (answer?.pending && !wasPending.current) {
+      article.current?.removeAttribute('data-settled')
+      article.current?.classList.remove('has-new-sources', 'is-recovered')
+    }
+    if (wasPending.current && !answer?.pending && sources.length) article.current?.classList.add('has-new-sources')
+    if (!hadRecovery.current && question?.recovered) article.current?.classList.add('is-recovered')
+    hadRecovery.current = question?.recovered
+    wasPending.current = Boolean(answer?.pending)
+  }, [answer?.pending, question?.recovered, sources.length])
   const steps = answer?.steps ?? question?.steps ?? []
   const returnMarker = useRef<HTMLButtonElement | null>(null)
   const answerBody = useRef<HTMLDivElement | null>(null)
@@ -92,13 +104,13 @@ export const TurnUnit = memo(function TurnUnit({ turn, live, busy, inserted, doc
 
   function renderCitation(id: string, raw: string) {
     const number = sourcesById.get(id)
-    if (number === undefined) return raw
-    const targetId = sourceId(turn.key, number)
+    if (number === undefined || !(sources[number - 1].excerpt || sources[number - 1].heading)) return raw
+    const targetId = sourceId(prefix, number)
     return (
       <button type="button" className="turn-ref turn-ref-link" aria-label={'查看参考资料 ' + number}
         aria-controls={targetId} onClick={(event) => {
           const target = document.getElementById(targetId)
-          if (!(target instanceof HTMLDetailsElement)) return
+          if (!(target instanceof HTMLDetailsElement) || !article.current?.contains(target)) return
           returnMarker.current = event.currentTarget
           target.open = true
           target.querySelector('summary')?.focus({ preventScroll: true })
@@ -111,16 +123,8 @@ export const TurnUnit = memo(function TurnUnit({ turn, live, busy, inserted, doc
   const answerLabel = hasOrphanAnswer ? '回答' : ''
   const sourceLabel = sources.length ? '参考资料' : ''
 
-  const status = question?.status ?? answer?.status
-  const failed = status === 'failed'
-  const processing = status === 'processing' || (live && Boolean(answer?.pending))
-  const recovery = recoveryFor(turn)
-  const showStatus = Boolean(turn.requestId) && (processing || recovery)
-
-  // 状态条擦入：状态一变就换 key 重挂载，动画重新从左擦入。
-  const statusKey = showStatus
-    ? [processing ? 'processing' : status, recovery?.action ?? ''].join('|')
-    : ''
+  const plan = answer?.taskPlan ?? question?.taskPlan
+  const processing = live && Boolean(answer?.pending)
 
   // 来源卡片逐张亮起：超过 6 张就缩小错开间隔，保证最后一张在 1000ms 内结束。
   const sourceStagger = sources.length > 1
@@ -128,7 +132,7 @@ export const TurnUnit = memo(function TurnUnit({ turn, live, busy, inserted, doc
     : 38
 
   return (
-    <article className={inserted ? 'turn is-inserted' : 'turn'}>
+    <article ref={article} className={fresh ? 'turn is-new' : 'turn'}>
       {question && (
         <div className="turn-question">
           <h2 className="turn-ask" data-history-message={question.id}
@@ -142,28 +146,9 @@ export const TurnUnit = memo(function TurnUnit({ turn, live, busy, inserted, doc
         </div>
       )}
 
-      {showStatus && (
-        <div key={statusKey}
-          className={'turn-status' + (processing ? ' is-live' : ' is-warn') + (failed ? ' is-failed' : '')}>
-          {processing ? <ChatProgress progress={answer?.progress} /> : (
-            <p className="turn-status-text" role="status">
-              <span className="turn-status-dot" aria-hidden="true" />
-              {recovery?.text}
-            </p>
-          )}
-          {recovery && question && onRetry && (!processing || !live) && (
-            <Button htmlType="button" size="small" danger={failed} disabled={busy}
-              onClick={() => onRetry(question, recovery.action, recovery.city)}>
-              {recovery.label}
-            </Button>
-          )}
-        </div>
-      )}
-
       {!question && answer && <p className="turn-label">{answerLabel}</p>}
-
-      <TaskPanel plan={answer?.taskPlan ?? question?.taskPlan} />
-      <ToolSteps steps={steps} live={processing} />
+      <TaskPanel key={plan?.executionId ?? turn.key} plan={plan} steps={steps} live={processing} />
+      <RecoveryPanel turn={turn} live={processing} busy={busy} onRetry={onRetry} />
 
       {answer?.content && (
         <div className="turn-body" ref={answerBody} tabIndex={-1} data-history-message={answer.id}
@@ -180,7 +165,7 @@ export const TurnUnit = memo(function TurnUnit({ turn, live, busy, inserted, doc
             {sources.map((source, index) => (
               <li key={source.key}
                 style={{ '--i': index, '--st': sourceStagger + 'ms' } as CSSProperties}>
-                <CitationSource source={source} id={sourceId(turn.key, index + 1)} number={index + 1} returnToAnswer={jumpToAnswer} />
+                <CitationSource source={source} id={sourceId(prefix, index + 1)} number={index + 1} returnToAnswer={jumpToAnswer} />
               </li>
             ))}
           </ul>
@@ -194,5 +179,5 @@ export const TurnUnit = memo(function TurnUnit({ turn, live, busy, inserted, doc
   prev.turn.question === next.turn.question &&
   prev.turn.answer === next.turn.answer &&
   prev.live === next.live && prev.busy === next.busy &&
-  prev.inserted === next.inserted && prev.documents === next.documents &&
+  prev.documents === next.documents &&
   prev.onRetry === next.onRetry && prev.highlightedMessage === next.highlightedMessage)

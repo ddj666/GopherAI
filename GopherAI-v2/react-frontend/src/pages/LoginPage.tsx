@@ -55,7 +55,6 @@ export function LoginPage() {
           </div>
         </div>
         <p className="form-error" role={error ? 'alert' : undefined} aria-live="polite">{error}</p>
-        {/* 06 只允许一个循环动效（发送中移动段），登录中不用转圈。 */}
         <button type="submit" disabled={submitting}>
           {submitting ? '登录中…' : '登录'}
         </button>

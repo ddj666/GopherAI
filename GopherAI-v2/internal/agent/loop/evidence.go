@@ -9,8 +9,8 @@ import (
 )
 
 type factEvidence struct {
-	text, field, subject string
-	ref                  chat.Citation
+	text, field, subject, value string
+	ref                         chat.Citation
 }
 
 func matchesSubject(subject string, ref chat.Citation, ids []uint) bool {
@@ -95,6 +95,12 @@ func (p *planning) cityEvidenceForTask(id, city, source string, target *chat.Tas
 			}
 		}
 		if source == "" || e.ref.ID != source || !planner.LocationField(e.field) {
+			continue
+		}
+		if e.field == "举办城市" && e.value != "" && strings.TrimSuffix(city, "市") != e.value {
+			continue
+		}
+		if !p.valid(e.ref) {
 			continue
 		}
 		local := e.ref

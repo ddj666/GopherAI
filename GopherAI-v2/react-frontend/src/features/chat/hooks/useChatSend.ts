@@ -5,7 +5,7 @@ import {
 import { uploadChatImage } from '../../images/api/images'
 import { apiIssue } from '../../../shared/api/client'
 import type { DocumentScopeRequest } from '../../documents/api/documents'
-import { turnMessages, type ChatMessage } from '../utils/chatMessages'
+import { validTasks, turnMessages, type ChatMessage } from '../utils/chatMessages'
 import { isDraft } from '../../sessions/useChatSessions'
 
 const storageKey = 'gopherai:pending-chat-requests'
@@ -168,7 +168,9 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
     let stoppingAttempt = false
     let settled = false
     let pollingTimer: ReturnType<typeof setTimeout> | undefined
-    const polling = new AbortController()
+    // 停止接口可能先确认终态。届时只结束本轮传输和轮询，仍由 finally 释放发送锁。
+    const delivery = new AbortController()
+    const deliverySignal = AbortSignal.any([controller.signal, delivery.signal])
     const request: ChatRequest = {
       modelType: 'auto',
       requestId,
@@ -192,7 +194,8 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
 
     function updatePlan(plan: ChatMessage['taskPlan']) {
       if (!plan || plan.schemaVersion !== 1 || plan.executionId !== request.executionId ||
-        !Array.isArray(plan.tasks) || !plan.tasks.length || settled) return false
+        !Number.isSafeInteger(plan.sequence) || !Number.isSafeInteger(plan.planVersion) || typeof plan.status !== 'string' ||
+        !validTasks(plan.tasks) || settled) return false
       const current = reply.taskPlan
       if (current && (plan.sequence <= current.sequence || plan.planVersion < current.planVersion)) return false
       reply.taskPlan = plan
@@ -236,8 +239,12 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
     function applyResult(result: ChatResult, recovered: boolean) {
       if (settled) return
       settled = result.status !== 'processing'
-      if (settled) setError(destination, '')
-      polling.abort()
+      if (settled) {
+        setError(destination, '')
+        setCanStop(false)
+        attempt.stop = undefined
+      }
+      delivery.abort()
       register(result)
       const messages = turnMessages(result, recovered)
       if (!result.replyId && reply.content && result.status !== 'completed') {
@@ -248,13 +255,13 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
     }
 
     async function pollProgress() {
-      if (!isCurrent() || polling.signal.aborted) return
+      if (!isCurrent() || deliverySignal.aborted) return
       try {
         if (!stoppingAttempt) {
           const snapshot = await getChatResult(requestId, AbortSignal.any([
-            controller.signal, polling.signal, AbortSignal.timeout(5000),
+            deliverySignal, AbortSignal.timeout(5000),
           ]))
-          if (!isCurrent() || polling.signal.aborted) return
+          if (!isCurrent() || deliverySignal.aborted) return
           if (snapshot && !stoppingAttempt &&
               (!snapshot.executionId || snapshot.executionId === request.executionId)) {
             if (snapshot.status !== 'processing') return
@@ -270,7 +277,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
       } catch {
         // Progress is optional while the send request is still awaiting its answer.
       }
-      if (isCurrent() && !polling.signal.aborted) pollingTimer = setTimeout(pollProgress, 1000)
+      if (isCurrent() && !deliverySignal.aborted) pollingTimer = setTimeout(pollProgress, 1000)
     }
 
     async function stopAttempt() {
@@ -353,11 +360,11 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
       sent = true
       setCanStop(true)
       attempt.stop = () => {
-        if (!stoppingAttempt) void stopAttempt()
+        if (!settled && !stoppingAttempt) void stopAttempt()
       }
       if (!streaming) pollingTimer = setTimeout(pollProgress, 800)
       const result = streaming
-        ? await sendStreamingChat(request, controller.signal, (event) => {
+        ? await sendStreamingChat(request, deliverySignal, (event) => {
             if (!isCurrent() || stoppingAttempt || settled) return
             if (event.type === 'start') {
               register(event.result)
@@ -381,7 +388,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
             }
             publish()
           })
-        : await sendChat(request, controller.signal)
+        : await sendChat(request, deliverySignal)
       cancelFrame()
       if (isCurrent()) applyResult(result, Boolean(previous))
       return true
@@ -394,7 +401,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
         setError(destination, fallback, image ? 'upload' : undefined)
         return Boolean(previous)
       }
-      polling.abort()
+      delivery.abort()
       const issue = apiIssue(failure)
       if (!issue) setError(destination, '网络连接中断，正在恢复回答…')
       try {
@@ -425,7 +432,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
       return true
     } finally {
       cancelFrame()
-      polling.abort()
+      delivery.abort()
       clearTimeout(pollingTimer)
       if (isCurrent()) {
         inFlight.current = null

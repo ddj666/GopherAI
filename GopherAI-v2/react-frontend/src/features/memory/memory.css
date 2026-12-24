@@ -1,0 +1,37 @@
+.chat-memory-panel {
+  display: grid;
+  gap: 16px;
+  max-block-size: 62vh;
+  overflow-y: auto;
+}
+.chat-memory-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chat-memory-list > li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.chat-memory-list > li > span {
+  margin-inline-start: 8px;
+}
+.chat-memory-list p {
+  white-space: pre-wrap;
+}
+.chat-memory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.chat-memory-form,
+.chat-memory-form > label {
+  display: grid;
+  gap: 8px;
+}
+
+.chat-memory-panel { padding: 8px; }
+.chat-memory-list p { color: var(--ink-2); margin-block: 8px; }
+.chat-memory-form .ant-select { min-width: 0; width: 100%; }

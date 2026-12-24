@@ -41,14 +41,14 @@ export function CitationSource({ source, id, number, returnToAnswer }: {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
   const request = useRef<AbortController | null>(null)
-  useEffect(() => () => request.current?.abort(), [source.documentId])
+  useEffect(() => () => request.current?.abort(), [source.documentId, source.deleted])
 
   async function toggleNearby() {
     if (nearby) {
       setNearby(null)
       return
     }
-    if (!source.documentId || source.startLine === undefined || source.endLine === undefined || loading) return
+    if (source.deleted || !source.documentId || source.startLine === undefined || source.endLine === undefined || loading) return
     const controller = new AbortController()
     request.current = controller
     setLoading(true)
@@ -88,7 +88,7 @@ export function CitationSource({ source, id, number, returnToAnswer }: {
             {loading ? '正在读取原文…' : nearby ? '收起附近内容' : '查看附近内容'}
           </button>
         )}
-        {error && <p className="turn-source-gone" role="status">原文暂不可用，仍可查看当时摘录。</p>}
+        {error && !source.deleted && <p className="turn-source-gone" role="status">原文暂不可用，仍可查看当时摘录。</p>}
         {nearby && !source.deleted && (
           <pre className="turn-source-context">{nearby.map(({ number, text, cited }) => (
             <span key={number}>

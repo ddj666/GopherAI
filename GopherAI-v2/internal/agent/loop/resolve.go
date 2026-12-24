@@ -10,9 +10,11 @@ import (
 	"strings"
 )
 
-var clockField = regexp.MustCompile(`(?:开场时间|开场时刻|活动开始时间)[：:为是 ]*([0-2]?\d[:：][0-5]\d)`)
 var feeQuestion = regexp.MustCompile(`报名费|收费|免费报名`)
 var timeQuestion = regexp.MustCompile(`开场|几点|开始时间|何时开始|和时间`)
+var checkinQuestion = regexp.MustCompile(`签到时间|签到时刻|签到是?几点|几点.{0,5}签到|何时签到|什么时候签到`)
+var metroQuestion = regexp.MustCompile(`最近的?地铁站`)
+var hostQuestion = regexp.MustCompile(`举办城市|活动城市`)
 var venueQuestion = regexp.MustCompile(`地点|场馆|在哪|哪里`)
 
 func (p *planning) valid(ref chat.Citation) bool {
@@ -56,6 +58,9 @@ func (p *planning) resolveField(r planner.Requirement, set map[string]bool) plan
 			}
 		}
 	}
+	if v, ok := planner.ResolveSchedule(r, refs, set); ok {
+		return v
+	}
 	if r.Field == "报名费用" {
 		fee := planner.ResolveFee(r, refs, set)
 		f.Text = fee.Text
@@ -78,25 +83,11 @@ func (p *planning) resolveField(r planner.Requirement, set map[string]bool) plan
 		if text == "" {
 			continue
 		}
-		value := text
-		if r.Field == "开场时间" {
-			if m := clockField.FindStringSubmatch(text); m != nil {
-				value = m[1]
-			}
-		}
-		if f.Status == planner.Confirmed {
-			if f.Value != value && r.Field == "开场时间" {
-				f.Status = planner.Conflict
-				f.Value = ""
-				f.Sources = append(f.Sources, ref)
-				return f
-			}
-			continue
-		}
 		f.Status = planner.Confirmed
 		f.Text = text
-		f.Value = value
+		f.Value = text
 		f.Sources = []chat.Citation{ref}
+		break
 	}
 	return f
 }
@@ -137,10 +128,13 @@ func (p *planning) refreshFacts() {
 		for _, field := range []struct {
 			name    string
 			pattern *regexp.Regexp
-		}{{"报名费用", feeQuestion}, {"开场时间", timeQuestion}, {"活动地点", venueQuestion}} {
+		}{{"报名费用", feeQuestion}, {"开场时间", timeQuestion}, {"活动地点", venueQuestion}, {"签到时间", checkinQuestion}, {"最近地铁站", metroQuestion}, {"举办城市", hostQuestion}} {
+			if field.name == "开场时间" && checkinQuestion.MatchString(p.question) && !strings.Contains(p.question, "开场") && !strings.Contains(p.question, "开始") {
+				continue
+			}
 			if !used[field.name] && field.pattern.MatchString(p.question) {
 				// Without explicit plan fields, compare prices within each requested venue.
-				if field.name == "报名费用" && len(names) > 1 {
+				if len(names) > 1 {
 					for _, subject := range names {
 						p.facts.put("", p.resolveField(planner.Requirement{Subject: subject, Field: field.name}, set))
 					}
@@ -171,10 +165,12 @@ func (p *planning) refreshFacts() {
 				continue
 			}
 			ref := f.Sources[0]
-			p.evidence[t.ID][raw] = factEvidence{text: f.Text, field: r.Field, subject: r.Subject, ref: ref}
+			p.evidence[t.ID][raw] = factEvidence{value: f.Value, text: f.Text, field: r.Field, subject: r.Subject, ref: ref}
 			p.observed[t.ID] += "\n" + f.Text
-			if !slices.Contains(t.SourceIDs, ref.ID) {
-				t.SourceIDs = append(t.SourceIDs, ref.ID)
+			for _, src := range f.Sources {
+				if !slices.Contains(t.SourceIDs, src.ID) {
+					t.SourceIDs = append(t.SourceIDs, src.ID)
+				}
 			}
 		}
 		if !attempted && len(p.evidence[t.ID]) == 0 {

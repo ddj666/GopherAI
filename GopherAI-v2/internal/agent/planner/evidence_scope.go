@@ -17,6 +17,35 @@ type Requirement struct {
 	Ordinal        int
 }
 
+var explicitScope = regexp.MustCompile(`第.{1,3}[份个篇]|#\d|文档\d|文件\d|\.md|\.txt|《|这份|该份|各份|每份|两份|分别从|逐份|逐个|各场|分别列出`)
+
+// Reject accidental restrictions before the plan is accepted. Never broaden
+// a submitted file constraint or silently drop a requirement during execution.
+func ValidateScheduleScope(tasks []chat.Task, q string, size int) error {
+	if !strings.Contains(q, "签到") && !strings.Contains(q, "地铁站") {
+		return nil
+	}
+	single := !explicitScope.MatchString(q) && len(ExtractSubjects(q)) == 0 && !strings.Contains(q, "对比") && !strings.Contains(q, "比较")
+	for _, t := range tasks {
+		if t.Tool != "search_document" {
+			continue
+		}
+		for _, raw := range t.RequiredFacts {
+			r, _ := ParseFactRequirement(raw)
+			if single && (r.Subject == "活动地点" || r.Subject == "活动场地" || r.Subject == "会场") && !strings.Contains(q, r.Subject) {
+				return errors.New("场地是字段而非活动名称，请删除虚构的场地主体。")
+			}
+			if size > 1 && single && r.Ordinal > 0 {
+				return errors.New("用户没有限定文件，请重新提交无文件序号的资料任务，跨全部可用资料检索。")
+			}
+			if r.Field == "活动地点" && len(t.RequiredFacts) > 1 && !venueRequest.MatchString(q) && !strings.Contains(q, "场地") && !strings.Contains(q, "哪里") {
+				return errors.New("请按用户明确询问的字段重新提交计划，不要额外要求活动地点。")
+			}
+		}
+	}
+	return nil
+}
+
 func ParseFactRequirement(s string) (Requirement, error) {
 	subject, field, scoped := strings.Cut(s, "|")
 	if !scoped {
@@ -47,7 +76,7 @@ func ValidateFactScopes(tasks []chat.Task, size int) error {
 				return ambiguous
 			}
 			if r.Subject == "活动" || r.Subject == "通知" || r.Subject == "资料" {
-				return errors.New("不能用活动、通知或资料作主体。单份通知查询举办城市请用 #1|举办城市，多个对象请用明确名称或对应文件序号。")
+				return errors.New("不能用活动、通知或资料作主体。未指定对象时仅填字段名如举办城市。逐个比较多个对象时用明确名称或对应文件序号。")
 			}
 			subjects := seen[r.Field]
 			if subjects == nil {

@@ -1,0 +1,207 @@
+.chat-document {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.document-library-dialog {
+  border: 0;
+  color: var(--ink);
+  background: var(--panel);
+  padding: 24px;
+}
+
+.document-library-dialog {
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  inline-size: min(100%, 470px);
+  max-inline-size: 100%;
+  block-size: 100%;
+  max-block-size: 100dvh;
+  margin: 0;
+  overflow-y: auto;
+}
+
+.document-library-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.document-library-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--mask);
+}
+
+.document-library-heading,
+.document-library-upload,
+.document-library-preview > div,
+.document-library-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.document-library-heading,
+.document-library-preview > div {
+  justify-content: space-between;
+}
+
+.document-library-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  text-wrap: balance;
+}
+
+.document-library-close {
+  border: 0;
+  background: transparent;
+  color: var(--ink); display: grid; place-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+}
+
+.document-library-upload {
+  flex-wrap: wrap;
+  margin-block: 1rem 0.5rem;
+}
+
+.document-library-upload span,
+.document-library-status,
+.document-library-list small {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.document-library-status:empty {
+  margin: 0;
+}
+
+.document-library-error {
+  color: var(--alert);
+}
+
+.document-library-dialog fieldset {
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin: 1rem 0;
+  padding: 8px 16px;
+}
+
+.document-library-dialog fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 2.5rem;
+  cursor: pointer;
+}
+
+.document-library-dialog input[type='radio'],
+.document-library-dialog input[type='checkbox'] {
+  accent-color: var(--volt);
+}
+
+.document-library-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.document-library-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0;
+  border-block-end: 1px solid var(--line);
+}
+
+.document-library-item {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.document-index, .document-index-failure, .document-index-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.document-index[data-state="failed"] { color: var(--alert); }
+.document-index[data-state="ready"] { color: var(--volt); }
+.document-index progress {
+  inline-size: min(6rem, 100%);
+  block-size: 0.5rem;
+  accent-color: var(--volt);
+}
+
+.document-library-link {
+  inline-size: 100%;
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  text-align: start;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.document-library-preview {
+  margin-block-start: 1rem;
+  background: var(--panel-2);
+  border-radius: var(--radius);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+.document-library-preview pre {
+  max-block-size: 14rem;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+.document-library-delete {
+  margin-block-start: 1rem;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.document-library-delete h3 {
+  margin: 0;
+}
+
+.document-library-actions {
+  justify-content: end;
+  margin-block-start: 1rem;
+}
+
+.document-library-list input { width: 18px; height: 18px; flex: none; }
+.document-library-link:hover, .document-library-close:hover { color: var(--volt); }
+.document-library-item, .document-library-preview { overflow-wrap: anywhere; }
+.document-library-heading, .document-library-preview > div { gap: 8px; }
+.document-library-dialog fieldset { min-width: 0; }
+.document-library-dialog fieldset label { min-height: 44px; }
+@media (width <= 650px) {
+  .document-library-dialog { inline-size: 100%; padding: 16px; }
+  .document-library-link { min-height: 44px; }
+}
+@keyframes library-in { from { transform: translateX(100%); } }
+@keyframes library-out { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced]) {
+    & .document-library-dialog[open] { animation: library-in var(--d-unit) var(--m-snap); }
+    & .document-library-dialog.is-closing { animation: library-out var(--d-step) var(--m-mech) forwards; pointer-events: none; }
+  }
+}

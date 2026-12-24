@@ -1,62 +1,6 @@
-/* 06「检修面板」设计令牌。
-   来源：docs/design/style-board-06-spec.html 第 1 节。
-   2026-12-06 第 1 步实施：只改令牌、主题和字体，不改布局。
-   2026-12-06 第 2 步：登录页按风格板第 8 节的登录页样张重做。 */
-:root {
-  /* 底色三档，不做渐变 */
-  --void: #0E1113;
-  --panel: #15191C;
-  --panel-2: #1C2125;
-
-  /* 描边：--line 只做装饰性分隔，--line-2 承载控件边界（≥3:1） */
-  --line: #2A3136;
-  --line-2: #667179;
-  /* 弹层遮罩：黑色透明度只在这里写，组件里不再出现颜色字面量。 */
-  --mask: rgb(0 0 0 / 45%);
-
-  /* 文字三档 */
-  --ink: #E8ECEE;
-  --ink-2: #A3ACB3;
-  --ink-3: #6E7880;
-
-  /* 强调色：荧光黄绿只做强调，不做大面积底色 */
-  --volt: #C8FF3D;
-  /* 悬停态的荧光：antd 由 colorPrimary 派生出来的 colorPrimaryHover 就是这个值，
-     写死是为了让自绘的伪按钮（上传图片）和 antd 按钮悬停时完全一致。 */
-  --volt-hover: #D9FF66;
-  --royal: #2B4BFF;
-  --royal-ink: #7C9BFF;
-  --alert: #FF3D6E;
-
-  /* 字体 */
-  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-label: 'Barlow Condensed', 'Noto Sans SC', 'PingFang SC', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
-
-  /* 圆角一律为 0 */
-  --radius: 0;
-
-  /* 动效令牌：docs/design/style-board-06-motion.html 第 2 节。
-     三条曲线、七个时长、三档错开间隔，全部由这里取。 */
-  --m-snap: cubic-bezier(0.16, 1, 0.3, 1);
-  --m-mech: cubic-bezier(0.7, 0, 0.2, 1);
-  --m-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
-  --d-press: 100ms;
-  --d-bar: 200ms;
-  --d-wipe: 280ms;
-  --d-step: 240ms;
-  --d-row: 320ms;
-  --d-unit: 360ms;
-  --d-done: 600ms;
-  --st-row: 38ms;
-  --st-seg: 45ms;
-  --st-block: 100ms;
-
-  font-family: var(--font-sans);
-  color: var(--ink);
-  background: var(--void);
-  font-synthesis: none;
-}
+@import './tokens.css';
+@import './motion.css';
+@import './antd.css';
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -90,29 +34,24 @@ input, textarea {
   background: var(--void);
 }
 
-/* 风格板 .login：面板卡片，描边 --line-2，输入框底 --void */
+
 .account-card {
   width: min(100%, 420px);
   padding: 24px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
+  border-radius: 16px;
   background: var(--panel);
   color: var(--ink);
 }
 
 .account-card h1 {
-  margin: 0 0 4px;
+  margin: 24px 0 16px;
   color: var(--ink);
   font-size: 24px;
   font-weight: 700;
   text-wrap: balance;
 }
 
-.account-note {
-  margin: 0 0 16px;
-  font-size: 13px;
-  color: var(--ink-2);
-}
+
 
 .account-form, .form-field {
   display: grid;
@@ -123,10 +62,10 @@ input, textarea {
   gap: 16px;
 }
 
-/* 风格板 .lbl：等宽小字标签 */
+
 .account-label {
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink-2);
   font-weight: 400;
 }
@@ -134,14 +73,14 @@ input, textarea {
 .account-form input, .account-form button {
   font: inherit;
   font-size: 14px;
-  min-height: 38px;
+  min-height: 44px;
   border-radius: var(--radius);
 }
 
 .account-form input {
   width: 100%;
   min-width: 0;
-  padding: 4px 11px;
+  padding: 8px 16px;
   color: var(--ink);
   background: var(--void);
   border: 1px solid var(--line-2);
@@ -151,13 +90,13 @@ input, textarea {
 .account-form input:hover { border-color: var(--volt); }
 .account-form button { cursor: pointer; border: 0; }
 .password-field { position: relative; }
-.password-field input { padding-right: 54px; }
+.password-field input { padding-right: 64px; }
 .password-field button {
   position: absolute;
   inset: 0 1px 0 auto;
   color: var(--ink-2);
   background: transparent;
-  padding: 0 10px;
+  padding: 0 16px;
 }
 
 .password-field button:hover { color: var(--volt); }
@@ -183,33 +122,14 @@ input, textarea {
   }
 }
 
-/* 06 的焦点环：所有可聚焦元素都是 2px 实线 --volt，外偏移 2px（规格第 1 节）。
-   antd 与 antd X 各自给焦点态写了 outline: none 或别的颜色，特异度最高到 0,6,0，
-   逐条压不过去；这里用 !important 统一覆盖。输入框的错误态靠描边颜色区分，
-   焦点环一律用荧光。 */
-:where(html) :focus-visible {
-  outline: 2px solid var(--volt) !important;
-  outline-offset: 2px !important;
-}
 
-/* antd 的提示气泡（Tooltip）文字色用的是 colorTextLightSolid，而 06 主题把它设成了
-   #0E1113 —— 那是给荧光底上的主按钮文字用的深色。落到近黑的气泡背景上就完全看不见，
-   键盘聚焦按钮时弹出来的说明读不出来。这里单独把气泡文字改回亮色。 */
-.ant-tooltip-inner,
-.ant-tooltip-container {
-  color: var(--ink) !important;
-}
-
-/* 系统开启「减少动态效果」时关掉全部过渡与位移动效（规格第 6 节、动效规格第 7 节）。
-   时长压到 0.01ms 而不是 0，是为了让 transitionend / animationend 仍然触发，
-   依赖这两个事件的逻辑不会卡住。 */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+:where(html) :focus-visible { outline: 2px solid var(--volt) !important; outline-offset: 2px !important; }
+button { cursor: pointer; color: inherit; background: none; border: 0; font: inherit; }
+button:disabled { cursor: not-allowed; }
+button svg { flex: none; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font: 800 24px/1 var(--font-sans); letter-spacing: -.055em; }
+.brand svg { color: var(--volt); }
+.status-mark { display: inline-block; width: 7px; height: 7px; background: currentColor; }
+.status-mark:is([data-state=pending], [data-state=ready]) { background: none; border: 1px solid currentColor; }
+.status-mark:is([data-state=blocked], [data-state=canceled]) { height: 2px; }
+:where(*) { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }

@@ -1,3 +1,4 @@
+import { AppIcon } from '../../shared/ui/AppIcon'
 import { Button } from 'antd'
 import { useEffect, useEffectEvent, useRef, useState, type Dispatch, type SetStateAction, type ChangeEvent, type FormEvent } from 'react'
 import { apiErrorMessage } from '../../shared/api/client'
@@ -154,7 +155,8 @@ export default function DocumentDialog({
   function closeWithAnimation() {
     const element = dialog.current
     if (!element) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (closing || !element.open) return
+    const reduced = document.documentElement.hasAttribute('data-reduced') || window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
       element.close()
       return
@@ -268,18 +270,22 @@ export default function DocumentDialog({
   return (
     <dialog
       id={titleId + '-panel'} ref={dialog} aria-labelledby={titleId}
+      inert={closing}
       className={closing ? 'document-library-dialog is-closing' : 'document-library-dialog'}
       onCancel={(event) => {
         // 走推回动画再关；忙碌时直接不关。
         event.preventDefault()
         closePanel()
       }}
+      onClick={event => {
+        if (event.target === event.currentTarget && event.clientX < event.currentTarget.getBoundingClientRect().left) closePanel()
+      }}
       onClose={onClose}
     >
       <div className="document-library-heading">
         <h2 id={titleId}>资料范围</h2>
         <button type="button" className="document-library-close" aria-label="关闭资料范围" autoFocus
-          disabled={busy} onClick={closePanel}>×</button>
+          disabled={busy} onClick={closePanel}><AppIcon name="close" size={20} /></button>
       </div>
 
       <div className="document-library-upload">

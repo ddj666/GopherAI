@@ -11,6 +11,23 @@ type factKey struct {
 	req    planner.Requirement
 }
 
+// Entries returns a detached copy in task and requirement order, including
+// different owners of the same field. A blank TaskID denotes a direct question.
+type FactEntry struct {
+	TaskID string
+	planner.FactEvidence
+}
+
+func (s FactSnapshot) Entries() []FactEntry {
+	out := make([]FactEntry, 0, len(s.order))
+	for _, k := range s.order {
+		f := s.fields[k]
+		f.Sources = slices.Clone(f.Sources)
+		out = append(out, FactEntry{k.taskID, f})
+	}
+	return out
+}
+
 // Immutable to callers. Only the loop writes facts, after executor workers return.
 type FactSnapshot struct {
 	fields  map[factKey]planner.FactEvidence

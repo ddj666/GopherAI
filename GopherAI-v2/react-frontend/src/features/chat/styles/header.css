@@ -1,0 +1,39 @@
+.chat-statusbar {
+  min-width: 0; display: flex; gap: 16px; align-items: center; height: var(--topbar);
+  padding-inline: var(--gutter); border-bottom: 1px solid var(--line);
+}
+.chat-statusbar-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.session-code, .chat-statusbar-meta { color: var(--ink-2); font: 12px var(--font-mono); white-space: nowrap; }
+.session-code { padding-right: 16px; border-right: 1px solid var(--line); }
+.chat-statusbar-name {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; font-size: 17px;
+}
+.chat-statusbar .ant-btn, .icon-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; width: 40px; height: 40px; flex-shrink: 0; border: none; background: none;
+  border-radius: 8px; color: var(--ink-2);
+}
+.chat-statusbar .chat-memory-button { width: auto; padding: 0 8px; }
+.icon-button:hover, .chat-statusbar .ant-btn:not(:disabled):hover { color: var(--ink); background: var(--panel-2); }
+.chat-statusbar .ant-btn:disabled { opacity: .5; }
+.chat-newer-hint { min-height: 40px; color: var(--volt); white-space: nowrap; }
+@media (width <= 860px) {
+  .chat-statusbar { gap: 0; padding-inline: 8px; }
+  .chat-statusbar-text { gap: 0; margin-left: 8px; }
+  .chat-statusbar-name { font-size: 16px; }
+  .chat-statusbar .chat-memory-button span, .session-code { display: none; }
+  .chat-statusbar .chat-memory-button { width: 40px; }
+}
+@media (width <= 520px) {
+  .chat-statusbar-meta { font-size: 10px; }
+  .chat-statusbar:has(.chat-newer-hint) .chat-statusbar-meta { display: none; }
+  .chat-newer-hint { font-size: 12px; }
+}
+
+@media (width <= 430px) {
+  .chat-statusbar:has(.chat-rename-input) :is(.chat-memory-button, .chat-sync-button, .chat-statusbar-meta, .chat-jump-latest) { display: none; }
+  .chat-statusbar:has(.chat-jump-latest) .chat-statusbar-meta { white-space: nowrap; }
+}
+@media (width <= 360px) {
+  .chat-statusbar:has(.chat-jump-latest) .chat-statusbar-meta { display: none; }
+}

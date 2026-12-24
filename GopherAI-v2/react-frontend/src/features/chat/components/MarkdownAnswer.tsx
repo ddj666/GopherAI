@@ -1,3 +1,4 @@
+import { AppIcon } from '../../../shared/ui/AppIcon'
 import { createContext, lazy, memo, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -45,7 +46,9 @@ function Copy({ text, label }: { text: string; label: string }) {
     timer.current = window.setTimeout(() => setFeedback(''), 2400)
   }
   return <span className="answer-copy"><span role="status">{feedback}</span>
-    <button type="button" onClick={copy}>{label}</button></span>
+    <button type="button" className={feedback === '已复制' ? 'is-done' : ''} onClick={copy}>
+      <AppIcon name={feedback === '已复制' ? 'check' : 'copy'} size={16} />{label}
+    </button></span>
 }
 
 const CodeBlock = memo(function CodeBlock({ text, language }: { text: string; language: string }) {

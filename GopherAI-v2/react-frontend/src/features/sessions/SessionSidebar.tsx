@@ -1,7 +1,10 @@
+import { AppIcon } from '../../shared/ui/AppIcon'
+import { BrandMark } from '../../shared/ui/BrandMark'
+import type { useReducedMotion } from '../../shared/hooks/useReducedMotion'
 import { Alert, Button } from 'antd'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { ChatSession } from './api/sessions'
-import { isDraft } from './useChatSessions'
+
 
 function sessionDate(value: string) {
   const date = new Date(value)
@@ -11,7 +14,11 @@ function sessionDate(value: string) {
 
 interface Props {
   activeId: string
-  activeName: string
+  open: boolean
+  mobile: boolean
+  pendingId: string | null
+  onCollapse: () => void
+  motion: ReturnType<typeof useReducedMotion>
   activeSession?: ChatSession
   sessions: ChatSession[]
   sessionCode: (id: string) => string
@@ -29,63 +36,61 @@ interface Props {
 }
 
 export function SessionSidebar({
-  activeId, activeName, activeSession, sessions, sessionCode, sessionError, loadingSessions,
+  activeId, open, mobile, pendingId, onCollapse, motion, activeSession, sessions, sessionCode, sessionError, loadingSessions,
   loadingMoreSessions, refreshingSessions, hasMoreSessions, loadMoreSessions, refreshSessions,
   onNew, onOpen, onSearch, onLogout,
 }: Props) {
-  // 会话列表逐行亮起：错开间隔超过 6 项就缩小，保证最后一行在 1000ms 内结束。
-  const sessionStagger = sessions.length > 1
-    ? Math.min(38, Math.floor((1000 - 320) / (sessions.length - 1)))
-    : 38
-  // 入场只放一次：类名撤掉后动画不再重放，新建会话也不会让整列重闪。
-  const [entering, setEntering] = useState(true)
-  useEffect(() => {
-    if (!entering || sessions.length === 0) return
-    const timer = window.setTimeout(() => setEntering(false), 1400)
-    return () => window.clearTimeout(timer)
-  }, [entering, sessions.length])
 
-  return (
-    <aside className="chat-sidebar" aria-label="会话列表">
-      <div className="chat-narrow-bar">
-        <select
-          className="chat-narrow-select"
-          aria-label="选择会话"
-          value={activeId}
-          onChange={(event) => onOpen(event.target.value)}
-        >
-          {isDraft(activeId) && <option value={activeId}>新聊天</option>}
-          {activeSession && !sessions.some(({ sessionId }) => sessionId === activeId) && (
-            <option value={activeId}>{activeName}</option>
-          )}
-          {sessions.map(({ sessionId, name, createdAt }) => (
-            <option key={sessionId} value={sessionId}>
-              {sessionCode(sessionId)} {sessionDate(createdAt)} {name || '未命名会话'}
-            </option>
-          ))}
-        </select>
-        <Button htmlType="button" className="chat-narrow-new" onClick={onNew}>新聊天</Button>
-        <Button htmlType="button" aria-label="搜索聊天记录" onClick={onSearch}>搜索</Button>
-        <Button htmlType="button" className="chat-narrow-logout" aria-label="退出登录"
-          onClick={onLogout}>退出</Button>
-      </div>
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [entering, setEntering] = useState(true)
+  useLayoutEffect(() => {
+    const element = dialog.current
+    if (!element) return
+    if (open && !element.open) element.showModal()
+    if (!open && element.open) element.close()
+  }, [mobile, open])
+  const ready = sessions.length > 0 && open
+  useEffect(() => {
+    if (!entering || !ready) return
+    const timer = window.setTimeout(() => setEntering(false), 1000)
+    return () => window.clearTimeout(timer)
+  }, [entering, ready])
+  const rows = activeSession && !sessions.some(row => row.sessionId === activeId)
+    ? [activeSession, ...sessions] : sessions
+  const stagger = Math.min(38, Math.floor(680 / Math.max(1, rows.length - 1)))
+
+  function navigate(action: () => void) {
+    if (mobile) onCollapse()
+    action()
+  }
+
+  const content = (
+    <aside aria-label="会话列表" className="chat-sidebar" inert={!open}>
       <div className="chat-brand">
-        <span className="chat-brand-name">GOPHERAI</span>
+        <BrandMark />
+        <button className="icon-button" aria-label={mobile ? '关闭会话列表' : '收起侧栏'} onClick={onCollapse}>
+          <AppIcon name={mobile ? 'close' : 'menu'} />
+        </button>
       </div>
-      <Button htmlType="button" className="chat-new-session" onClick={onNew}>新聊天</Button>
-      <Button htmlType="button" className="chat-search-entry" onClick={onSearch}>搜索聊天记录</Button>
+      <button className="chat-new-session" onClick={() => navigate(onNew)}>
+        <AppIcon name="add" />新建对话
+      </button>
+      <button className="chat-search-entry" aria-label="搜索聊天记录" onClick={() => navigate(onSearch)}>
+        <AppIcon name="search" />搜索对话<kbd>Ctrl K</kbd>
+      </button>
+      <div className="chat-section">最近会话<span>{!hasMoreSessions && !loadingSessions && !sessionError ? sessions.length : ''}</span></div>
       {sessionError && <Alert type="error" title={sessionError} />}
       {loadingSessions && <p className="chat-empty" role="status">正在加载会话…</p>}
       <ul aria-label="会话" className={entering ? 'chat-session-list is-entering' : 'chat-session-list'}>
-        {sessions.map(({ sessionId, name, createdAt }, index) => (
-          <li key={sessionId}>
+        {rows.map(({ sessionId, name, createdAt }, index) => (
+          <li key={sessionId} style={{ '--delay': index * stagger + 'ms' } as CSSProperties}>
             <button type="button" className="chat-session-row" aria-current={sessionId === activeId || undefined}
-              onClick={() => onOpen(sessionId)}>
-              <span className="chat-session-item"
-                style={{ '--i': index, '--st': sessionStagger + 'ms' } as CSSProperties}>
-                <span className="chat-session-number">{sessionCode(sessionId)} {sessionDate(createdAt)}</span>
-                <span className="chat-session-name" title={name || '未命名会话'}>{name || '未命名会话'}</span>
+              onClick={() => navigate(() => onOpen(sessionId))}>
+              <span className="chat-session-number">
+                {sessionCode(sessionId)}
+                {pendingId === sessionId ? <strong>执行中</strong> : <time>{sessionDate(createdAt)}</time>}
               </span>
+              <span className="chat-session-name" title={name || '未命名会话'}>{name || '未命名会话'}</span>
             </button>
           </li>
         ))}
@@ -102,12 +107,24 @@ export function SessionSidebar({
           </Button>
         </div>
       )}
-      {!loadingSessions && !sessionError && sessions.length === 0 && (
+      {!loadingSessions && !sessionError && rows.length === 0 && (
         <p className="chat-empty">暂无已保存的会话</p>
       )}
+
       <div className="chat-sidebar-footer">
-        <Button htmlType="button" onClick={onLogout}>退出登录</Button>
+        <button onClick={() => navigate(onLogout)}><AppIcon name="exit" />退出登录</button>
+        <button aria-label="减少动效" aria-pressed={motion.reduced} disabled={motion.system}
+          title={motion.system ? '已跟随系统减少动效' : '减少动效'} onClick={motion.toggle}>
+          <AppIcon name="motion" />减少动效
+        </button>
       </div>
     </aside>
   )
+  return mobile ? (
+    <dialog className="session-drawer" ref={dialog} aria-label="会话导航"
+      onCancel={event => { event.preventDefault(); onCollapse() }}
+      onClick={event => { if (event.target === event.currentTarget) onCollapse() }}>
+      {content}
+    </dialog>
+  ) : content
 }

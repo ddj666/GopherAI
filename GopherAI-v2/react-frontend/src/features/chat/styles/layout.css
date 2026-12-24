@@ -1,0 +1,59 @@
+.chat-page {
+  --side-w: 264px;
+  --topbar: 72px;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--void);
+}
+.chat-main {
+  container-type: inline-size;
+  display: grid;
+  grid-column: 2;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+}
+.chat-transcript-stack { min-height: 0; position: relative; display: flex; flex-direction: column; }
+.chat-transcript {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  padding: var(--gutter) 0 0;
+  scrollbar-gutter: stable both-edges;
+}
+.chat-transcript-content, .chat-composer, .chat-search-window-actions {
+  width: min(var(--reading-width), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  min-width: 0;
+}
+.chat-transcript-content {
+  /* 使用主区宽度，避免两侧的系统滚动条挤偏正文。 */
+  width: min(var(--reading-width), 100cqw - 2 * var(--gutter));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100%;
+  padding: 16px 0 var(--gutter);
+}
+.chat-history-pagination { display: grid; justify-items: center; gap: 8px; }
+.chat-transcript .chat-bubbles, .chat-bubbles .chat-bubbles-scroll { max-height: none; }
+.chat-bubbles .chat-bubbles-scroll { overflow: visible; }
+.chat-empty, .chat-progress { margin: 0; color: var(--ink-2); font-size: 14px; }
+.chat-empty-main { display: grid; justify-items: center; text-align: center; gap: 16px; margin: auto; }
+.chat-empty-title { margin: 0; font-size: clamp(24px, 3vw, 36px); letter-spacing: -.04em; }
+.chat-page.is-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+@media (width <= 1150px) { .chat-page { --side-w: 232px; --topbar: 60px; } }
+@media (height < 810px) { .chat-page { --topbar: 60px; } }
+@media (width <= 860px) { .chat-page { grid-template-columns: 0 minmax(0, 1fr); } }
+@media (width <= 650px) {
+  .chat-page { --topbar: 56px; }
+  .chat-transcript-content { gap: 16px; padding-top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced]) .chat-empty-main { animation: rise var(--d-step) var(--m-snap); }
+}

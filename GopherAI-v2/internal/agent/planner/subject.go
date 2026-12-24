@@ -53,7 +53,7 @@ var composite = regexp.MustCompile(`^([一-龥]{2,8}?)(?:分会场|场|站)([一
 
 func ordinaryColumn(title string) bool {
 	switch title {
-	case "", "报名信息", "报名费用", "报名费", "收费标准", "活动时间", "活动地点", "交通安排", "参加条件", "注意事项", "餐饮安排", "报名须知", "费用说明", "报名方式", "报名时间":
+	case "", "报名信息", "报名费用", "报名费", "收费标准", "活动时间", "活动地点", "交通安排", "参加条件", "注意事项", "餐饮安排", "报名须知", "费用说明", "报名方式", "报名时间", "签到时间", "开场时间", "最近地铁站":
 		return true
 	}
 	return false
@@ -184,9 +184,10 @@ func LocalFacts(ref chat.Citation, set map[string]bool) []LocalFact {
 	return out
 }
 
+var transportName = regexp.MustCompile(`(?:地铁|公交|火车|汽车|高铁|客运|车)(?:站.*)?$|哪一$`)
 var session = regexp.MustCompile(`([一-龥]{2,6}?)(?:分会场|场|站)(?:的|活动|报名|地点|开场|费用|$)`)
 var pair = regexp.MustCompile(`([一-龥]{2,5})[和与、]([一-龥]{2,5})两场`)
-var boundary = regexp.MustCompile(`(?:请|帮我|查询|查一下|查|问|关于|比较|对比|以及|同时|分别|[与和、，。；！？ ])+`)
+var boundary = regexp.MustCompile(`(?:请|帮我|核对|确认|查询|查一下|查|问|关于|比较|对比|以及|同时|分别|[与和、，。；！？ ])+`)
 
 func ExtractSubjects(q string) []string {
 	var names []string
@@ -215,7 +216,9 @@ func ExtractSubjects(q string) []string {
 	}
 	for _, part := range boundary.Split(q, -1) {
 		if m := session.FindStringSubmatch(part); m != nil {
-			add(m[1])
+			if !transportName.MatchString(m[1]) {
+				add(m[1])
+			}
 		}
 	}
 	return names

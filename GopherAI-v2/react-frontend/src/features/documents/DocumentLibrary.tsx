@@ -1,3 +1,4 @@
+import { AppIcon } from '../../shared/ui/AppIcon'
 import { Button } from 'antd'
 import { lazy, Suspense, useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { getDocumentScope, type DocumentScope } from './api/documents'
@@ -41,9 +42,9 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
 
   return (
     <div className="chat-document">
-      <Button ref={trigger} htmlType="button" aria-haspopup="dialog" aria-controls={titleId + '-panel'}
+      <Button type="text" ref={trigger} title={label} aria-label={label} htmlType="button" aria-haspopup="dialog" aria-controls={titleId + '-panel'}
         onClick={() => { initial.current?.abort(); setOpen(true) }}>
-        {label}
+        <AppIcon name="folder" /><span className="scope-label">{known && scope.mode === 'selected' && !count ? '重选资料' : label}</span><AppIcon name="down" size={14} />
       </Button>
       {open && (
         <Suspense fallback={<span role="status">正在加载资料…</span>}>

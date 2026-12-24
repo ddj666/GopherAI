@@ -31,8 +31,8 @@ export function ChatToolbar({
       <ChatImagePicker trigger={imageTrigger} key={'image:' + activeId} file={image} disabled={busy}
         onChange={onImageChange} />
       <label className="chat-streaming" htmlFor="chat-streaming">
-        <Switch id="chat-streaming" checked={streaming} onChange={onStreamingChange} />
-        流式输出
+        <Switch id="chat-streaming" aria-label="流式输出" checked={streaming} onChange={onStreamingChange} />
+        <span>流式输出</span>
       </label>
     </div>
   )

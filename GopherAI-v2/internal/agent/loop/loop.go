@@ -104,6 +104,7 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 	work, cancel := workContext(ctx, settings.FinalReserveSeconds)
 	defer cancel()
 	timedOut := false
+	kindWasPlan := false
 	firstDefs := registry.Definitions()
 	firstModel := withTools
 	firstChoice := schema.ToolChoiceAllowed
@@ -126,6 +127,9 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 	}
 	if plan.enabled {
 		system += "\n工具顺序规则优先于上述首查建议。用户明确要求制定计划，或涉及跨工具依赖、三项以上独立查询、多对象多属性对比时，第一轮优先单独调用 submit_plan，不用正文模拟计划。一次检索就能解决的普通问题直接查。" + planHint + documentOrder(plan.documents)
+		if checkinQuestion.MatchString(req.Question) || metroQuestion.MatchString(req.Question) {
+			system += "\n第一步单独提交计划。收到登记成功后下一步立即检索。日程核对按用户实际问到的字段列任务。未指明对象时，requiredFacts 仅写字段名，例如 [\"签到时间\"]，严禁添加「活动|」或「#1|」等前缀。举办城市、最近地铁站等同理，不增加未问的场馆。接受计划之后再跨资料 coverage 检索。"
+		}
 		if plan.comparison() {
 			system += "\n当前是多对象比较，不可用无主体的资料字段。只把用户明确询问的字段放进同一对象的 requiredFacts，禁止增加其他字段。查漏时只查缺项。多个字段可能超出单次检索的段落上限，优先按字段组合查所有对象，query 只写字段名。针对尚缺的同类字段用一次 coverage 同时补查各方，避免按城市拆散请求耗尽次数。"
 		}
@@ -197,8 +201,21 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 		}
 		decisionCtx := work
 		canPlan := plan.enabled && (plan.current != nil || engine.Used+engine.History == 0) && plan.failures < 2 && choice != schema.ToolChoiceForced
+		if !canPlan && plan.current == nil && plan.failures >= 2 {
+			messages[0] = schema.SystemMessage(instructions(registry) + plan.hint())
+		}
 		if canPlan {
 			defs = planTools(defs, plan.current != nil)
+			if kindWasPlan && plan.scheduleLookupOnly() {
+				for _, d := range defs {
+					if d.Name == "search_document" {
+						defs = []*schema.ToolInfo{d}
+						choice = schema.ToolChoiceForced
+						canPlan = false
+						break
+					}
+				}
+			}
 			var err error
 			decisionModel, err = withTools.WithTools(defs)
 			if err != nil {
@@ -262,8 +279,12 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 			requests[i] = executor.Request{ID: call.ID, Name: call.Function.Name, Arguments: call.Function.Arguments}
 			if call.Function.Name == planName {
 				result := toolResult{Status: "invalid", Message: "计划必须单独提交。"}
-				if canPlan && len(requests) == 1 {
+				if !canPlan {
+					result.Message = "当前不能提交计划，请直接使用已提供的业务工具。"
+				} else if len(requests) == 1 {
 					result = plan.submit(ctx, req, engine, call.Function.Arguments, &rounds)
+				} else {
+					plan.failures++
 				}
 				log.Printf("planning request=%s submitted=true status=%s", requestID, result.Status)
 				requests[i].Control = &result
@@ -286,6 +307,8 @@ func Run(ctx context.Context, withTools model.ToolCallingChatModel, req Request,
 		if err != nil {
 			return Result{}, err
 		}
+		plan.workExpired = batch.TimedOut
+		kindWasPlan = kind == "plan" && requests[0].Control.Status == "ok"
 		newEvidence := plan.observeBatch(batch.Items)
 		for i, item := range batch.Items {
 			call := decision.ToolCalls[i]

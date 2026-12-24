@@ -20,6 +20,7 @@ export interface ToolStep {
 export interface TaskPlan {
   schemaVersion: number
   executionId: string
+  goal?: string
   sequence: number
   planVersion: number
   status: string
@@ -27,6 +28,9 @@ export interface TaskPlan {
     id: string
     name: string
     status: string
+    tool?: string
+    dependsOn?: string[]
+    durationMs?: number
     sourceIds?: string[]
     attempts?: number
   }[]

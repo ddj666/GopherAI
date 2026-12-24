@@ -1,6 +1,6 @@
 import { Bubble } from '@ant-design/x'
 import { Alert, Button } from 'antd'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { groupTurns, type ChatMessage } from '../utils/chatMessages'
 import type { useChat } from '../hooks/useChat'
 import type { useHistoryScroll } from '../hooks/useHistoryScroll'
@@ -27,29 +27,6 @@ export function MessageList({
   const retry = useRef(onRetry)
   useLayoutEffect(() => { retry.current = onRetry }, [onRetry])
   const handleRetry = useCallback<RecoveryHandler>((...args) => retry.current(...args), [])
-  // 更早消息插入：翻页时记下当时的轮子，翻完再对比出新插入的轮。
-  // 记录按会话分开：翻页期间切了会话就不能把别的会话的轮标成插入。
-  const [inserted, setInserted] = useState<{ sessionId: string; keys: Set<string> }>()
-  const baselineTurns = useRef<{ sessionId: string; keys: Set<string> }>({ sessionId: '', keys: new Set() })
-  const lastPrepend = useRef(0)
-
-  function loadOlderMessages() {
-    baselineTurns.current = { sessionId: activeId, keys: new Set(turns.map((turn) => turn.key)) }
-    onLoadOlder(historyScroll.captureBeforePrepend)
-  }
-
-  useEffect(() => {
-    const sessionId = activeId
-    const version = history?.prependVersion
-    if (version === undefined) return
-    if (lastPrepend.current >= version) return
-    lastPrepend.current = version
-    // 翻页期间切走了会话：这次插入不标，等用户切回来时也不重放。
-    if (baselineTurns.current.sessionId !== sessionId) return
-    const added = turns.filter((turn) => !baselineTurns.current.keys.has(turn.key)).map((turn) => turn.key)
-    baselineTurns.current = { sessionId, keys: new Set(turns.map((turn) => turn.key)) }
-    if (added.length) setInserted({ sessionId, keys: new Set(added) })
-  }, [history?.prependVersion, activeId, turns])
 
   return (
     <section style={hidden ? { visibility: 'hidden' } : undefined} inert={Boolean(hidden)}
@@ -68,16 +45,17 @@ export function MessageList({
           <div className="chat-history-pagination">
             <Button htmlType="button" aria-busy={history.loadingOlder}
               disabled={history.loadingOlder || history.loading}
-              onClick={loadOlderMessages}>
+              onClick={() => onLoadOlder(historyScroll.captureBeforePrepend)}>
               {history.loadingOlder ? '加载中…' : '加载更早消息'}
             </Button>
             {history.olderError && <p className="chat-empty" aria-live="polite">{history.olderError}</p>}
           </div>
         )}
-        {!history?.loading && messages.length === 0 && (
+        {!history?.loading && !history?.error && messages.length === 0 && (
           <div className="chat-empty-main">
-            <h2 className="chat-empty-title">从一句话开始</h2>
-            <p className="chat-empty">也可以先选择资料，或上传一张图片。</p>
+            <span className="start-symbol" aria-hidden="true"><i /><i /><i /></span>
+            <h2 className="chat-empty-title">有什么想聊的？</h2>
+            <p className="chat-empty">直接提问，或添加资料和图片。</p>
           </div>
         )}
         {turns.length > 0 && (
@@ -95,7 +73,6 @@ export function MessageList({
                   turn={turn}
                   live={live}
                   busy={busy}
-                  inserted={inserted?.sessionId === activeId && inserted.keys.has(turn.key)}
                   documents={documents}
                   onRetry={handleRetry}
                 />
