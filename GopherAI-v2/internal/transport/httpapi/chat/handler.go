@@ -75,6 +75,7 @@ func (h *Handler) sendAuto(c *gin.Context, streaming bool) {
 	var step func(model.ToolStep) error
 	var progress func(chatapp.Progress) error
 	started := false
+	deltaCount := 0
 	if streaming {
 		start = func(result chatapp.AutoResult) error {
 			c.Header("Content-Type", "text/event-stream")
@@ -84,7 +85,8 @@ func (h *Handler) sendAuto(c *gin.Context, streaming bool) {
 			return writeAutoEvent(c, "start", result)
 		}
 		delta = func(text string) error {
-			err := writeAutoEvent(c, "delta", gin.H{"content": text})
+			deltaCount++
+			err := writeAutoEvent(c, "delta", gin.H{"content": text, "sequence": deltaCount})
 			if err == nil && strings.TrimSpace(text) != "" {
 				meter.FirstText()
 			}
@@ -112,5 +114,5 @@ func (h *Handler) sendAuto(c *gin.Context, streaming bool) {
 	if !started && status == model.ChatCompleted && strings.TrimSpace(result.Content) != "" {
 		meter.FirstText()
 	}
-	writeResult(c, started, result)
+	writeResult(c, started, result, deltaCount)
 }

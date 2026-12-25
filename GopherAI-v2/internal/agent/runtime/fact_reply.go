@@ -3,6 +3,7 @@ package runtime
 import (
 	"GopherAI/internal/agent/loop"
 	"GopherAI/internal/agent/planner"
+	"GopherAI/internal/domain/document"
 	"GopherAI/internal/tools/weather"
 	"regexp"
 	"strings"
@@ -19,7 +20,8 @@ var protectedClaim = regexp.MustCompile(`(?i)举办城市|活动城市|举办地
 // (e.g. directions, other fields, or advice) still get a generation pass.
 var scheduleWords = regexp.MustCompile(`请|先|制定|任务|计划|分别|核对|根据|资料|文档|活动|会议|通知|举办城市|城市|签到|开场|最近|地铁站|时间|何时|几点|哪个|哪一站|哪里|什么|多少|现在|当前|实时|天气|如何|怎样|怎么样|情况|的|再|查|询|告诉我|及|与|和|并|是|了|[、，,。.？?\s]`)
 
-func scheduleAnswer(q string, facts loop.FactSnapshot) scheduleReply {
+func scheduleAnswer(q string, facts loop.FactSnapshot, scope []uint) scheduleReply {
+	comparePair := len(scope) == 2 && scope[0] != scope[1] && strings.Contains(q, "两份") && document.AsksForComparison(q)
 	var answer scheduleReply
 	var focused bool
 	seen := map[planner.Requirement]bool{}
@@ -48,6 +50,20 @@ func scheduleAnswer(q string, facts loop.FactSnapshot) scheduleReply {
 		switch item.Status {
 		case planner.Confirmed:
 			line = label + "为" + item.Value
+			// Only the same resolved field from both authorized files proves agreement.
+			if comparePair && r.Ordinal == 0 {
+				var first, second bool
+				for _, src := range item.Sources {
+					first = first || src.DocumentID == scope[0]
+					second = second || src.DocumentID == scope[1]
+				}
+				if first && second {
+					line = label + "一致，均为" + item.Value
+				} else {
+					line += cite.String() + "，无法确认两份资料是否一致"
+					cite.Reset()
+				}
+			}
 		case planner.Conflict:
 			line = label + "存在冲突，无法确认"
 		case planner.Withdrawn:

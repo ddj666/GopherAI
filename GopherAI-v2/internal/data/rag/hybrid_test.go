@@ -88,3 +88,23 @@ func TestFuse(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestCompareHybridSources(t *testing.T) {
+	docs := lexicalDocs(2, 1)
+	s := docs[0].Sections[0]
+	docs[1].Sections[0].Text = s.Text
+	f := &fixture{rev: retrieval.Revision{DocumentID: 1, Generation: 3}}
+	f.hit = retrieval.Candidate{Revision: f.rev, VectorRank: 1, Section: retrieval.Section{
+		ID: s.ID, Position: s.Position, ContentHash: retrieval.Hash(retrieval.Input(docs[0].Document.FileName, s.Heading, s.Text)),
+	}}
+	r := Retriever{Index: f, Model: f, Vectors: f, Limits: retrieval.LexicalLimits{PerFile: 8, TopK: 20}}
+	for _, tc := range []struct {
+		strategy Strategy
+		want     int
+	}{{Coverage, 1}, {Coverage.ForComparison(), 2}, {Relevance, 1}, {Relevance.ForComparison(), 2}} {
+		x, err := r.Retrieve(t.Context(), 9, docs, "窗口", tc.strategy)
+		if err != nil || len(x.Matches) != tc.want || x.Timing.Degraded {
+			t.Fatalf("%s: got %d sources, want %d, err %v", tc.strategy, len(x.Matches), tc.want, err)
+		}
+	}
+}

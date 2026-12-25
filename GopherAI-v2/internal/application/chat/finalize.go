@@ -22,7 +22,7 @@ func (service *Service) finalizeTurn(ctx context.Context, generation *Generation
 			failed.Message = budget.ErrLimit.Error()
 		}
 		if hasImage && errors.Is(cause, os.ErrNotExist) {
-			failed.Message = "找不到这张图片，请重新上传后发送。"
+			failed.Message = chat.ErrImageNotFound.Error()
 		}
 		if !errors.Is(cause, ErrStopped) {
 			log.Printf("auto chat request=%s generation failed: %v", turn.RequestID, cause)
@@ -87,6 +87,7 @@ func (service *Service) finalizeTurn(ctx context.Context, generation *Generation
 		return false
 	}
 	result.Status, result.Content, result.Error = outcome.Status, outcome.Content, outcome.Message
+	result.ErrorCode = chat.StoredFailureCode(outcome.Message)
 	if outcome.Status != chat.Failed {
 		result.SessionTitle, result.SessionUpdatedAt = conversation.Title, conversation.UpdatedAt
 		result.ReplyID, result.Citations = turn.ReplyID, turn.Citations

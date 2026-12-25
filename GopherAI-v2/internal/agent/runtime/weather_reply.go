@@ -21,12 +21,24 @@ func weatherLines(steps []chat.ToolStep, refs *citation.Registry) []string {
 			continue
 		}
 		if step.Status != "ok" {
-			switch step.Output {
-			case "工具调用超时。":
+			code := step.ErrorCode
+			if code == "" {
+				// Older saved steps carried only the display text.
+				switch step.Output {
+				case "工具调用超时。":
+					code = "timeout"
+				case "工具阶段时间不足，未能开始查询。":
+					code = "not_started"
+				case "暂时查不到该城市的实时天气。":
+					code = "unavailable"
+				}
+			}
+			switch code {
+			case "timeout":
 				lines = append(lines, step.Input+"天气查询超时，暂时无法确认。")
-			case "工具阶段时间不足，未能开始查询。":
+			case "not_started":
 				lines = append(lines, step.Input+"天气未能在时限内开始查询，暂时无法确认。")
-			case "暂时查不到该城市的实时天气。":
+			case "unavailable":
 				lines = append(lines, "暂时查不到"+step.Input+"的实时天气，请稍后重试。")
 			}
 			continue

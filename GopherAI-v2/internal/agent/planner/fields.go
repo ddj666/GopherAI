@@ -68,6 +68,9 @@ func MatchFactField(label, text string) bool {
 		if !ok {
 			continue
 		}
+		if field == "活动地点" && name == "地点" && strings.HasSuffix(before, "签到") {
+			continue
+		}
 		if (field == "举办城市" || field == "活动地点") && (strings.HasSuffix(before, "出发") || strings.HasSuffix(before, "集合") || strings.HasSuffix(before, "始发")) {
 			continue
 		}

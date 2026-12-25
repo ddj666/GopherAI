@@ -9,13 +9,20 @@ type ChatStreamEvent =
 export type ChatStreamHandler = (event: ChatStreamEvent) => void
 
 export async function readChatStream(
-  body: ReadableStream<Uint8Array>, requestId: string, onEvent: ChatStreamHandler,
+  body: ReadableStream<Uint8Array>, requestId: string, onEvent: ChatStreamHandler, expectedExecutionId?: string,
 ): Promise<ChatResult> {
   const reader = body.getReader()
   const decoder = new TextDecoder()
   const chunks: string[] = []
   let buffer = ''
   let start: ChatResult | undefined
+  let numbered: boolean | undefined
+  let incomplete = false
+
+  function sameExecution(result: Pick<ChatResult, 'sessionId' | 'requestId' | 'executionId'>) {
+    return start && result.requestId === requestId && result.sessionId === start.sessionId &&
+      result.executionId === start.executionId
+  }
 
   function consume(frame: string): ChatResult | undefined {
     const lines = frame.split(/\r?\n/)
@@ -27,14 +34,24 @@ export async function readChatStream(
     switch (event) {
       case 'start': {
         const result = JSON.parse(data) as ChatResult
-        if (result.requestId !== requestId || !result.sessionId) throw new Error('收到的会话编号有误')
+        if (start || result.requestId !== requestId || !result.sessionId ||
+            (expectedExecutionId && result.executionId !== expectedExecutionId)) {
+          throw new Error('收到的回复执行编号有误')
+        }
         start = result
         onEvent({ type: 'start', result })
         return
       }
       case 'delta': {
-        const { content } = JSON.parse(data) as { content: string }
+        const { content, sequence } = JSON.parse(data) as { content: string; sequence?: number }
         if (!start || typeof content !== 'string') throw new Error('收到的回复片段有误')
+        // Wait for the committed result before recovering. Canceling the reader here
+        // would also cancel a server request that is still generating.
+        numbered ??= sequence !== undefined
+        if (incomplete || numbered !== (sequence !== undefined) || (numbered && sequence !== chunks.length + 1)) {
+          incomplete = true
+          return
+        }
         chunks.push(content)
         onEvent({ type: 'delta', content })
         return
@@ -61,20 +78,28 @@ export async function readChatStream(
         return
       }
       case 'done': {
-        const result = JSON.parse(data) as Pick<ChatResult, 'requestId' | 'sessionId' | 'sessionTitle' | 'sessionUpdatedAt' | 'replyId' | 'sources' | 'citations' | 'steps' | 'taskPlan' | 'executionId'>
-        if (!start || result.requestId !== requestId || result.sessionId !== start.sessionId || !result.replyId) {
+        const result = JSON.parse(data) as Pick<ChatResult, 'requestId' | 'sessionId' | 'sessionTitle' | 'sessionUpdatedAt' | 'replyId' | 'sources' | 'citations' | 'steps' | 'taskPlan' | 'executionId'> & {
+          deltaCount?: number; contentBytes?: number
+        }
+        if (!start || !sameExecution(result) || !result.replyId) {
           throw new Error('回复的保存状态待确认')
         }
-        return { ...start, ...result, status: 'completed', Information: chunks.join('') }
+        const content = chunks.join('')
+        const checked = numbered || result.deltaCount !== undefined || result.contentBytes !== undefined
+        if (incomplete || (checked && (numbered === false || result.deltaCount !== chunks.length ||
+            result.contentBytes !== new TextEncoder().encode(content).length))) {
+          throw new Error('回复内容不完整，请检查发送结果')
+        }
+        return { ...start, ...result, status: 'completed', Information: content }
       }
       case 'stopped': {
         const result = JSON.parse(data) as ChatResult
-        if (result.requestId !== requestId || result.status !== 'stopped') throw new Error('停止状态待确认')
+        if (!sameExecution(result) || result.status !== 'stopped') throw new Error('停止状态待确认')
         return result
       }
       case 'error': {
         const result = JSON.parse(data) as ChatResult
-        if (result.requestId !== requestId || result.status !== 'failed') throw new Error('回复状态待确认')
+        if (!sameExecution(result) || result.status !== 'failed') throw new Error('回复状态待确认')
         return result
       }
     }

@@ -244,17 +244,19 @@ func (r Retriever) retrieve(ctx context.Context, owner int64, docs []Snapshot, q
 	}
 	m.Vectors = len(result.Vector)
 	started := time.Now()
-	seen := map[string]bool{}
+	seen := map[passageKey]bool{}
 	for _, h := range fuse(result.Lexical, result.Vector) {
 		s, ok := resolve(byID[h.DocumentID], h)
 		if !ok {
 			continue
 		}
-		body := normalizeSearch(passageBody(s.Text, s.Heading))
-		if !r.Rerank && seen[body] {
-			continue
+		if !r.Rerank {
+			key := strategy.fingerprint(h.DocumentID, s)
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
 		}
-		seen[body] = true
 		result.Ranked = append(result.Ranked, h)
 		if len(result.Ranked) == 12 {
 			break

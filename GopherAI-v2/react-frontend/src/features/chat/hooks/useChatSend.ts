@@ -412,7 +412,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
         setError(destination, '')
         if (saved) {
           applyResult(saved.status === 'failed' && request.imageId && issue?.kind === 'image'
-            ? { ...saved, message: issue.text } : saved, true)
+            ? { ...saved, errorCode: 'image_missing', message: issue.text } : saved, true)
           return true
         }
         rememberRequest(requestId, false)

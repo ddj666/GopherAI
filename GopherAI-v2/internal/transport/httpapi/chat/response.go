@@ -8,7 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func writeResult(c *gin.Context, started bool, result chatapp.AutoResult) {
+func writeResult(c *gin.Context, started bool, result chatapp.AutoResult, deltaCount int) {
 	if started {
 		if result.Status == model.ChatStopped {
 			_ = writeAutoEvent(c, "stopped", result)
@@ -18,7 +18,8 @@ func writeResult(c *gin.Context, started bool, result chatapp.AutoResult) {
 			_ = writeAutoEvent(c, "done", gin.H{
 				"sessionId": result.SessionID, "sessionTitle": result.SessionTitle, "requestId": result.RequestID,
 				"sessionUpdatedAt": result.SessionUpdatedAt,
-				"replyId":          result.ReplyID, "sources": result.Sources, "citations": result.Citations,
+				"deltaCount":       deltaCount, "contentBytes": len(result.Content),
+				"replyId": result.ReplyID, "sources": result.Sources, "citations": result.Citations,
 				"steps": result.Steps, "taskPlan": result.TaskPlan, "executionId": result.ExecutionID,
 			})
 		}

@@ -4,6 +4,7 @@ import (
 	"GopherAI/common/metrics"
 	"GopherAI/config"
 	"GopherAI/internal/agent/tool"
+	documentpolicy "GopherAI/internal/domain/document"
 	"context"
 	"fmt"
 	"strconv"
@@ -33,6 +34,7 @@ func (d *Search) Prefer(ctx context.Context, question string) bool {
 
 // 每次发送只暴露本轮可用的搜索。显式询问空范围时保留上传或重选提示。
 func (d *Search) Entry(question string) tool.Entry {
+	d.compareFiles = documentpolicy.AsksForComparison(question)
 	// 单项有无核对允许一次全范围换词，比较、复合提问保留定向补查。
 	d.singleCheck = (strings.Contains(question, "文档有没有") || strings.Contains(question, "资料有没有")) &&
 		!strings.ContainsAny(strings.TrimRight(question, "？?。"), "和与及或并、，,；;？?") && !strings.Contains(question, "分别") && !strings.Contains(question, "对比")

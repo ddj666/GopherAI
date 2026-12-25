@@ -1,6 +1,8 @@
 # GopherAI 项目入口
 
-2026-12-24 固定稳定版 v2.3.0。按[前端验收](docs/design/frontend-v23-acceptance.md#交付判定)和[智能体证据专项](docs/agent-consistency-acceptance.md)核对。React 目录执行 `node --test tests/taskGraph.test.mts`、lint、生产构建。V2 目录执行 `go test -count=1 -run ^TestV230 ./internal/agent/... ./internal/domain/location`。默认开关不变，真实规划需在隔离环境启用。
+2026-12-25 发布稳定版 v2.3.1。对照[真实模型专项](docs/acceptance.md#v231-真实模型专项)和[部署说明](docs/implementation-plan.md#v231-聊天补丁)。复测聊天交付时在 React 目录执行 `node --test tests/*.mts`、lint 和构建。在 V2 执行 `go test -count=1 ./internal/agent/loop ./internal/agent/planner ./internal/agent/runtime ./internal/tools/document ./internal/data/rag ./internal/transport/httpapi/chat ./internal/application/chat`。核对持久化另用独立 MySQL 和 Qdrant。默认开关、数据库结构和索引版本不变。
+
+2026-12-24 v2.3.0 界面及智能体基线。按[前端验收](docs/design/frontend-v23-acceptance.md#交付判定)和[智能体证据专项](docs/agent-consistency-acceptance.md)核对。React 目录执行 `node --test tests/taskGraph.test.mts`、lint、生产构建。V2 目录执行 `go test -count=1 -run ^TestV230 ./internal/agent/... ./internal/domain/location`。默认开关不变，真实规划需在隔离环境启用。
 
 2026-12-21 修正复合标题和复数地点指代，累计 118 项专项，保留 v2.2.7 回退基线。见[版本记录](CHANGELOG.md)、[部署与回退](docs/implementation-plan.md)、[智能体验收](docs/agent-acceptance.md#v227-复合标题与天气指代)和[复杂任务样本](docs/agent-evaluation.md)。从 V2 执行 `go test -count=1 -run '^TestV22[1-7]' ./internal/data/rag ./internal/domain/location ./internal/agent/... ./internal/tools/...`。运行时由 internal/agent/loop 管理决策，planner 校验计划与字段，Loop 在并行调用结束后统一合并本轮证据，Runtime 读取请求级快照，task 管理依赖，executor 执行工具，internal/llm 管理模型调用。默认关键词检索、开启预算，其余五个开关按 [README](README.md) 启用。
 

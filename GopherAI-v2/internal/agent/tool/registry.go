@@ -102,6 +102,7 @@ func (e Entry) ResultStep(name string, call Call, result Result) chat.ToolStep {
 	}
 	if result.Status != "ok" && result.Status != "no_match" {
 		step.Status, step.Output = "failed", result.Message
+		step.ErrorCode = result.Status
 	} else if step.Output == "" {
 		step.Output = result.Message
 	}

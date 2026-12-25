@@ -1,8 +1,8 @@
 # GopherAI
 
-**v2.3.0 稳定版 · 2026-12-24**　[版本记录](CHANGELOG.md) · [验收与限制](docs/agent-consistency-acceptance.md) · [部署与回退](docs/implementation-plan.md)
+**v2.3.1 稳定版 · 2026-12-25**　[版本记录](CHANGELOG.md) · [验收与限制](docs/acceptance.md#v231-真实模型专项) · [部署与回退](docs/implementation-plan.md#v231-聊天补丁)
 
-[发布说明与源码](https://github.com/ddj666/GopherAI/releases/tag/v2.3.0) · [前端验收](docs/design/frontend-v23-acceptance.md) · [任务与恢复](docs/design/agent-tasks.md)
+[发布说明与源码](https://github.com/ddj666/GopherAI/releases/tag/v2.3.1) · [前端验收](docs/design/frontend-v23-acceptance.md) · [任务与恢复](docs/design/agent-tasks.md)
 
 上传日程和交通指南后，可以在一个会话里核对举办城市、签到时间和最近的地铁站，再查当地天气。任务图展示真实依赖。一次检索可以完成三项资料核对，天气只使用已核实的举办城市。若资料只写了出发地，回答保留其他已确认信息，并说明天气无法确认。
 
@@ -57,6 +57,8 @@ retryEnabled = true
 上传《活动安排》和《交通指南》，问“几点开始，离会场最近的车站是哪一站？”回答中的编号可展开查看原文。接着问“活动城市现在天气如何？”系统从资料确认城市，再调用独立天气服务。整个过程使用同一个聊天输入框。
 
 ## 项目演示
+
+**v2.3.1 聊天修复 · 2026-12-24**　对比两份通知的签到时间时，即使原文相同也能查看两份出处。只有一份提供时间时，回答会说明无法确认两份是否一致。流式回复缺片或收到旧执行的完成事件时，页面通过原请求编号查询保存结果，避免重复发送。天气、资料和图片异常会提供相应的恢复操作。
 
 **v2.3.0 聊天界面 · 2026-12-24**　桌面按任务依赖显示关系图，窄屏显示带前置编号的任务列表。点击回答中的引用可查看原文，再返回原编号。侧栏可开启减少动效。Go 和 React 随版本一同更新，原有账号、会话、资料与协议保留。见[前端验收及限制](docs/design/frontend-v23-acceptance.md#交付判定)。
 

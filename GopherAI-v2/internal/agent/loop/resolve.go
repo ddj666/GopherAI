@@ -129,6 +129,12 @@ func (p *planning) refreshFacts() {
 			name    string
 			pattern *regexp.Regexp
 		}{{"报名费用", feeQuestion}, {"开场时间", timeQuestion}, {"活动地点", venueQuestion}, {"签到时间", checkinQuestion}, {"最近地铁站", metroQuestion}, {"举办城市", hostQuestion}} {
+			// A check-in desk is not necessarily the event venue. A generic
+			// "where" follow-up must not promote the first desk to a verified venue.
+			if field.name == "活动地点" && strings.Contains(p.question, "签到地点") &&
+				!strings.Contains(p.question, "活动地点") && !strings.Contains(p.question, "举办地点") && !strings.Contains(p.question, "场馆") {
+				continue
+			}
 			if field.name == "开场时间" && checkinQuestion.MatchString(p.question) && !strings.Contains(p.question, "开场") && !strings.Contains(p.question, "开始") {
 				continue
 			}

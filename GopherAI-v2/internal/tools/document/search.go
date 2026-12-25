@@ -21,6 +21,7 @@ type Reader interface {
 }
 
 type Search struct {
+	compareFiles    bool
 	reader          Reader
 	record          func(chat.Citation) chat.Citation
 	owner           int64
@@ -136,6 +137,9 @@ func (d *Search) retrieve(ctx context.Context, args Query, degraded *bool) tool.
 	targets := make([]rag.Snapshot, 0, len(ids))
 	for _, id := range ids {
 		targets = append(targets, d.snapshots[id])
+	}
+	if d.compareFiles && len(targets) > 1 {
+		args.Strategy = args.Strategy.ForComparison()
 	}
 	var matches []rag.Match
 	filtered := false

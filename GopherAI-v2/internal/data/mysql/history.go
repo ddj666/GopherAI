@@ -26,6 +26,7 @@ type historyRow struct {
 var ErrInvalidHistoryCursor = errors.New("历史消息游标无效。")
 
 type AutoHistoryMessage struct {
+	ErrorCode   string     `json:"errorCode,omitempty"`
 	TaskPlan    *chat.Plan `json:"taskPlan,omitempty"`
 	ExecutionID string     `json:"executionId,omitempty"`
 	model.History
@@ -163,6 +164,7 @@ func makeHistoryEntries(tx *gorm.DB, userName, sessionID string, messages []hist
 		}
 		if message.IsUser {
 			entry.Error = turn.ErrorMessage
+			entry.ErrorCode = chat.StoredFailureCode(turn.ErrorMessage)
 			if turn.ReplyID == nil {
 				entry.ExecutionID = turn.ExecutionID
 				entry.TaskPlan = turn.VisiblePlan()

@@ -82,3 +82,42 @@ func TestRejectedShortEvidence(t *testing.T) {
 		t.Fatal(result)
 	}
 }
+
+func TestCompareIdenticalSources(t *testing.T) {
+	for _, tc := range []struct {
+		q    string
+		want int
+	}{
+		{"请对比两份通知的签到时间", 2}, {"两份资料的签到时间是否一致？", 2}, {"请查签到时间", 1},
+		{"两份通知的签到时间相同吗？", 2}, {"我比较关心签到时间", 1},
+	} {
+		refs := citation.New([]uint{1, 2})
+		lookup := NewSearch(nil, refs.Add, 1, true, []uint{1, 2})
+		for id := uint(1); id <= 2; id++ {
+			lookup.snapshots[id] = rag.Snapshot{Document: model.Document{ID: id, FileName: "通知.md"}, Sections: rag.Split("签到时间为上午九点。\n\n签到时间为上午九点。", true)}
+		}
+		lookup.names = []tool.DocumentName{{1, "通知.md"}, {2, "通知.md"}}
+		lookup.Entry(tc.q)
+		query := Query{Text: "签到时间", Strategy: rag.Coverage}
+		r := lookup.candidates(t.Context(), query)
+		r.Merge.Apply(&r)
+		if len(r.Documents) != tc.want {
+			t.Errorf("%s: got %d sources, want %d", tc.q, len(r.Documents), tc.want)
+		}
+		if len(r.Documents) == 2 && (r.Documents[0].DocumentID == r.Documents[1].DocumentID || r.Documents[0].ID == r.Documents[1].ID) {
+			t.Error("merged distinct source IDs")
+		}
+		query.Strategy = rag.Relevance
+		if r := lookup.Execute(t.Context(), query); len(r.Documents) != tc.want {
+			t.Errorf("%s relevance: got %d sources, want %d", tc.q, len(r.Documents), tc.want)
+		}
+		query.IDs = []uint{1}
+		if s := lookup.Execute(t.Context(), query); len(s.Documents) != 1 || s.Documents[0].DocumentID != 1 {
+			t.Error("wrong single source")
+		}
+		query.IDs = []uint{3}
+		if s := lookup.Execute(t.Context(), query); s.Status != "out_of_scope" {
+			t.Error("scope bypassed")
+		}
+	}
+}

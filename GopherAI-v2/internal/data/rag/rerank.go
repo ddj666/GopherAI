@@ -181,7 +181,7 @@ func rankEvidence(query string, docs map[uint]Snapshot, hits []retrieval.Candida
 	objects := variant.FindAllString(q, -1)
 	// A date in a change query is a ranking hint, not an identity constraint.
 	change := containsWord(q, []string{"变更", "新旧", "调整", "对比", "比较", "区别", "分别", "延期", "截止", "不同"})
-	multi := (strategy == Coverage && len(docs) > 1) || change || len(strings.Fields(q)) > 1 || strings.ContainsAny(q, ",、;")
+	multi := (strategy.coversFiles() && len(docs) > 1) || change || len(strings.Fields(q)) > 1 || strings.ContainsAny(q, ",、;")
 	required := slices.DeleteFunc(slices.Clone(ids), func(id string) bool { return change && calendarDate.MatchString(id) })
 	type item struct {
 		hit       retrieval.Candidate
@@ -210,7 +210,7 @@ func rankEvidence(query string, docs map[uint]Snapshot, hits []retrieval.Candida
 		if len(required) > 0 && !slices.ContainsFunc(required, func(id string) bool { return termCount(text, id, 1) > 0 }) {
 			continue
 		}
-		supported := strategy == Coverage && len(docs) > 1 && datedSubject(q, body) || h.VectorRank == 1 && h.VectorScore >= 0.4 && lossRemedy(q, body)
+		supported := strategy.coversFiles() && len(docs) > 1 && datedSubject(q, body) || h.VectorRank == 1 && h.VectorScore >= 0.4 && lossRemedy(q, body)
 		exact = exact || file != "" && strings.Contains(q, file) || q != "" && termCount(body, q, 1) > 0
 		hasVector := h.VectorRank > 0 || h.Supplemental
 		peak = max(peak, h.VectorScore)

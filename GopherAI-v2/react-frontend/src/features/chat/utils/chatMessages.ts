@@ -16,6 +16,7 @@ export interface ChatMessage extends ImageDimensions {
   progress?: ChatProgressState
   status?: TurnStatus | 'unknown' | 'unsaved'
   error?: string
+  errorCode?: string
   sources?: string[]
   citations?: DocumentCitation[]
   steps?: ToolStep[]
@@ -94,6 +95,7 @@ export function fromHistory(item: HistoryMessage): ChatMessage {
     imageHeight: item.imageHeight,
     status: item.status,
     error: item.message,
+    errorCode: item.errorCode,
     sources: item.sources,
     citations: item.citations,
     steps: item.steps,
@@ -114,6 +116,7 @@ export function turnMessages(result: ChatResult, recovered: boolean): ChatMessag
     imageHeight: result.imageHeight,
     status: result.status,
     error: result.message,
+    errorCode: result.errorCode,
     // 没有保存成功时回答不存在，步骤挂在提问上，失败态也能看到 02 / 步骤。
     steps: result.replyId ? undefined : result.steps,
     taskPlan: result.replyId ? undefined : visiblePlan(result),

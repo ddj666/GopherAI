@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"GopherAI/internal/agent/citation"
+	"GopherAI/internal/agent/tool"
 	"GopherAI/internal/domain/chat"
 	"github.com/cloudwego/eino/schema"
 	"strings"
@@ -71,5 +72,21 @@ func TestMixedWeatherKeepsCitedFacts(t *testing.T) {
 	text, _, err := generateFinalReply(t.Context(), "mixed", &scriptedChat{replies: []*schema.Message{stoppedReply("签到时间 08:00 [D1]\n本轮未找到价格，无法确认。\n气温 34°C [D1]")}}, refs, new(int), nil, "", nil, []chat.ToolStep{{Name: "get_weather", Input: "杭州", Status: "ok", Output: hangzhou}, {Name: "search_document", Status: "ok"}})
 	if err != nil || !strings.Contains(text, "08:00") || !strings.Contains(text, "未找到") || strings.Contains(text, "34°C") {
 		t.Fatal(text, err)
+	}
+}
+
+func TestWeatherStepStatusSurvivesNewWording(t *testing.T) {
+	for _, code := range []string{"timeout", "not_started", "unavailable", "blocked"} {
+		step := (tool.Entry{}).ResultStep("get_weather", tool.Call{Input: "杭州"}, tool.Result{Status: code, Message: "服务异常"})
+		if step.ErrorCode != code || step.Status != "failed" {
+			t.Fatal(step)
+		}
+		if code == "blocked" {
+			step.Output = "暂时查不到该城市的实时天气。"
+		}
+		lines := weatherLines([]chat.ToolStep{step}, citation.New(nil))
+		if (len(lines) == 0) != (code == "blocked") {
+			t.Fatalf("code=%s lines=%v", code, lines)
+		}
 	}
 }

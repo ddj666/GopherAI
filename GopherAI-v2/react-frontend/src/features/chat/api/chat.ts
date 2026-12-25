@@ -9,6 +9,7 @@ export type TurnStatus = 'processing' | 'completed' | 'failed' | 'stopped'
 
 /** 一次工具调用的展示记录：由后端 SSE 的 step 帧或历史消息带来。 */
 export interface ToolStep {
+  errorCode?: string
   stepId?: string
   sourceRef?: string
   name: string
@@ -37,6 +38,7 @@ export interface TaskPlan {
 }
 
 export interface HistoryMessage extends ImageDimensions {
+  errorCode?: string
   taskPlan?: TaskPlan
   executionId?: string
   id: number
@@ -86,6 +88,7 @@ export interface ChatProgressState {
 }
 
 export interface ChatResult extends ImageDimensions {
+  errorCode?: string
   taskPlan?: TaskPlan
   executionId?: string
   progress?: ChatProgressState
@@ -135,7 +138,7 @@ function checkAutoResult(data: Partial<ChatResult> & { status_msg?: string }, re
   if (data.requestId === requestId && data.sessionId && data.userMessageId && data.status) {
     return data as ChatResult
   }
-  throw new Error(data.status_msg || '发送失败，请检查发送结果')
+  throw Object.assign(new Error(data.status_msg || '发送失败，请检查发送结果'), { errorCode: data.errorCode })
 }
 
 export async function sendChat(request: ChatRequest, signal: AbortSignal) {
@@ -169,5 +172,5 @@ export async function sendStreamingChat(
   if (!response.ok || !response.body || !contentType.includes('text/event-stream')) {
     throw new Error('发送失败，请检查发送结果')
   }
-  return readChatStream(response.body, request.requestId, onEvent)
+  return readChatStream(response.body, request.requestId, onEvent, request.executionId)
 }

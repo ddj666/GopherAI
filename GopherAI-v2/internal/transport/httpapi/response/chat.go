@@ -4,6 +4,7 @@ import (
 	chatapp "GopherAI/internal/application/chat"
 	historyapp "GopherAI/internal/application/history"
 	sessionapp "GopherAI/internal/application/session"
+	"GopherAI/internal/domain/chat"
 	memorypolicy "GopherAI/internal/domain/memory"
 	"errors"
 	"net/http"
@@ -28,5 +29,14 @@ func ChatError(c *gin.Context, err error) {
 	case errors.Is(err, gorm.ErrRecordNotFound):
 		status, message = http.StatusNotFound, "没有找到对应的会话或发送记录。"
 	}
-	c.JSON(status, gin.H{"status_msg": message})
+	body := gin.H{"status_msg": message}
+	switch {
+	case errors.Is(err, chatapp.ErrImageNotFound):
+		body["errorCode"] = chat.ImageMissing
+	case errors.Is(err, chatapp.ErrSessionBusy):
+		body["errorCode"] = "session_busy"
+	case errors.Is(err, sessionapp.ErrInvalidDocumentScope):
+		body["errorCode"] = "invalid_document_scope"
+	}
+	c.JSON(status, body)
 }

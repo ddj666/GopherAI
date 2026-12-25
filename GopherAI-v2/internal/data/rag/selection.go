@@ -13,9 +13,35 @@ const maxSearchMatches = 5
 type Strategy string
 
 const (
-	Relevance Strategy = "relevance"
-	Coverage  Strategy = "coverage"
+	Relevance        Strategy = "relevance"
+	Coverage         Strategy = "coverage"
+	compareCoverage  Strategy = "compare-coverage"
+	compareRelevance Strategy = "compare-relevance"
 )
+
+// ForComparison keeps the requested ranking and scopes duplicate text to each file.
+// The two derived strategies are internal and cannot be requested by the model.
+func (s Strategy) ForComparison() Strategy {
+	if s == Relevance || s == compareRelevance {
+		return compareRelevance
+	}
+	return compareCoverage
+}
+
+func (s Strategy) coversFiles() bool { return s == Coverage || s == compareCoverage }
+
+type passageKey struct {
+	documentID uint
+	body       string
+}
+
+func (s Strategy) fingerprint(documentID uint, section model.DocumentSection) passageKey {
+	key := passageKey{body: normalizeSearch(passageBody(section.Text, section.Heading))}
+	if s == compareCoverage || s == compareRelevance {
+		key.documentID = documentID
+	}
+	return key
+}
 
 // SelectEvidence preserves candidate order within each pass. Only trusted
 // snapshots supply text, file names and line numbers, including after fusion.
@@ -29,7 +55,7 @@ func SelectEvidence(snapshots []Snapshot, candidates []retrieval.Candidate, stra
 	}
 	var matches []Match
 	usedDocuments := make(map[uint]bool)
-	usedText := make(map[string]bool)
+	usedText := make(map[passageKey]bool)
 	add := func(diversify bool) {
 		for _, hit := range candidates {
 			if diversify && usedDocuments[hit.DocumentID] {
@@ -43,7 +69,7 @@ func SelectEvidence(snapshots []Snapshot, candidates []retrieval.Candidate, stra
 			if !ok {
 				continue
 			}
-			fingerprint := normalizeSearch(passageBody(section.Text, section.Heading))
+			fingerprint := strategy.fingerprint(hit.DocumentID, section)
 			if usedText[fingerprint] {
 				continue
 			}
@@ -55,7 +81,7 @@ func SelectEvidence(snapshots []Snapshot, candidates []retrieval.Candidate, stra
 			}
 		}
 	}
-	if strategy == Coverage {
+	if strategy.coversFiles() {
 		add(true)
 	}
 	if len(matches) < maxSearchMatches {

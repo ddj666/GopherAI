@@ -4,6 +4,7 @@ import { getToken, handleUnauthorized } from './credentials'
 export interface ApiResult {
   status_code: number
   status_msg?: string
+  errorCode?: string
 }
 
 /** 接口统一的业务码检查，由各功能模块共用。 */
@@ -30,8 +31,19 @@ api.interceptors.response.use(undefined, (error: unknown) => {
 
 export function apiIssue(error: unknown) {
   // 服务端错误可能包含数据库或上游响应，只展示已知业务提示。
-  const detail = isAxiosError<ApiResult>(error) ? error.response?.data?.status_msg
-    : error instanceof Error ? error.message : undefined
+  let code: unknown
+  let detail: string | undefined
+  if (isAxiosError<ApiResult>(error)) {
+    code = error.response?.data?.errorCode
+    detail = error.response?.data?.status_msg
+  } else if (error instanceof Error) {
+    if ('errorCode' in error) code = error.errorCode
+    detail = error.message
+  }
+  if (code === 'image_missing') return { kind: 'image', text: '找不到这张图片，请重新上传后发送。' } as const
+  if (code === 'session_busy') return { kind: 'busy', text: '本会话还有一条回复正在生成。' } as const
+  if (code === 'invalid_document_scope') return { kind: 'documents', text: '当前资料已不可用，请重新选择资料。' } as const
+  if (code !== undefined) return
   if (detail === '找不到这张图片，请重新上传后发送。') return { kind: 'image', text: detail } as const
   if (detail === '请选择非空的 UTF-8 Markdown 或文本文件。' ||
     detail === '资料库最多保存 20 份文件，合计不能超过 10 MiB。') {

@@ -35,6 +35,7 @@ type Citation struct {
 }
 
 type ToolStep struct {
+	ErrorCode string `json:"errorCode,omitempty"`
 	SourceRef string `json:"sourceRef,omitempty"`
 	StepID    string `json:"stepId,omitempty"`
 	Name      string `json:"name"`

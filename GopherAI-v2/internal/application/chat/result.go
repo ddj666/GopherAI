@@ -9,6 +9,7 @@ import (
 )
 
 type AutoResult struct {
+	ErrorCode        string          `json:"errorCode,omitempty"`
 	TaskPlan         *chat.Plan      `json:"taskPlan,omitempty"`
 	ExecutionID      string          `json:"executionId,omitempty"`
 	Progress         *chat.Progress  `json:"progress,omitempty"`
@@ -37,7 +38,7 @@ func autoResult(turn model.ChatTurn, question model.Message, conversation model.
 		UserMessageID: turn.UserMessageID,
 		ReplyID:       turn.ReplyID, Status: turn.Status, Question: question.Content, ImageID: question.ImageID,
 		ImageDimensions: question.ImageDimensions,
-		Sources:         turn.Sources, Citations: turn.Citations, Steps: turn.Steps, Error: turn.ErrorMessage,
+		Sources:         turn.Sources, Citations: turn.Citations, Steps: turn.Steps, Error: turn.ErrorMessage, ErrorCode: chat.StoredFailureCode(turn.ErrorMessage),
 	}
 }
 
