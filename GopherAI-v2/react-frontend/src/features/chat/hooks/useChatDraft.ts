@@ -1,47 +1,28 @@
 import { useState } from 'react'
-import type { DocumentScope } from '../../documents/api/documents'
+import type { Draft } from '../drafts/database'
+import { hasContent } from '../drafts/database'
 import type { useChat } from './useChat'
 
-interface MessageDraft {
-  question: string
-  image?: File
-  documentScope?: DocumentScope
-}
+const emptyDraft: Draft = { question: '', revision: '' }
 
-const emptyDraft: MessageDraft = { question: '' }
-
-export function useChatDraft(activeId: string, busy: boolean, send: ReturnType<typeof useChat>['send']) {
-  const [drafts, setDrafts] = useState<Record<string, MessageDraft>>({})
+export function useChatDraft(chat: ReturnType<typeof useChat>, busy: boolean, documents: Set<string> | null) {
+  const { activeId, local, storage, send } = chat
   const [streaming, setStreaming] = useState(false)
-  const draft = drafts[activeId] ?? emptyDraft
+  const draft = local.drafts[activeId] ?? emptyDraft
+  const selected = draft.documentScope?.mode === 'selected' ? draft.documentScope.documents : undefined
+  const invalidScope = Boolean(selected && (!selected.length || selected.some(d => !d.available || (documents && !documents.has(d.id)))))
 
-  function updateDraft(update: Partial<MessageDraft>) {
-    setDrafts((current) => ({
-      ...current,
-      [activeId]: { ...(current[activeId] ?? emptyDraft), ...update },
-    }))
+  function updateDraft(update: Partial<Draft>) {
+    storage.update(activeId, update)
   }
-
-  function selectImage(image?: File) {
-    updateDraft({ image })
-  }
-
   function submit(question: string) {
-    if (busy || !question.trim()) return
-    const scope = draft.documentScope?.mode === 'selected'
-      ? { mode: 'selected' as const, documentIds: draft.documentScope.documents.map(({ id }) => id) }
-      : undefined
-    void send(question, streaming, draft.image, scope).then((sent) => {
-      if (!sent) return
-      setDrafts((current) => {
-        const original = current[activeId]
-        if (original !== draft) return current
-        const next = { ...current }
-        delete next[activeId]
-        return next
-      })
-    })
+    if (busy || !question.trim() || invalidScope) return
+    const scope = selected ? { mode: 'selected' as const, documentIds: selected.map(d => d.id) } : undefined
+    void send(question, streaming, draft.image, scope, draft.revision)
   }
-
-  return { draft, streaming, setStreaming, updateDraft, selectImage, submit }
+  const draftTitles = Object.fromEntries(Object.entries(local.drafts)
+    .filter(([id, entry]) => id.startsWith('draft:') && hasContent(entry))
+    .map(([id, entry]) => [id, entry.question.trim().slice(0, 100) || entry.image?.name || '未发送']))
+  return { draftTitles, draft, streaming, setStreaming, updateDraft, submit, invalidScope,
+    selectImage: (image?: File) => updateDraft({ image }) }
 }

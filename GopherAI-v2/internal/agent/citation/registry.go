@@ -15,6 +15,7 @@ var citationPattern = regexp.MustCompile(`[\[【［〔][ \t]*` + sourcePrefix + 
 
 type position struct {
 	documentID uint
+	sectionID  uint
 	startLine  int
 	endLine    int
 	excerpt    string
@@ -38,7 +39,10 @@ func New(allowed []uint) *Registry {
 }
 
 func (d *Registry) Add(ref chat.Citation) chat.Citation {
-	key := position{ref.DocumentID, ref.StartLine, ref.EndLine, ref.Excerpt}
+	key := position{documentID: ref.DocumentID, sectionID: ref.SectionID, excerpt: ref.Excerpt}
+	if ref.SectionID == 0 {
+		key.startLine, key.endLine = ref.StartLine, ref.EndLine
+	}
 	if index, exists := d.byPosition[key]; exists {
 		return d.references[index]
 	}

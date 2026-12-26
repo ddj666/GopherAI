@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -14,6 +15,19 @@ import (
 type Handler struct{ service *documentapp.Service }
 
 func NewHandler(service *documentapp.Service) *Handler { return &Handler{service: service} }
+
+func (h *Handler) Context(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	doc, ok := documentapp.ParseID(c.Param("id"))
+	section, valid := documentapp.ParseID(c.Param("sectionId"))
+	radius, err := strconv.Atoi(c.DefaultQuery("radius", "1"))
+	if !ok || !valid || err != nil || radius < 0 || radius > 2 {
+		c.JSON(http.StatusBadRequest, gin.H{"status_msg": "原文位置或范围无效。"})
+		return
+	}
+	name, sections, err := h.service.SectionContext(c.Request.Context(), c.GetString("userName"), doc, section, radius)
+	writeResult(c, http.StatusOK, gin.H{"documentId": strconv.FormatUint(uint64(doc), 10), "targetSectionId": strconv.FormatUint(uint64(section), 10), "fileName": name, "sections": sections}, err)
+}
 
 func (h *Handler) List(c *gin.Context) {
 	docs, err := h.service.List(c.Request.Context(), c.GetString("userName"))

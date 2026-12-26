@@ -1,6 +1,10 @@
 # GopherAI 项目入口
 
-2026-12-26 发布稳定版 v2.3.2。按[开发计划](docs/reliability-v232-plan.md)和[可靠性验收](docs/reliability-acceptance.md)复测。新旧 Go 实例不可共用同一库并行启动。只在备份、排空全部服务并明确授权的维护窗口运行 `go run . recover-legacy-turns`。普通启动只回收过期租约。见[部署与回退](docs/implementation-plan.md#v232-系统可靠性)。
+2026-12-26 发布稳定版 v2.3.3。见[开发计划](docs/experience-v233-plan.md)、[逐项验收与复测命令](docs/experience-v233-acceptance.md)、[部署与回退](docs/implementation-plan.md#v233-体验与性能)。单会话串行，每账号默认并发 3 轮，所有实例配置一致。新增 `idx_chat_owner_live`。跨版本复测分库，验收草稿使用隔离浏览器，退出会清除本机本账号的草稿。涉及执行和恢复时核对 `requestId` 与 `executionId`，引用必须按账号、文档和段落校验。
+
+### v2.3.2 可靠性基线
+
+2026-12-26 发布基线 v2.3.2。按[开发计划](docs/reliability-v232-plan.md)和[可靠性验收](docs/reliability-acceptance.md)复测。新旧 Go 实例不可共用同一库并行启动。只在备份、排空全部服务并明确授权的维护窗口运行 `go run . recover-legacy-turns`。普通启动只回收过期租约。见[部署与回退](docs/implementation-plan.md#v232-系统可靠性)。
 
 重点看 `internal/application/chat`、`internal/data/mysql/turn_lease.go`、`internal/data/mysql/turn_recovery.go`、`internal/application/externalmessage` 和 `common/rabbitmq`。测试使用专属 MySQL、Qdrant 与 RabbitMQ，完整环境变量和命令见[复测方法](docs/reliability-acceptance.md#复测方法)。前端停止只提交一次，查原请求确认终态。不要把失败待确认当成已停止或重新发送。
 

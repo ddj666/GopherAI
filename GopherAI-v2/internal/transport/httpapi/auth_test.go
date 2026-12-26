@@ -67,6 +67,9 @@ func TestProtectedRoutesRejectExpiredCredentials(t *testing.T) {
 		name, method, path, bearer string
 	}{
 		{"missing", http.MethodGet, "/api/v1/AI/chat/sessions", ""},
+		{"owner", http.MethodGet, "/api/v1/user/me", ""},
+		{"progress", http.MethodGet, "/api/v1/AI/chat/requests/id/progress", ""},
+		{"source", http.MethodGet, "/api/v1/file/documents/1/sections/1/context", ""},
 		{"expired ordinary", http.MethodPost, "/api/v1/AI/chat/auto", expiredToken},
 		{"expired streaming", http.MethodPost, "/api/v1/AI/chat/auto/stream", expiredToken},
 		{"invalid format", http.MethodGet, "/api/v1/AI/chat/sessions", "invalid-test-token"},

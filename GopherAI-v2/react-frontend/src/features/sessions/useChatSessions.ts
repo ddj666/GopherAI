@@ -3,16 +3,14 @@ import { getSessions, renameSession as renameSessionRequest, type ChatSession, t
 import type { ChatResult } from '../chat/api/chat'
 import { apiErrorMessage } from '../../shared/api/client'
 
-const firstDraft = 'draft:0'
+const newDraftId = () => 'draft:' + crypto.randomUUID()
 
 interface SessionList extends SessionsPage {
   boundary?: ChatSession
   confirmedUpdatedAt: Map<string, string>
 }
 
-export function isDraft(sessionId: string) {
-  return sessionId.startsWith('draft:')
-}
+export { isDraft } from '../chat/utils/sessionKey'
 
 function compareSessions(a: ChatSession, b: ChatSession) {
   const milliseconds = Date.parse(b.updatedAt) - Date.parse(a.updatedAt)
@@ -52,14 +50,13 @@ function recordPositions(sessions: ChatSession[], previous?: Map<string, string>
 }
 
 export function useChatSessions() {
+  const [firstDraft] = useState(newDraftId)
   const [list, setList] = useState<SessionList>(() => ({ sessions: [], nextBefore: null, confirmedUpdatedAt: new Map() }))
   const [active, setActive] = useState<{ id: string; fallback?: ChatSession }>({ id: firstDraft })
   const [loadingSessions, setLoadingSessions] = useState(true)
   const [loadingMoreSessions, setLoadingMoreSessions] = useState(false)
   const [refreshingSessions, setRefreshingSessions] = useState(false)
   const [sessionError, setSessionError] = useState('')
-  const sequence = useRef(0)
-  const unsentDraft = useRef<string | null>(firstDraft)
   const head = useRef<AbortController | null>(null)
   const tail = useRef<AbortController | null>(null)
 
@@ -128,9 +125,12 @@ export function useChatSessions() {
     }
   }
 
+  const restoreInitial = useCallback((id: string) => {
+    setActive(selected => selected.id === firstDraft ? { id } : selected)
+  }, [firstDraft])
+
   function newSession() {
-    unsentDraft.current ??= 'draft:' + ++sequence.current
-    setActive({ id: unsentDraft.current })
+    setActive({ id: newDraftId() })
   }
 
   const registerSession = useCallback((result: ChatResult, draftId?: string, openRecovered = false) => {
@@ -148,13 +148,11 @@ export function useChatSessions() {
         : provisional
       return { ...state, sessions: mergeSessions(state.sessions, [item]) }
     })
-    if (draftId && unsentDraft.current === draftId) unsentDraft.current = null
     if (draftId || openRecovered) {
       setActive((selected) => selected.id === (draftId ?? firstDraft)
         ? { id: sessionId, fallback: provisional } : selected)
     }
-    if (result.status !== 'processing' || draftId) void refreshSessions()
-  }, [refreshSessions])
+  }, [firstDraft])
 
   async function renameSession(sessionId: string, title: string) {
     const renamed = await renameSessionRequest(sessionId, title)
@@ -169,7 +167,7 @@ export function useChatSessions() {
     sessions: list.sessions, activeId: active.id,
     activeSession: list.sessions.find(({ sessionId }) => sessionId === active.id) ?? active.fallback,
     loadingSessions, loadingMoreSessions, refreshingSessions, hasMoreSessions: Boolean(list.nextBefore), sessionError,
-    newSession, refreshSessions, loadMoreSessions, registerSession, renameSession,
+    newSession, restoreInitial, refreshSessions, loadMoreSessions, registerSession, renameSession,
     openSession: (sessionId: string, fallback?: ChatSession) => {
       setActive({ id: sessionId, fallback: list.sessions.find((item) => item.sessionId === sessionId) ?? fallback })
     },

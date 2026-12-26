@@ -1,5 +1,5 @@
 import type { ChatMessage } from './chatMessages'
-import { isDraft } from '../../sessions/useChatSessions'
+import { isDraft } from './sessionKey.ts'
 
 const inactiveSessionLimit = 10
 const inactiveMessageLimit = 100
@@ -28,12 +28,12 @@ export function retainFrom(messages: ChatMessage[], first: HistoryPosition) {
 export function planChatCache(
   visited: Map<string, number>,
   activeId: string,
-  pendingId: string | null,
+  tasks: ReadonlyMap<string, unknown>,
   threads: Record<string, ChatMessage[]>,
   history: Record<string, { first?: HistoryPosition }>,
 ) {
   const inactive = [...new Set([...Object.keys(threads), ...Object.keys(history)])]
-    .filter((id) => !isDraft(id) && id !== activeId && id !== pendingId &&
+    .filter((id) => !isDraft(id) && id !== activeId && !tasks.has(id) &&
       !threads[id]?.some(({ messageId, pending, status }) =>
         messageId === undefined || pending || status === 'processing' || status === 'unknown' || status === 'unsaved'))
     .sort((left, right) => (visited.get(right) ?? 0) - (visited.get(left) ?? 0))

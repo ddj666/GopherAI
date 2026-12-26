@@ -12,7 +12,14 @@ var ErrNotFound = gorm.ErrRecordNotFound
 
 // ChatStore 是聊天编排需要的问答、会话、历史和图片数据入口。
 // 应用层通过自己声明的接口注入它，不再直接持有 *gorm.DB。
-type ChatStore struct{ db *gorm.DB }
+type ChatStore struct {
+	db       *gorm.DB
+	maxTurns int
+}
+
+func NewLimitedChatStore(db *gorm.DB, maxTurns int) *ChatStore {
+	return &ChatStore{db: db, maxTurns: maxTurns}
+}
 
 func NewChatStore(db *gorm.DB) *ChatStore { return &ChatStore{db: db} }
 

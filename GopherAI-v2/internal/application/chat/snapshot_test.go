@@ -35,6 +35,10 @@ func (f *fakeTurnStore) PrepareTurn(context.Context, string, PrepareTurnInput, *
 	return model.ChatTurn{}, model.Message{}, false, nil
 }
 
+func (f *fakeTurnStore) ReadProgress(context.Context, string, string) (model.ChatTurn, error) {
+	return model.ChatTurn{}, nil
+}
+
 func (f *fakeTurnStore) ReadTurn(context.Context, string, string) (model.ChatTurn, error) {
 	return model.ChatTurn{}, nil
 }

@@ -11,6 +11,7 @@ type Repository interface {
 	// Owner 返回账号编号，其他读取都按这个编号限定资料归属。
 	Owner(ctx context.Context, username string) (int64, error)
 
+	SectionContext(context.Context, int64, uint, uint, int) (string, []model.DocumentSection, error)
 	List(ctx context.Context, owner int64) ([]model.Document, error)
 	Read(ctx context.Context, owner int64, id uint) (model.Document, error)
 

@@ -20,6 +20,10 @@ func (s *UserStore) Credentials(ctx context.Context, username string) (model.Use
 	return account, err
 }
 
+func (s *UserStore) ID(ctx context.Context, username string) (int64, error) {
+	return AccountID(s.db.WithContext(ctx), username, false)
+}
+
 // Exists 判断账号是否存在，供令牌校验使用。
 func (s *UserStore) Exists(ctx context.Context, username string) (bool, error) {
 	_, err := AccountID(s.db.WithContext(ctx), username, false)

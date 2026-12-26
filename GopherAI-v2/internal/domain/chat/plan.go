@@ -1,6 +1,9 @@
 package chat
 
-import "slices"
+import (
+	"maps"
+	"slices"
+)
 
 type Task struct {
 	ID            string            `json:"id"`
@@ -32,7 +35,11 @@ func (p *Plan) Copy() *Plan {
 	q := *p
 	q.Tasks = slices.Clone(p.Tasks)
 	for i := range q.Tasks {
-		q.Tasks[i].SourceIDs = slices.Clone(q.Tasks[i].SourceIDs)
+		task := &q.Tasks[i]
+		task.SourceIDs = slices.Clone(task.SourceIDs)
+		task.RequiredFacts = slices.Clone(task.RequiredFacts)
+		task.DependsOn = slices.Clone(task.DependsOn)
+		task.InputFrom = maps.Clone(task.InputFrom)
 	}
 	return &q
 }

@@ -44,6 +44,7 @@ export function apiIssue(error: unknown) {
     return { kind: 'uncertain', text: '服务暂时不可用，请稍后检查发送结果。' } as const
   }
   if (code === 'image_missing') return { kind: 'image', text: '找不到这张图片，请重新上传后发送。' } as const
+  if (code === 'account_busy') return { kind: 'busy', text: '同时生成的会话已达上限，请稍后再试。' } as const
   if (code === 'session_busy') return { kind: 'busy', text: '本会话还有一条回复正在生成。' } as const
   if (code === 'invalid_document_scope') return { kind: 'documents', text: '当前资料已不可用，请重新选择资料。' } as const
   if (code !== undefined) return

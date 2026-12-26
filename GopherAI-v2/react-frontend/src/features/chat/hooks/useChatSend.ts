@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useChatRecovery } from './useChatRecovery'
+import type { DraftStore } from '../drafts/store'
+import { watchProgress } from './chatProgress'
+import { rememberRequest, waitForNetwork, recoverResult } from './chatRecovery'
+export { clearPendingChatRequests } from './chatRecovery'
+import type { Task } from '../utils/chatTasks'
+import { useChatTasks } from './useChatTasks'
+import { useCallback, useState } from 'react'
 import {
   getChatResult, sendChat, sendStreamingChat, stopChat, type ChatRequest, type ChatResult,
 } from '../api/chat'
@@ -9,75 +16,14 @@ import type { DocumentScopeRequest } from '../../documents/api/documents'
 import { validTasks, turnMessages, type ChatMessage } from '../utils/chatMessages'
 import { isDraft } from '../../sessions/useChatSessions'
 
-const storageKey = 'gopherai:pending-chat-requests'
-
-export function clearPendingChatRequests() {
-  try {
-    sessionStorage.removeItem(storageKey)
-  } catch {
-    // Storage may be unavailable.
-  }
-}
-
-function rememberedRequests(): string[] {
-  try {
-    const items: unknown = JSON.parse(sessionStorage.getItem(storageKey) ?? '[]')
-    return Array.isArray(items) ? items.filter((id): id is string => typeof id === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-function rememberRequest(requestId: string, pending: boolean) {
-  const ids = new Set(rememberedRequests())
-  if (pending) ids.add(requestId)
-  else ids.delete(requestId)
-  try {
-    sessionStorage.setItem(storageKey, JSON.stringify([...ids]))
-  } catch {
-    // The session list still provides recovery when browser storage is unavailable.
-  }
-}
-
-// 恢复只读原请求。网络恢复时提前结束等待，不自动重发问题。
-function waitForNetwork(ms: number, signal: AbortSignal) {
-  return new Promise<void>((resolve) => {
-    const timer = window.setTimeout(finish, ms)
-    function finish() {
-      window.clearTimeout(timer)
-      window.removeEventListener('online', finish)
-      signal.removeEventListener('abort', finish)
-      resolve()
-    }
-    window.addEventListener('online', finish)
-    signal.addEventListener('abort', finish)
-  })
-}
-
-async function recoverResult(id: string, signal: AbortSignal) {
-  const delays = [0, 800, 1600, 3200]
-  for (const [index, delay] of delays.entries()) {
-    const last = index === delays.length - 1
-    signal.throwIfAborted()
-    if (delay) await waitForNetwork(delay, signal)
-    signal.throwIfAborted()
-    try {
-      const result = await getChatResult(id, AbortSignal.any([signal, AbortSignal.timeout(4000)]))
-      if (result && result.status !== 'processing') return result
-      if (last) return result
-    } catch (error) {
-      if (signal.aborted || last) throw error
-    }
-  }
-  throw new Error('发送结果待确认')
-}
-
 interface SendNotice {
   text: string
   kind?: 'upload' | 'documents' | 'image' | 'busy' | 'uncertain'
 }
 
 interface SendCallbacks {
+  storage: DraftStore
+  ready: boolean
   activeId: string
   isSyncing: (sessionId: string) => boolean
   bindSession: (origin: string, result: ChatResult) => void
@@ -85,97 +31,51 @@ interface SendCallbacks {
   restoreTurn: (result: ChatResult, openSession: boolean) => void
 }
 
-interface Attempt {
-  requestId: string
-  controller: AbortController
-  marker: symbol
-  stop?: () => void
-}
-
-export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, restoreTurn }: SendCallbacks) {
-  const [pendingId, setPendingId] = useState<string | null>(null)
-  const [canStop, setCanStop] = useState(false)
-  const [stopping, setStopping] = useState(false)
+export function useChatSend({ storage, ready, activeId, isSyncing, bindSession, writeTurn, restoreTurn }: SendCallbacks) {
+  const { index, tasks, active, refresh, markRead, notify, unread, stop, canStop, stopping } = useChatTasks(activeId)
   const [errors, setErrors] = useState<Record<string, SendNotice | undefined>>({})
-  const inFlight = useRef<Attempt | null>(null)
-  const attempts = useRef(new Map<string, symbol>())
-  const startedSending = useRef(false)
-  const pendingDrafts = useRef(new Map<string, string>())
-  const recovering = useRef(new Set<string>())
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const pendingChecks = recovering.current
-    async function recoverRequests(open = false) {
-      for (const requestId of rememberedRequests()) {
-        if (controller.signal.aborted) return
-        if (inFlight.current?.requestId === requestId || recovering.current.has(requestId)) continue
-        recovering.current.add(requestId)
-        const marker = attempts.current.get(requestId)
-        try {
-          const result = await recoverResult(requestId, controller.signal)
-          if (controller.signal.aborted) return
-          if (attempts.current.get(requestId) !== marker) continue
-          rememberRequest(requestId, result?.status === 'processing')
-          const draft = pendingDrafts.current.get(requestId)
-          if (draft && result) {
-            bindSession(draft, result)
-            writeTurn(result.sessionId, requestId, turnMessages(result, true))
-            pendingDrafts.current.delete(requestId)
-          } else if (result) restoreTurn(result, open && !startedSending.current)
-          else pendingDrafts.current.delete(requestId)
-        } catch {
-          // 保留编号，下次联网再核对。
-        } finally {
-          if (!controller.signal.aborted) {
-            recovering.current.delete(requestId)
-            attempts.current.delete(requestId)
-          }
-        }
-      }
-    }
-
-    const onOnline = () => { void recoverRequests() }
-    window.addEventListener('online', onOnline)
-    void recoverRequests(true)
-    return () => {
-      window.removeEventListener('online', onOnline)
-      controller.abort()
-      pendingChecks.clear()
-      inFlight.current?.controller.abort()
-      inFlight.current = null
-    }
-  }, [restoreTurn, bindSession, writeTurn])
+  const { invalidate, checkLater } = useChatRecovery({
+    storage, ready, index, active, refresh, bindSession, restoreTurn, writeTurn,
+  })
 
   function setError(sessionId: string, text: string, kind?: SendNotice['kind']) {
     setErrors((items) => ({ ...items, [sessionId]: text ? { text, kind } : undefined }))
   }
 
   async function runSend(
-    question: string, streaming: boolean, image?: File, previous?: ChatMessage, scope?: DocumentScopeRequest,
+    question: string, streaming: boolean, image?: File, previous?: ChatMessage, scope?: DocumentScopeRequest, draftRevision?: string,
   ) {
     const origin = activeId
-    if (!question.trim() || inFlight.current || isSyncing(origin)) return false
+    const pending = draftRevision && [...storage.pending.values()].find(item =>
+      item.sessionKey === origin && item.draftRevision === draftRevision)
+    if (!previous && pending) {
+      setError(origin, '正在核对上一条消息，请稍后再试。', 'uncertain')
+      checkLater(pending.requestId)
+      return false
+    }
+    if (!ready || !storage.valid() || !question.trim() || index.sessions.has(origin) || isSyncing(origin)) return false
 
-    startedSending.current = true
     const requestId = previous?.requestId ?? crypto.randomUUID()
     const controller = new AbortController()
-    const attempt: Attempt = { requestId, controller, marker: Symbol() }
-    if (recovering.current.has(requestId)) attempts.current.set(requestId, attempt.marker)
-    inFlight.current = attempt
-    const isCurrent = () => inFlight.current === attempt && !controller.signal.aborted
+    const attempt: Task = { requestId, controller, marker: Symbol(), origin, destination: origin,
+      label: question.trim().slice(0, 100), executionId: crypto.randomUUID(), stopping: false }
+    if (!index.start(attempt)) return false
+    markRead(origin)
+    refresh()
+    invalidate(requestId)
+    const isCurrent = () => index.owns(attempt) && storage.valid()
 
     let destination = origin
     let stoppingAttempt = false
     let settled = false
-    let pollingTimer: ReturnType<typeof setTimeout> | undefined
+    let stopPolling: (() => void) | undefined
     // 停止接口可能先确认终态。届时只结束本轮传输和轮询，仍由 finally 释放发送锁。
     const delivery = new AbortController()
     const deliverySignal = AbortSignal.any([controller.signal, delivery.signal])
     const request: ChatRequest = {
       modelType: 'auto',
       requestId,
-      executionId: crypto.randomUUID(),
+      executionId: attempt.executionId,
       question: question.trim(),
       sessionId: isDraft(origin) ? undefined : origin,
       imageId: previous?.imageId,
@@ -222,16 +122,18 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
     }
 
     function register(result: ChatResult) {
-      if (!isDraft(origin) && result.sessionId !== origin) throw new Error('收到的会话编号有误')
-      pendingDrafts.current.delete(requestId)
+      if (!isDraft(destination) && result.sessionId !== destination) throw new Error('收到的会话编号有误')
       if (destination !== result.sessionId) {
         destination = result.sessionId
-        setPendingId(destination)
+        if (!index.bind(attempt, destination)) throw new Error('会话已绑定其他请求')
+        refresh()
       }
       bindSession(origin, result)
+      storage.finish(requestId, 'accepted', result.status !== 'processing', result.executionId)
     }
 
     function showUnconfirmed(status: 'unknown' | 'unsaved', error?: string) {
+      storage.finish(requestId, status)
       const messages: ChatMessage[] = [{ ...userMessage, status, error }]
       if (reply.content) messages.push({ ...reply, pending: false, status })
       writeTurn(origin, requestId, messages)
@@ -239,11 +141,16 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
 
     function applyResult(result: ChatResult, recovered: boolean) {
       if (settled) return
+      if (sent && result.executionId && result.executionId !== request.executionId) {
+        delivery.abort()
+        checkLater(requestId)
+        return
+      }
       settled = result.status !== 'processing'
       if (settled) {
         setError(destination, '')
-        setCanStop(false)
         attempt.stop = undefined
+        refresh()
       }
       delivery.abort()
       register(result)
@@ -252,39 +159,20 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
         messages.push({ ...reply, taskPlan: messages[0]?.taskPlan, pending: false, status: result.status })
       }
       writeTurn(origin, requestId, messages)
-      rememberRequest(requestId, result.status === 'processing')
-    }
-
-    async function pollProgress() {
-      if (!isCurrent() || deliverySignal.aborted) return
-      try {
-        if (!stoppingAttempt) {
-          const snapshot = await getChatResult(requestId, AbortSignal.any([
-            deliverySignal, AbortSignal.timeout(5000),
-          ]))
-          if (!isCurrent() || deliverySignal.aborted) return
-          if (snapshot && !stoppingAttempt &&
-              (!snapshot.executionId || snapshot.executionId === request.executionId)) {
-            if (snapshot.status !== 'processing') return
-            const changed = updatePlan(snapshot.taskPlan) || snapshot.progress?.stepId !== reply.progress?.stepId ||
-              (snapshot.steps?.length ?? 0) !== (reply.steps?.length ?? 0)
-            if (changed) {
-              reply.progress = snapshot.progress
-              reply.steps = snapshot.steps
-              publish()
-            }
-          }
-        }
-      } catch {
-        // Progress is optional while the send request is still awaiting its answer.
+      if (!settled) checkLater(requestId)
+      else {
+        const labels = { completed: '已完成', stopped: '已停止', failed: '失败', processing: '执行中' }
+        notify(origin, destination, labels[result.status])
       }
-      if (isCurrent() && !deliverySignal.aborted) pollingTimer = setTimeout(pollProgress, 1000)
+      rememberRequest(requestId, result.status === 'processing')
     }
 
     async function stopAttempt() {
       flushFrame()
+      stopPolling?.()
       stoppingAttempt = true
-      setStopping(true)
+      attempt.stopping = true
+      refresh()
       const signal = AbortSignal.any([controller.signal, delivery.signal, AbortSignal.timeout(12000)])
       try {
         const result = await confirmStop(request.executionId,
@@ -296,7 +184,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
           return
         }
         settled = true
-        if (isDraft(destination)) pendingDrafts.current.set(requestId, destination)
+
         delivery.abort()
         showUnconfirmed('unknown', '停止结果待确认，请检查发送结果。')
         rememberRequest(requestId, true)
@@ -304,13 +192,14 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
       } finally {
         if (isCurrent()) {
           stoppingAttempt = false
-          setStopping(false)
+          attempt.stopping = false
+          refresh()
         }
       }
     }
 
-    setPendingId(origin)
     setError(origin, '')
+    let originalTurn = previous ? [previous] : []
     let sent = false
     try {
       if (previous) {
@@ -323,6 +212,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
           return true
         }
         if (saved) {
+          originalTurn = turnMessages(saved, true)
           register(saved)
           request.sessionId = saved.sessionId
           request.question = saved.question
@@ -340,6 +230,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
         } else if (previous.status !== 'unsaved') {
           writeTurn(origin, requestId, [{ ...userMessage, status: 'unsaved', error: '服务器还没有保存这条消息。' }])
           rememberRequest(requestId, false)
+          storage.finish(requestId, 'unsaved')
           return true
         }
       }
@@ -353,13 +244,36 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
         publish()
       }
 
+      await storage.start({ requestId, executionId: request.executionId, sessionKey: origin, draftRevision })
+      if (!isCurrent()) return false
       rememberRequest(requestId, true)
       sent = true
-      setCanStop(true)
       attempt.stop = () => {
         if (!settled && !stoppingAttempt) void stopAttempt()
       }
-      if (!streaming) pollingTimer = setTimeout(pollProgress, 800)
+      refresh()
+      if (!streaming) stopPolling = watchProgress(requestId, request.executionId, deliverySignal,
+        () => active.current === destination, (value, changed) => {
+          if (!isCurrent() || stoppingAttempt || settled) return
+          if (isDraft(destination)) {
+            register({ ...value, question: request.question })
+            userMessage.messageId = userMessage.turnId = reply.turnId = value.userMessageId
+          } else if (destination !== value.sessionId) return
+          else if (!userMessage.messageId) {
+            storage.finish(requestId, 'accepted', false, request.executionId)
+            userMessage.messageId = userMessage.turnId = reply.turnId = value.userMessageId
+          }
+          if (value.stopping && !attempt.stopping) {
+            attempt.stopping = true
+            refresh()
+          }
+          if (changed) {
+            updatePlan(value.taskPlan)
+            reply.progress = value.progress
+            reply.steps = value.steps
+            publish()
+          }
+        })
       const result = streaming
         ? await sendStreamingChat(request, deliverySignal, (event) => {
             if (!isCurrent() || stoppingAttempt || settled) return
@@ -400,6 +314,16 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
       }
       delivery.abort()
       const issue = apiIssue(failure)
+      if (issue?.kind === 'busy') {
+        storage.finish(requestId, 'rejected')
+        rememberRequest(requestId, false)
+        if (previous) {
+          // A rejected retry must keep the saved answer and its original position.
+          writeTurn(origin, requestId, originalTurn)
+        } else writeTurn(origin, requestId, [])
+        setError(destination, issue.text, issue.kind)
+        return false
+      }
       if (!issue) setError(destination, '网络连接中断，正在恢复回答…')
       try {
         const saved = issue && issue.kind !== 'uncertain'
@@ -413,11 +337,12 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
           return true
         }
         if (issue?.kind === 'uncertain') {
-          if (isDraft(destination)) pendingDrafts.current.set(requestId, destination)
+
           showUnconfirmed('unknown', issue.text)
           return true
         }
         rememberRequest(requestId, false)
+        storage.finish(requestId, issue ? 'rejected' : 'unsaved')
         if (!previous && issue) {
           writeTurn(origin, requestId, [])
           setError(destination, issue.text, issue.kind)
@@ -427,7 +352,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
       } catch {
         if (isCurrent() && !settled) {
           setError(destination, '')
-          if (isDraft(destination)) pendingDrafts.current.set(requestId, destination)
+
           showUnconfirmed('unknown')
         }
       }
@@ -435,12 +360,10 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
     } finally {
       cancelFrame()
       delivery.abort()
-      clearTimeout(pollingTimer)
+      stopPolling?.()
       if (isCurrent()) {
-        inFlight.current = null
-        setPendingId(null)
-        setStopping(false)
-        setCanStop(false)
+        index.release(attempt)
+        refresh()
       }
     }
   }
@@ -450,11 +373,11 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
   }, [])
 
   return {
-    pendingId, forgetErrors, canStop, stopping, stop: () => inFlight.current?.stop?.(),
+    tasks, markRead, unread, forgetErrors, canStop, stopping, stop,
     sendError: errors[activeId],
     clearError: (sessionId: string) => setError(sessionId, ''),
-    send: (question: string, streaming: boolean, image?: File, scope?: DocumentScopeRequest) =>
-      runSend(question, streaming, image, undefined, scope),
+    send: (question: string, streaming: boolean, image?: File, scope?: DocumentScopeRequest, draftRevision?: string) =>
+      runSend(question, streaming, image, undefined, scope, draftRevision),
     retry: (message: ChatMessage, streaming: boolean) => runSend(message.content, streaming, undefined, message),
   }
 }

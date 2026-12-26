@@ -12,6 +12,7 @@ import (
 
 // Repository 是账号登录和身份校验需要的数据接口，由数据层实现。
 type Repository interface {
+	ID(context.Context, string) (int64, error)
 	Credentials(ctx context.Context, username string) (model.User, error)
 	Exists(ctx context.Context, username string) (bool, error)
 }
@@ -19,6 +20,10 @@ type Repository interface {
 type Service struct{ repo Repository }
 
 func NewService(repo Repository) *Service { return &Service{repo: repo} }
+
+func (s *Service) ID(ctx context.Context, username string) (int64, error) {
+	return s.repo.ID(ctx, username)
+}
 
 // Exists 供令牌中间件校验账号是否仍然存在。
 func (s *Service) Exists(ctx context.Context, username string) (bool, error) {

@@ -71,7 +71,7 @@ func NewHTTPHandler(db *gorm.DB) (http.Handler, func()) {
 func newHTTPHandler(db *gorm.DB, documents *documentapp.Service, cleanup memoryapp.Notifier) (http.Handler, func()) {
 	// 唯一的模型创建入口：聊天、摘要和图片描述都从这里取模型实例。
 	models := llm.NewManagedProvider(llm.ProviderFunc(deepseek.NewChatModel), budget.Admit)
-	store := mysqlstore.NewChatStore(db)
+	store := mysqlstore.NewLimitedChatStore(db, config.ChatTurnLimit())
 	contextBuilder, summaries := chatapp.NewContextBuilder(mysqlstore.NewPromptStore(db), models)
 	weather := mcp.NewWeatherClient()
 	images := imageapp.NewService(store, imagetool.NewDescriber(models))
@@ -89,7 +89,7 @@ func newHTTPHandler(db *gorm.DB, documents *documentapp.Service, cleanup memorya
 		Image: httpimage.NewHandler(func(ctx context.Context, owner string, source io.Reader) (model.ChatImage, error) {
 			return chatimage.Save(ctx, db, owner, source)
 		}),
-		User:       httpuser.NewHandler(users.Login),
+		User:       httpuser.NewHandler(users.ID, users.Login),
 		UserExists: users.Exists,
 	}
 	return httpapi.NewRouter(handlers), func() {

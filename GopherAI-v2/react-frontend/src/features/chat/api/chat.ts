@@ -120,6 +120,31 @@ export async function getHistory(sessionId: string, signal: AbortSignal, before?
   return data
 }
 
+export interface ProgressResult extends ApiResult {
+  requestId: string
+  executionId: string
+  sessionId: string
+  userMessageId: number
+  status: TurnStatus
+  revision: number
+  changed: boolean
+  statusOnly?: boolean
+  stopping?: boolean
+  progress?: ChatProgressState
+  steps?: ToolStep[]
+  taskPlan?: TaskPlan
+}
+
+export async function getProgress(id: string, executionId: string, since: number, signal: AbortSignal) {
+  const { data } = await api.get<ProgressResult>('/AI/chat/requests/' + encodeURIComponent(id) + '/progress',
+    { signal, params: { executionId, since } })
+  checkResult(data, '进度暂不可用')
+  if (data.requestId !== id || data.executionId !== executionId || !data.sessionId ||
+    !data.userMessageId || !Number.isSafeInteger(data.revision) || data.revision < 0 ||
+    !['processing', 'completed', 'failed', 'stopped'].includes(data.status)) throw new Error('进度编号无效')
+  return data
+}
+
 export async function getChatResult(requestId: string, signal: AbortSignal) {
   const response = await api.get<ChatResult>('/AI/chat/requests/' + encodeURIComponent(requestId), {
     signal,

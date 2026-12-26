@@ -1,3 +1,4 @@
+import { sectionKey } from '../../citations/section'
 import { lazy, Suspense, memo, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { DocumentCitation } from '../../citations/types'
 import { ChatImage } from '../../images/ChatImage'
@@ -25,7 +26,9 @@ function buildSources(answer: ChatMessage | undefined, documents: Set<string> | 
   const order: SourceEntry[] = []
 
   for (const citation of answer.citations ?? []) {
-    const key = [citation.documentId ?? citation.fileName, citation.startLine, citation.endLine, citation.excerpt].join('\u0000')
+    const sectionId = sectionKey(citation.sectionId)
+    const position = sectionId ? ['section', sectionId] : ['lines', citation.startLine, citation.endLine]
+    const key = JSON.stringify([citation.documentId ?? citation.fileName, ...position, citation.excerpt])
     const merged = entries.get(key)
     if (merged) {
       if (!merged.ids.includes(citation.id)) merged.ids.push(citation.id)
@@ -38,7 +41,7 @@ function buildSources(answer: ChatMessage | undefined, documents: Set<string> | 
       lineLabel: lineLabel(citation),
       heading: citation.heading,
       excerpt: citation.excerpt,
-      documentId: citation.documentId,
+      documentId: citation.documentId, sectionId,
       startLine: citation.startLine,
       endLine: citation.endLine,
       deleted: false,

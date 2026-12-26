@@ -7,6 +7,7 @@ export function setToken(token: string) {
 }
 
 export function clearToken() {
+  window.dispatchEvent(new Event('gopherai:logout'))
   localStorage.removeItem('token')
 }
 

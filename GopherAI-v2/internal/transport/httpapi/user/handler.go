@@ -5,6 +5,7 @@ import (
 	"GopherAI/internal/transport/httpapi/response"
 	"context"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -20,11 +21,22 @@ type LoginResponse struct {
 }
 
 type Handler struct {
+	id    func(context.Context, string) (int64, error)
 	login func(context.Context, string, string) (string, code.Code)
 }
 
-func NewHandler(login func(context.Context, string, string) (string, code.Code)) *Handler {
-	return &Handler{login: login}
+func NewHandler(id func(context.Context, string) (int64, error), login func(context.Context, string, string) (string, code.Code)) *Handler {
+	return &Handler{id: id, login: login}
+}
+
+func (h *Handler) Me(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	id, err := h.id(c.Request.Context(), c.GetString("userName"))
+	if err != nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"status_msg": "暂时无法确认账号。"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"status_code": code.CodeSuccess, "userId": strconv.FormatInt(id, 10)})
 }
 
 func (h *Handler) Login(c *gin.Context) {

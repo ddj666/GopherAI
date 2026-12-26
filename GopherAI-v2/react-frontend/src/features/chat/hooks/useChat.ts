@@ -1,4 +1,6 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { clearPendingChatRequests } from './chatRecovery'
+import { draftStore } from '../drafts/store'
+import { useCallback, useSyncExternalStore, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { planChatCache, retainFrom } from '../utils/chatCache'
 import type { ChatResult } from '../api/chat'
 import { emptyThread, mergeHistory, mergeMessages, replaceTurn, turnMessages, type ChatMessage } from '../utils/chatMessages'
@@ -14,6 +16,35 @@ interface Threads {
 export function useChat(browsingSessionId?: string) {
   const sessionList = useChatSessions()
   const { activeId, registerSession } = sessionList
+  const [storage] = useState(draftStore)
+  const local = useSyncExternalStore(storage.subscribe, storage.snapshot)
+  const { restoreInitial } = sessionList
+  useEffect(() => {
+    const controller = new AbortController()
+    void storage.init(controller.signal, restoreInitial)
+    const flush = () => { void storage.flush() }
+    const hide = () => { if (document.hidden) flush() }
+    const changed = (event: StorageEvent) => {
+      if ((event.key === 'token' || event.key === null) && !storage.valid()) {
+        clearPendingChatRequests()
+        storage.logout()
+        window.location.replace('/login')
+      }
+    }
+    window.addEventListener('storage', changed)
+    window.addEventListener('pagehide', flush)
+    window.addEventListener('gopherai:logout', storage.logout)
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      controller.abort()
+      window.removeEventListener('storage', changed)
+      window.removeEventListener('pagehide', flush)
+      window.removeEventListener('gopherai:logout', storage.logout)
+      document.removeEventListener('visibilitychange', hide)
+      storage.dispose()
+    }
+  }, [storage, restoreInitial])
+  useLayoutEffect(() => { void storage.flush() }, [storage, activeId])
   const [threads, setThreads] = useState<Threads>({ messages: {}, sessionByDraft: {} })
   const visited = useRef(new Map<string, number>())
   const visitSequence = useRef(0)
@@ -74,13 +105,14 @@ export function useChat(browsingSessionId?: string) {
     writeTurn(result.sessionId, result.requestId, turnMessages(result, true))
   }, [registerSession, writeTurn])
 
-  const { send, retry, stop, canStop, stopping, pendingId, sendError, clearError, forgetErrors } = useChatSend({
-    activeId, isSyncing, bindSession, writeTurn, restoreTurn,
+  const { send, retry, stop, canStop, stopping, tasks, markRead, unread, sendError, clearError, forgetErrors } = useChatSend({
+    activeId, storage, ready: local.ready, isSyncing, bindSession, writeTurn, restoreTurn,
   })
 
   useLayoutEffect(() => {
-    const { forget, trim } = planChatCache(visited.current, activeId, pendingId, threads.messages, cacheStates)
-    const clearMappings = pendingId === null && Object.keys(threads.sessionByDraft).length > 0
+    const { forget, trim } = planChatCache(visited.current, activeId, tasks, threads.messages, cacheStates)
+    const mappings = Object.entries(threads.sessionByDraft).filter(([key]) => tasks.has(key))
+    const clearMappings = mappings.length < Object.keys(threads.sessionByDraft).length
     if (!forget.size && !trim.size && !clearMappings) return
     for (const id of forget) visited.current.delete(id)
     if (forget.size || trim.size) pruneHistory(forget, trim)
@@ -89,9 +121,20 @@ export function useChat(browsingSessionId?: string) {
       const messages = { ...state.messages }
       for (const id of forget) delete messages[id]
       for (const [id, first] of trim) messages[id] = retainFrom(messages[id] ?? emptyThread, first)
-      return { messages, sessionByDraft: clearMappings ? {} : state.sessionByDraft }
+      return { messages, sessionByDraft: clearMappings ? Object.fromEntries(mappings) : state.sessionByDraft }
     })
-  }, [activeId, pendingId, threads, cacheStates, pruneHistory, forgetErrors])
+  }, [activeId, tasks, threads, cacheStates, pruneHistory, forgetErrors])
+
+  // Avoid listing both the provisional and saved rows while a concurrent first send is binding.
+  const { refreshSessions } = sessionList
+  const hadTasks = useRef(false)
+  useEffect(() => {
+    if (tasks.size) hadTasks.current = true
+    else if (hadTasks.current) {
+      hadTasks.current = false
+      void refreshSessions()
+    }
+  }, [tasks, refreshSessions])
 
   async function loadHistory(sessionId: string) {
     const ok = await sync(sessionId)
@@ -100,7 +143,7 @@ export function useChat(browsingSessionId?: string) {
   }
 
   return {
-    ...sessionList, pendingId, messages: threads.messages[activeId] ?? emptyThread, cachedMessages: threads.messages,
+    ...sessionList, storage, local, tasks, markRead, unread, messages: threads.messages[activeId] ?? emptyThread, cachedMessages: threads.messages,
     history, sendError, clearError, loadHistory, loadOlder, refreshLatest, send, retry, stop, canStop, stopping,
   }
 }

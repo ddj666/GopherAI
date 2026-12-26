@@ -16,6 +16,7 @@ type TurnStore interface {
 	RequestStop(context.Context, string, string, string) error
 	MaintainTurn(context.Context, chat.Lease, bool) (bool, error)
 	PrepareTurn(ctx context.Context, userName string, req PrepareTurnInput, prepared *PreparedTurn, imageExists func(owner, id string) error) (model.ChatTurn, model.Message, bool, error)
+	ReadProgress(context.Context, string, string) (model.ChatTurn, error)
 	ReadTurn(ctx context.Context, userName, requestID string) (model.ChatTurn, error)
 	ReadTurnMessage(ctx context.Context, id uint) (model.Message, error)
 	ReadTurnSession(ctx context.Context, userName, sessionID string) (model.Session, error)

@@ -1,3 +1,4 @@
+import { CitationViewer } from './CitationViewer'
 import { useEffect, useRef, useState } from 'react'
 import { readDocument } from '../documents/api/documents'
 
@@ -11,6 +12,7 @@ export interface SourceEntry {
   heading?: string
   excerpt?: string
   documentId?: string
+  sectionId?: string
   deleted: boolean
 }
 
@@ -37,6 +39,7 @@ export function CitationSource({ source, id, number, returnToAnswer }: {
   number: number
   returnToAnswer: () => void
 }) {
+  const [view, setView] = useState(false)
   const [nearby, setNearby] = useState<NearbyLine[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
@@ -71,7 +74,7 @@ export function CitationSource({ source, id, number, returnToAnswer }: {
     </>
   )
   const className = 'turn-source' + (source.deleted ? ' is-deleted' : '')
-  if (!source.excerpt && !source.heading) {
+  if (!source.excerpt && !source.heading && !source.sectionId) {
     return <div className={className + ' is-static'}>{name}</div>
   }
 
@@ -82,7 +85,16 @@ export function CitationSource({ source, id, number, returnToAnswer }: {
         {source.heading && <strong className="turn-source-heading">{source.heading}</strong>}
         {source.excerpt && <blockquote className="turn-source-excerpt"><mark>{source.excerpt}</mark></blockquote>}
         {source.deleted && <p className="turn-source-gone">文件已删除，保留当时摘录。</p>}
-        {source.documentId && !source.deleted && source.startLine !== undefined && (
+        {source.documentId && source.sectionId && !source.deleted && (
+          <>
+            <button type="button" className="turn-source-action" aria-haspopup="dialog"
+              onClick={() => setView(true)}>查看原文位置</button>
+            {view && <CitationViewer documentId={source.documentId} sectionId={source.sectionId}
+              fileName={source.fileName} excerpt={source.excerpt} close={() => setView(false)}
+              returnToAnswer={returnToAnswer} />}
+          </>
+        )}
+        {source.documentId && !source.sectionId && !source.deleted && source.startLine !== undefined && (
           <button type="button" className="turn-source-action" aria-expanded={nearby !== null}
             disabled={loading} onClick={() => void toggleNearby()}>
             {loading ? '正在读取原文…' : nearby ? '收起附近内容' : '查看附近内容'}

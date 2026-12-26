@@ -8,7 +8,7 @@ import (
 type ChatTurn struct {
 	WorkerID           string             `gorm:"size:64" json:"-"`
 	LeaseToken         string             `gorm:"size:36" json:"-"`
-	LeaseUntil         *time.Time         `gorm:"type:datetime(3);index:idx_chat_turn_lease,priority:2" json:"-"`
+	LeaseUntil         *time.Time         `gorm:"type:datetime(3);index:idx_chat_turn_lease,priority:2;index:idx_chat_owner_live,priority:3" json:"-"`
 	HeartbeatAt        *time.Time         `gorm:"type:datetime(3)" json:"-"`
 	StopRequestedAt    *time.Time         `gorm:"type:datetime(3)" json:"-"`
 	ErrorCode          string             `gorm:"size:64" json:"-"`
@@ -21,12 +21,12 @@ type ChatTurn struct {
 	ContextDocumentIDs []uint             `gorm:"type:text;serializer:json"`
 	TrackedDocuments   bool               `gorm:"not null;default:false"`
 	PromptTokens       int                `gorm:"not null;default:0"`
-	UserName           string             `gorm:"primaryKey;size:64"`
+	UserName           string             `gorm:"primaryKey;size:64;index:idx_chat_owner_live,priority:1"`
 	RequestID          string             `gorm:"primaryKey;size:36"`
 	SessionID          string             `gorm:"size:36;not null;index:idx_chat_turn_session_status,priority:1;index:idx_chat_turn_history,priority:1;index:idx_chat_turn_snapshot,priority:1"`
 	UserMessageID      uint               `gorm:"not null;uniqueIndex;index:idx_chat_turn_snapshot,priority:2"`
 	ReplyID            *uint              `gorm:"uniqueIndex"`
-	Status             chat.TurnStatus    `gorm:"size:16;not null;index:idx_chat_turn_session_status,priority:2;index:idx_chat_turn_lease,priority:1"`
+	Status             chat.TurnStatus    `gorm:"size:16;not null;index:idx_chat_turn_session_status,priority:2;index:idx_chat_turn_lease,priority:1;index:idx_chat_owner_live,priority:2"`
 	ErrorMessage       string             `gorm:"size:256;not null"`
 	Sources            []string           `gorm:"type:text;serializer:json"`
 	Citations          []DocumentCitation `gorm:"type:mediumtext;serializer:json"`

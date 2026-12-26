@@ -1,5 +1,23 @@
 # GopherAI V2 核心技术
 
+## v2.3.3 聊天接口
+
+2026-12-26，为并发会话、轻量查询、引用定位与本机草稿补充接口说明。以下路径相对 `/api/v1`，均走登录校验。见[路由](../GopherAI-v2/internal/transport/httpapi/router.go)、[架构](architecture.md#v233-会话与执行)和[验收](experience-v233-acceptance.md)。
+
+| 操作 | 请求与结果 |
+| --- | --- |
+| 普通或流式发送 | 继续使用 `POST /AI/chat/auto` 与 `/AI/chat/auto/stream`。同一会话忙返回 409 `session_busy`，账号额度满返回 429 `account_busy`。已存在的同一请求先做幂等校验。 |
+| 查询进度 | `GET /AI/chat/requests/:id/progress?executionId=UUID&since=N`。返回请求、执行、会话、用户消息编号，以及 `status`、`revision`、`changed`。停止中可含 `stopping`。有变化才带可用的 `progress`、`steps`、`taskPlan`，不含问题和回答正文。 |
+| 恢复 | 正常普通请求仍从原 POST 得到回答。断线后用原 `GET /AI/chat/requests/:id` 核实。若仍在处理，跟踪进度，可按执行编号停止，结束后读取完整结果。不要自动重发问题。 |
+| 查看段落 | `GET /file/documents/:id/sections/:sectionId/context?radius=1`。返回文档和命中段落编号、按位置排列的段落，含标题、起止行、文字和段落号。半径可为 0 至 2，越界返回 400。文档已删、非本人或段落错配返回 404。 |
+| 确定草稿归属 | `GET /user/me` 返回字符串 `userId`。同站点、同账号恢复，身份无法确认时只使用当前页面内存。主动退出、登录过期或其他标签页切换身份时，已初始化的草稿库清除原账号的本地记录。 |
+
+[进度查询](../GopherAI-v2/internal/application/chat/progress_query.go)只比较当前执行的版本。参数非法返回 400，账号下未找到为 404，执行已变更为 409。`statusOnly` 表示执行在别处或当前快照繁忙，应保留上次步骤。终态以数据库为准。新执行从 0 开始查询。
+
+[调度器](../GopherAI-v2/react-frontend/src/features/chat/hooks/chatProgress.ts)首次等待 800 ms，当前会话有变化后约 1 秒再查，无变化逐步退避到 4 秒，其他会话约 4 秒，附加不足 90 ms 的随机延迟。每个执行最多一个查询在途，5 秒超时。页面隐藏或离线暂停，恢复后立即检查。正常 SSE 不另发查询。
+
+[草稿库](../GopherAI-v2/react-frontend/src/features/chat/drafts/database.ts)使用 IndexedDB 的 `gopherai-chat` v1。`drafts`、`attachments` 和 `pendingRequests` 按站点、账号和记录编号隔离。文字停输 300 ms 后写入，连续编辑最多等 2 秒调度，换图和资料范围变化立即调度。比较版本与写入在同一事务内完成。只有服务端接受的对应版本可以清除。浏览器空间或访问受限时提示降级，不能保证强制关闭前最后一个尚未提交的修改已保存。
+
 ## v2.3.2 故障后的问答与消息
 
 2026-12-26，补充跨实例执行、保存确认和外部消息恢复。详见[执行与交付流程图](architecture.md#v232-执行权与消息交付)和[故障验收](reliability-acceptance.md)。
@@ -146,7 +164,7 @@ RRF 按文档 ID 和段落位置合并，每路只贡献一次 1/(60 + 排名)�
 
 React 为新提问生成 UUID 作为 `requestId`，将临时问题和回答放进原会话。Go 建立聊天轮次并保存问题。工具执行和模型生成发生在数据库事务之外，结束时服务写入最终状态。这个请求编号把页面中的临时回答、流式事件和数据库记录对应起来。刷新或连接中断后，客户端可按编号查询处理、完成、失败或主动停止状态，决定继续等待、展示已保存结果或重试。主动停止会校验本次执行编号，由持有执行权的 Go 实例取消请求，在存储可用时保存已流出的部分回答。切换会话后返回的事件仍属于原会话。[发送与恢复](../GopherAI-v2/react-frontend/src/features/chat/hooks/useChatSend.ts)、[后端轮次处理](../GopherAI-v2/internal/application/chat/send.go)
 
-流式回复用 `start` 确认会话和请求，`progress` 显示正在做什么，`step` 记录工具结果，`delta` 传正文。保存后以 `done` 确认完成，主动停止或失败使用 `stopped` 或 `error`。普通回复通过请求状态接口查询相同的进度，正文保存后整条返回。 [后端进度](../GopherAI-v2/internal/application/chat/progress.go) · [事件解析](../GopherAI-v2/react-frontend/src/features/chat/api/readChatStream.ts)
+流式回复用 `start` 确认会话和请求，`progress` 显示正在做什么，`step` 记录工具结果，`delta` 传正文。保存后以 `done` 确认完成，主动停止或失败使用 `stopped` 或 `error`。普通回复通过轻量进度接口查询，正文保存后从原发送请求整条返回。 [后端进度](../GopherAI-v2/internal/application/chat/progress.go) · [事件解析](../GopherAI-v2/react-frontend/src/features/chat/api/readChatStream.ts)
 
 会话列表按更新时间和会话 ID 倒序，每页最多返回 30 个。浏览器为最近访问的 10 个非活动会话各保留最多 100 条消息。正在发送或恢复的会话继续保留，裁剪后从保留范围内最旧的一条消息继续往前翻。 [会话列表与缓存](implementation-plan.md#会话列表与内存缓存)
 

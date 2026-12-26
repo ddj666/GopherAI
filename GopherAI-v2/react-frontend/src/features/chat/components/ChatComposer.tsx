@@ -12,7 +12,6 @@ interface Props {
   question: string
   image?: File
   busy: boolean
-  sendingElsewhere: boolean
   canStop: boolean
   stopping: boolean
   notice: ReactNode
@@ -24,14 +23,11 @@ interface Props {
 }
 
 export function ChatComposer({
-  question, image, busy, sendingElsewhere, canStop, stopping, toolbar, notice, onQuestionChange, onImageChange, onSubmit, onStop,
+  question, image, busy, canStop, stopping, toolbar, notice, onQuestionChange, onImageChange, onSubmit, onStop,
 }: Props) {
   return (
     <div className="chat-composer">
       {notice}
-      {sendingElsewhere && (
-        <p className="chat-progress" role="status">另一会话正在生成回复…</p>
-      )}
       {image && (
         <ChatImagePreview file={image} disabled={busy} onChange={onImageChange} />
       )}

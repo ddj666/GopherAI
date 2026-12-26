@@ -2,6 +2,7 @@ package config
 
 import (
 	"GopherAI/internal/domain/retrieval"
+	"fmt"
 	"log"
 
 	"github.com/BurntSushi/toml"
@@ -102,14 +103,26 @@ func AgentSettings() AgentConfig {
 	return config.Agent
 }
 
+type ChatConcurrency struct {
+	MaxConcurrentTurnsPerUser int `toml:"maxConcurrentTurnsPerUser"`
+}
+
+func ChatTurnLimit() int {
+	if config == nil || config.ChatConcurrency.MaxConcurrentTurnsPerUser == 0 {
+		return 3
+	}
+	return config.ChatConcurrency.MaxConcurrentTurnsPerUser
+}
+
 type Config struct {
-	Agent          AgentConfig `toml:"agent"`
-	RAG            RAGConfig   `toml:"rag"`
-	MysqlConfig    `toml:"mysqlConfig"`
-	JwtConfig      `toml:"jwtConfig"`
-	MainConfig     `toml:"mainConfig"`
-	Rabbitmq       `toml:"rabbitmqConfig"`
-	DeepSeekConfig `toml:"deepSeekConfig"`
+	ChatConcurrency ChatConcurrency `toml:"chatConcurrency"`
+	Agent           AgentConfig     `toml:"agent"`
+	RAG             RAGConfig       `toml:"rag"`
+	MysqlConfig     `toml:"mysqlConfig"`
+	JwtConfig       `toml:"jwtConfig"`
+	MainConfig      `toml:"mainConfig"`
+	Rabbitmq        `toml:"rabbitmqConfig"`
+	DeepSeekConfig  `toml:"deepSeekConfig"`
 }
 
 var config *Config
@@ -120,6 +133,9 @@ func InitConfig() error {
 	meta, err := toml.DecodeFile("config/config.toml", loaded)
 	if err != nil {
 		return err
+	}
+	if meta.IsDefined("chatConcurrency", "maxConcurrentTurnsPerUser") && loaded.ChatConcurrency.MaxConcurrentTurnsPerUser < 1 {
+		return fmt.Errorf("chatConcurrency.maxConcurrentTurnsPerUser must be positive")
 	}
 	if err := loaded.Rabbitmq.defaults(meta); err != nil {
 		return err

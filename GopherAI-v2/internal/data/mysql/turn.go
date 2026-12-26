@@ -133,6 +133,28 @@ func (s *ChatStore) PrepareTurn(ctx context.Context, userName string, req Prepar
 		if err != nil {
 			return err
 		}
+		// 在账号锁内用同一个读视图检查重复请求和有效租约。
+		// 重复首发必须先回滚临时会话，再由应用层核对问题和图片。
+		var slots struct {
+			Duplicate bool
+			Live      int
+		}
+		if err := tx.Model(&model.ChatTurn{}).
+			Select("COUNT(*) AS live, EXISTS(SELECT 1 FROM chat_turns WHERE user_name=? AND request_id=?) AS duplicate", userName, req.RequestID).
+			Where("user_name=? AND status=? AND lease_until>UTC_TIMESTAMP(3)", userName, model.ChatProcessing).
+			Scan(&slots).Error; err != nil {
+			return err
+		}
+		if turn.RequestID == "" && slots.Duplicate {
+			return chat.ErrDuplicateTurn
+		}
+		limit := s.maxTurns
+		if limit <= 0 {
+			limit = 3
+		}
+		if slots.Live >= limit {
+			return chat.ErrAccountBusy
+		}
 		// The session is locked above or was inserted in this transaction.
 		if !newSession {
 			conversation.HistoryVersion++

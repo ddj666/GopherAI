@@ -97,7 +97,8 @@ function ChatContent() {
     chat.activeId, chat.messages, chat.history?.syncVersion, chat.history?.prependVersion, chat.cachedMessages,
   )
   const { documents, updateDocuments } = useDocumentAvailability()
-  const conversationBusy = Boolean(chat.pendingId || chat.history?.loading)
+  const sending = chat.tasks.has(chat.activeId)
+  const conversationBusy = Boolean(!chat.local.ready || sending || chat.history?.loading)
   const { code: sessionCode } = useSessionNumbers(chat.sessions)
   const activeName = chat.activeSession?.name?.trim()
     || (isDraft(chat.activeId) ? '新聊天' : '未命名会话')
@@ -128,7 +129,7 @@ function ChatContent() {
   const autoSync = useAutoSync({
     enabled: !readingSearch && Boolean(chat.activeSession && chat.history?.initialized),
     sessionId: chat.activeSession?.sessionId,
-    busy: Boolean(chat.history?.loading || chat.history?.loadingOlder) || chat.pendingId === chat.activeId,
+    busy: Boolean(chat.history?.loading || chat.history?.loadingOlder) || sending,
     followsLatest: historyScroll.isFollowingLatest,
     refresh: chat.refreshLatest,
     cachedMessages: chat.cachedMessages,
@@ -146,10 +147,24 @@ function ChatContent() {
     syncDoneTimer.current = window.setTimeout(() => setSynced(''), 700)
   }
 
-  const sending = Boolean(chat.pendingId) && chat.pendingId === chat.activeId
 
   const activeId = chat.activeId
-  const { draft, streaming, setStreaming, updateDraft, selectImage, submit } = useChatDraft(activeId, conversationBusy, chat.send)
+  const { draftTitles, draft, streaming, setStreaming, updateDraft, selectImage, submit, invalidScope } = useChatDraft(chat, conversationBusy, documents)
+
+  const statuses = { ...chat.unread }
+  const temporary = { ...draftTitles }
+  for (const [id, draft] of Object.entries(chat.local.drafts)) {
+    if (!isDraft(id) && (draft.question || draft.image)) statuses[id] ??= '草稿'
+  }
+  for (const task of new Set(chat.tasks.values())) {
+    statuses[task.destination] = task.stopping ? '停止中' : '执行中'
+    if (isDraft(task.destination)) temporary[task.destination] = task.label
+    else delete temporary[task.origin]
+  }
+  const rows = Object.entries(temporary).map(([sessionId, name]) => {
+    statuses[sessionId] ??= '草稿'
+    return { sessionId, name, createdAt: '', updatedAt: '' }
+  })
 
   function changeImage(image?: File) {
     selectImage(image)
@@ -170,6 +185,7 @@ function ChatContent() {
     setFocused(item.messageId === undefined ? null : {
       sessionId: item.sessionId, messageId: item.messageId, key: ++searchNavigation.current,
     })
+    chat.markRead(item.sessionId)
     chat.openSession(item.sessionId, {
       sessionId: item.sessionId, name: item.sessionTitle,
       createdAt: item.sessionCreatedAt, updatedAt: item.sessionUpdatedAt,
@@ -186,6 +202,7 @@ function ChatContent() {
     rememberReading()
     const point = historyScroll.resumePoint(id)
     setFocused(point ? { sessionId: id, ...point, key: ++searchNavigation.current } : null)
+    chat.markRead(id)
     if (id !== activeId) chat.openSession(id)
   }
 
@@ -211,9 +228,9 @@ function ChatContent() {
   return (
     <div className={sidebarOpen ? 'chat-page' : 'chat-page is-collapsed'}>
       <SessionSidebar
-        mobile={mobile} open={sidebarOpen} pendingId={chat.pendingId} onCollapse={toggleSidebar} motion={motion}
+        mobile={mobile} open={sidebarOpen} statuses={statuses} onCollapse={toggleSidebar} motion={motion}
         activeId={activeId} activeSession={chat.activeSession}
-        sessions={chat.sessions} sessionCode={sessionCode} sessionError={chat.sessionError}
+        sessions={[...rows, ...chat.sessions]} sessionCode={sessionCode} sessionError={chat.sessionError}
         loadingSessions={chat.loadingSessions} loadingMoreSessions={chat.loadingMoreSessions}
         refreshingSessions={chat.refreshingSessions} hasMoreSessions={chat.hasMoreSessions}
         loadMoreSessions={chat.loadMoreSessions} refreshSessions={chat.refreshSessions}
@@ -256,7 +273,6 @@ function ChatContent() {
         </div>
         <ChatComposer
           question={draft.question} image={draft.image} busy={conversationBusy}
-          sendingElsewhere={Boolean(chat.pendingId && chat.pendingId !== activeId)}
           canStop={sending && chat.canStop} stopping={chat.stopping} onStop={chat.stop}
           onQuestionChange={(question) => updateDraft({ question })}
           onImageChange={changeImage} onSubmit={(question) => {
@@ -267,6 +283,8 @@ function ChatContent() {
             submit(question)
           }}
           notice={<>
+            {chat.local.notice && <div className="chat-recovery" role="status">{chat.local.notice}</div>}
+            {invalidScope && <div className="chat-recovery" role="status">草稿中的资料已失效，请重新选择资料。</div>}
             {chat.sendError && <div className="chat-recovery" role="status">
               {chat.sendError.text}
               {chat.sendError.kind === 'upload' && draft.image && (
@@ -314,7 +332,7 @@ function ChatContent() {
         onOk={logout}
         onCancel={() => setConfirmingLogout(false)}
       >
-        <p>确定要退出登录吗？</p>
+        <p>退出后会清除本账号在此浏览器中的草稿和待发送图片。已保存的对话不受影响。</p>
       </Modal>
     </div>
   )

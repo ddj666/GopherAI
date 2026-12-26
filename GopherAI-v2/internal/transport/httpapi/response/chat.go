@@ -18,6 +18,9 @@ func ChatError(c *gin.Context, err error) {
 	status := http.StatusInternalServerError
 	message := "聊天服务暂时不可用，请稍后重试。"
 	switch {
+	case errors.Is(err, chat.ErrAccountBusy):
+		c.JSON(http.StatusTooManyRequests, gin.H{"status_msg": chat.ErrAccountBusy.Error(), "errorCode": "account_busy"})
+		return
 	case errors.Is(err, storage.ErrTemporary):
 		c.JSON(http.StatusServiceUnavailable, gin.H{"status_msg": message, "errorCode": "storage_unavailable"})
 		return

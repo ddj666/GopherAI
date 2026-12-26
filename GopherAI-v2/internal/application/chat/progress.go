@@ -18,6 +18,7 @@ func (g *Generation) Advance(stage, input, message string) (chat.Progress, bool,
 	if g.progress.Type == stage && (stage == "generating" || stage == "preparing") {
 		return g.progress, false, nil
 	}
+	g.revision++
 	g.stepSequence++
 	g.progress = chat.Progress{
 		RequestID: g.key.RequestID, StepID: "step-" + strconv.Itoa(g.stepSequence), Type: stage,
@@ -37,6 +38,7 @@ func (g *Generation) RecordStep(step chat.ToolStep) (chat.ToolStep, error) {
 		step.StepID = g.progress.StepID
 		g.progress = chat.Progress{}
 	}
+	g.revision++
 	g.steps = append(g.steps, step)
 	return step, nil
 }

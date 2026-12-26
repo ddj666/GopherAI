@@ -84,6 +84,7 @@ type Generation struct {
 	text         strings.Builder
 	progress     chat.Progress
 	toolInput    string
+	revision     uint64
 	stepSequence int
 	steps        []chat.ToolStep
 }
@@ -103,7 +104,8 @@ func (g *Generation) Append(text string) error {
 func (g *Generation) stop() {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	if !g.finalized {
+	if !g.finalized && !g.stopped {
+		g.revision++
 		g.stopped = true
 		g.cancel()
 	}
@@ -141,6 +143,7 @@ func (g *Generation) UpdatePlan(p *chat.Plan) error {
 	}
 	if g.plan == nil || p.Sequence > g.plan.Sequence {
 		g.plan = p.Copy()
+		g.revision++
 	}
 	return nil
 }

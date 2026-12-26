@@ -16,7 +16,7 @@ interface Props {
   activeId: string
   open: boolean
   mobile: boolean
-  pendingId: string | null
+  statuses: Record<string, string>
   onCollapse: () => void
   motion: ReturnType<typeof useReducedMotion>
   activeSession?: ChatSession
@@ -36,7 +36,7 @@ interface Props {
 }
 
 export function SessionSidebar({
-  activeId, open, mobile, pendingId, onCollapse, motion, activeSession, sessions, sessionCode, sessionError, loadingSessions,
+  activeId, open, mobile, statuses, onCollapse, motion, activeSession, sessions, sessionCode, sessionError, loadingSessions,
   loadingMoreSessions, refreshingSessions, hasMoreSessions, loadMoreSessions, refreshSessions,
   onNew, onOpen, onSearch, onLogout,
 }: Props) {
@@ -88,7 +88,7 @@ export function SessionSidebar({
               onClick={() => navigate(() => onOpen(sessionId))}>
               <span className="chat-session-number">
                 {sessionCode(sessionId)}
-                {pendingId === sessionId ? <strong>执行中</strong> : <time>{sessionDate(createdAt)}</time>}
+                {statuses[sessionId] ? <strong>{statuses[sessionId]}</strong> : <time>{sessionDate(createdAt)}</time>}
               </span>
               <span className="chat-session-name" title={name || '未命名会话'}>{name || '未命名会话'}</span>
             </button>

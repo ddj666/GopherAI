@@ -7,6 +7,7 @@ import (
 	"GopherAI/model"
 	"GopherAI/utils"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -20,6 +21,26 @@ type Handler struct {
 func NewHandler(service *chatapp.Service) *Handler {
 	return &Handler{service: service}
 }
+func (h *Handler) GetProgress(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	since, err := strconv.ParseUint(c.DefaultQuery("since", "0"), 10, 64)
+	if err != nil {
+		response.ChatError(c, chatapp.ErrInvalidAutoRequest)
+		return
+	}
+	result, err := h.service.GetProgress(c.Request.Context(), c.GetString("userName"), c.Param("id"), c.Query("executionId"), since)
+	if err != nil {
+		response.ChatError(c, err)
+		return
+	}
+	res := struct {
+		response.Response
+		chatapp.ProgressResult
+	}{ProgressResult: result}
+	res.Success()
+	c.JSON(http.StatusOK, res)
+}
+
 func (h *Handler) GetAutoResult(c *gin.Context) {
 	result, err := h.service.GetAutoResult(c.Request.Context(), c.GetString("userName"), c.Param("id"))
 	if err != nil {
