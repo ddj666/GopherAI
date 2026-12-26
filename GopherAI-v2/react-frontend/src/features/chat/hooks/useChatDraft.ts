@@ -10,13 +10,13 @@ export function useChatDraft(chat: ReturnType<typeof useChat>, busy: boolean, do
   const [streaming, setStreaming] = useState(false)
   const draft = local.drafts[activeId] ?? emptyDraft
   const selected = draft.documentScope?.mode === 'selected' ? draft.documentScope.documents : undefined
-  const invalidScope = Boolean(selected && (!selected.length || selected.some(d => !d.available || (documents && !documents.has(d.id)))))
+  const invalidScope = draft.scopeState === 'needsSelection' || Boolean(selected && (!selected.length || selected.some(d => !d.available || (documents && !documents.has(d.id)))))
 
   function updateDraft(update: Partial<Draft>) {
     storage.update(activeId, update)
   }
   function submit(question: string) {
-    if (busy || !question.trim() || invalidScope) return
+    if (busy || !question.trim() || invalidScope || (draft.attachmentId && !draft.image)) return
     const scope = selected ? { mode: 'selected' as const, documentIds: selected.map(d => d.id) } : undefined
     void send(question, streaming, draft.image, scope, draft.revision)
   }

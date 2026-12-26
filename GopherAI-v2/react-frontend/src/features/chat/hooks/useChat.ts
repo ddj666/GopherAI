@@ -16,7 +16,7 @@ interface Threads {
 export function useChat(browsingSessionId?: string) {
   const sessionList = useChatSessions()
   const { activeId, registerSession } = sessionList
-  const [storage] = useState(draftStore)
+  const [storage] = useState(() => draftStore(sessionList.selectCopy))
   const local = useSyncExternalStore(storage.subscribe, storage.snapshot)
   const { restoreInitial } = sessionList
   useEffect(() => {
@@ -45,6 +45,8 @@ export function useChat(browsingSessionId?: string) {
     }
   }, [storage, restoreInitial])
   useLayoutEffect(() => { void storage.flush() }, [storage, activeId])
+  const attachment = local.drafts[activeId]?.attachmentId
+  useEffect(() => { void storage.restoreImage(activeId) }, [activeId, attachment, storage])
   const [threads, setThreads] = useState<Threads>({ messages: {}, sessionByDraft: {} })
   const visited = useRef(new Map<string, number>())
   const visitSequence = useRef(0)
@@ -105,7 +107,7 @@ export function useChat(browsingSessionId?: string) {
     writeTurn(result.sessionId, result.requestId, turnMessages(result, true))
   }, [registerSession, writeTurn])
 
-  const { send, retry, stop, canStop, stopping, tasks, markRead, unread, sendError, clearError, forgetErrors } = useChatSend({
+  const { send, retry, checkResult, stop, canStop, stopping, tasks, markRead, unread, sendError, clearError, forgetErrors } = useChatSend({
     activeId, storage, ready: local.ready, isSyncing, bindSession, writeTurn, restoreTurn,
   })
 
@@ -144,6 +146,6 @@ export function useChat(browsingSessionId?: string) {
 
   return {
     ...sessionList, storage, local, tasks, markRead, unread, messages: threads.messages[activeId] ?? emptyThread, cachedMessages: threads.messages,
-    history, sendError, clearError, loadHistory, loadOlder, refreshLatest, send, retry, stop, canStop, stopping,
+    history, sendError, clearError, loadHistory, loadOlder, refreshLatest, send, retry, checkResult, stop, canStop, stopping,
   }
 }

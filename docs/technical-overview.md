@@ -1,5 +1,18 @@
 # GopherAI V2 核心技术
 
+## v2.3.4 本地事务与交付
+
+2026-12-26。浏览器库 `gopherai-chat` 从 V1 升至 V2。保留原有三张存储表，新增 `draftUsage`。按站点和账号标识 owner，在同一写事务内读取目标版本、扣除旧记录逻辑大小、加上新记录大小并更新计数。计入 UTF-8 正文、资料范围序列化字节和图片大小。冲突副本全额计入。初始化维护、计数缺失或非法时可从元数据重建。30 MiB 上限独立于浏览器实际配额。
+
+|路径|处理边界|
+|---|---|
+|[冲突副本](../GopherAI-v2/react-frontend/src/features/chat/drafts/conflict.ts)|正式会话副本持久化 needsSelection。V1 空 selected 仍受保护，已丢失范围且没有来源信息的历史记录无法推断原选择。空列表不能作为禁止检索参数提交。|
+|[保存](../GopherAI-v2/react-frontend/src/features/chat/drafts/store.ts)|普通文字 300 ms 防抖，最长 2 秒调度，切换、隐藏、图片及范围变化触发保存。事务完成才清除对应版本的待保存标记。上传前等待保存并检查版本，登记待确认请求时再次核对。|
+|[附件](../GopherAI-v2/react-frontend/src/features/chat/drafts/attachments.ts)|新增和替换时生成附件编号，V1 兼容旧附件。首次选中才读取，文件类型与 5 MiB 上限沿用上传规则。缺失、暂时失败和加载中分别处理，未恢复前禁止静默改发文字。|
+|[执行归属](../GopherAI-v2/react-frontend/src/features/chat/utils/recoveryResult.ts)|按账号、任务对象、请求、执行及正式会话核对。完成状态须有回复编号。已停止或失败可无回复。确认最多 12 秒，停止提交一次，收到完整终态直接使用。未知结果保留请求编号，手动检查只发 GET。|
+
+上限、保留期、账号退出清理及内存降级策略保持不变。浏览器强制关闭时未提交内容仍可能丢失。
+
 ## v2.3.3 聊天接口
 
 2026-12-26，为并发会话、轻量查询、引用定位与本机草稿补充接口说明。以下路径相对 `/api/v1`，均走登录校验。见[路由](../GopherAI-v2/internal/transport/httpapi/router.go)、[架构](architecture.md#v233-会话与执行)和[验收](experience-v233-acceptance.md)。
@@ -15,8 +28,6 @@
 [进度查询](../GopherAI-v2/internal/application/chat/progress_query.go)只比较当前执行的版本。参数非法返回 400，账号下未找到为 404，执行已变更为 409。`statusOnly` 表示执行在别处或当前快照繁忙，应保留上次步骤。终态以数据库为准。新执行从 0 开始查询。
 
 [调度器](../GopherAI-v2/react-frontend/src/features/chat/hooks/chatProgress.ts)首次等待 800 ms，当前会话有变化后约 1 秒再查，无变化逐步退避到 4 秒，其他会话约 4 秒，附加不足 90 ms 的随机延迟。每个执行最多一个查询在途，5 秒超时。页面隐藏或离线暂停，恢复后立即检查。正常 SSE 不另发查询。
-
-[草稿库](../GopherAI-v2/react-frontend/src/features/chat/drafts/database.ts)使用 IndexedDB 的 `gopherai-chat` v1。`drafts`、`attachments` 和 `pendingRequests` 按站点、账号和记录编号隔离。文字停输 300 ms 后写入，连续编辑最多等 2 秒调度，换图和资料范围变化立即调度。比较版本与写入在同一事务内完成。只有服务端接受的对应版本可以清除。浏览器空间或访问受限时提示降级，不能保证强制关闭前最后一个尚未提交的修改已保存。
 
 ## v2.3.2 故障后的问答与消息
 

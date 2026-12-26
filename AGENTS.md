@@ -1,5 +1,7 @@
 # GopherAI 项目入口
 
+2026-12-26 稳定版 v2.3.4。复测先看[十二阶段计划](docs/reliability-v234-plan.md)、[专项记录](docs/reliability-v234-acceptance.md)和[兼容回退](docs/implementation-plan.md#v234-本地草稿升级)。新页面使用 gopherai-chat V2。仅在全新的隔离浏览器配置验证升级。禁止删除用户库或在已升级的配置直接部署只支持 V1 的页面。恢复任务先合并完整结果或标为待确认，再释放会话。
+
 2026-12-26 发布稳定版 v2.3.3。见[开发计划](docs/experience-v233-plan.md)、[逐项验收与复测命令](docs/experience-v233-acceptance.md)、[部署与回退](docs/implementation-plan.md#v233-体验与性能)。单会话串行，每账号默认并发 3 轮，所有实例配置一致。新增 `idx_chat_owner_live`。跨版本复测分库，验收草稿使用隔离浏览器，退出会清除本机本账号的草稿。涉及执行和恢复时核对 `requestId` 与 `executionId`，引用必须按账号、文档和段落校验。
 
 ### v2.3.2 可靠性基线

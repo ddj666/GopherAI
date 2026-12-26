@@ -1,8 +1,10 @@
 # GopherAI
 
-**v2.3.3 稳定版 · 2026-12-26**　[版本记录](CHANGELOG.md) · [体验与性能验收](docs/experience-v233-acceptance.md) · [升级与回退](docs/implementation-plan.md#v233-体验与性能)
+**v2.3.4 稳定版 · 2026-12-26**　[版本记录](CHANGELOG.md) · [可靠性验收](docs/reliability-v234-acceptance.md) · [升级与回退](docs/implementation-plan.md#v234-本地草稿升级)
 
-[发布说明与源码](https://github.com/ddj666/GopherAI/releases/tag/v2.3.3) · [前端验收](docs/design/frontend-v23-acceptance.md) · [任务与恢复](docs/design/agent-tasks.md)
+[发布说明与源码](https://github.com/ddj666/GopherAI/releases/tag/v2.3.4) · [前端验收](docs/design/frontend-v23-acceptance.md) · [任务与恢复](docs/design/agent-tasks.md)
+
+多标签页同时编辑时，系统保留独立副本。从已有会话分出的副本需要重新选择资料。图片无法恢复时，文字和其他草稿仍可用。断线后可以检查原问题的回答，确认期间其他会话仍能继续使用。
 
 上传日程和交通指南后，可以在一个会话里核对举办城市、签到时间和最近的地铁站，再查当地天气。任务图展示真实依赖。一次检索可以完成三项资料核对，天气只使用已核实的举办城市。若资料只写了出发地，回答保留其他已确认信息，并说明天气无法确认。
 

@@ -1,140 +1,122 @@
-import type { DocumentScope } from '../../documents/api/documents'
-
-export interface Draft {
-  question: string
-  image?: File
-  documentScope?: DocumentScope
-  revision: string
-}
-export interface Pending {
-  requestId: string
-  executionId: string
-  sessionKey: string
-  draftRevision?: string
-  storageKey?: string
-}
+import { account } from './quota.ts'
+import { contentBytes, legacyAttachment, loadImage } from './attachments.ts'
+import { conflictCopy, storedDraft } from './conflict.ts'
+import { compatibility, stores, ttl, read, transaction, type Draft, type Pending, type Stored } from './schema.ts'
+export { openDrafts, type Draft, type Pending } from './schema.ts'
 export type Delivery = 'accepted' | 'rejected' | 'unknown' | 'unsaved'
-interface RecordBase {
-  owner: string
-  id: string
-  expires: number
-  updated: number
-}
-interface Stored extends RecordBase {
-  revision: string
-  question: string
-  documentScope?: DocumentScope
-  size: number
-  image: boolean
-}
-const stores = ['drafts', 'attachments', 'pendingRequests']
-const ttl = 7 * 86400000
-const quota = 30 * 1024 * 1024
 
-export function openDrafts() {
-  return new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open('gopherai-chat', 1)
-    req.onupgradeneeded = () => {
-      for (const name of stores) {
-        const db = req.result.createObjectStore(name, { keyPath: ['owner', 'id'] })
-        db.createIndex('owner', 'owner')
-        db.createIndex('expires', 'expires')
-      }
-    }
-    req.onerror = req.onblocked = () => reject(new Error('无法打开草稿库'))
-    req.onsuccess = () => {
-      const db = req.result
-      db.onversionchange = () => db.close()
-      resolve(db)
-    }
-  })
-}
-
-function read<T>(req: IDBRequest<T>) {
-  return new Promise<T>((resolve, reject) => {
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
-  })
-}
-
-async function atomic<T>(db: IDBDatabase, fn: (tx: IDBTransaction) => Promise<T>) {
-  const tx = db.transaction(stores, 'readwrite')
-  const done = new Promise<void>((resolve, reject) => {
-    tx.oncomplete = () => resolve()
-    tx.onabort = () => reject(tx.error ?? new Error('草稿保存已中止'))
-  })
-  try {
-    const result = await fn(tx)
-    await done
-    return result
-  } catch (error) {
-    try { tx.abort() } catch { /* already closed */ }
-    await done.catch(() => undefined)
-    throw error
-  }
+function atomic<T>(db: IDBDatabase, fn: (tx: IDBTransaction) => Promise<T>) {
+  return transaction(db, [...stores, 'draftUsage'], 'readwrite', fn)
 }
 
 export function canClearDraft(item: Pending, current?: string) {
   return Boolean(item.draftRevision && item.draftRevision === current)
 }
 
-function remove(tx: IDBTransaction, owner: string, id: string) {
-  tx.objectStore('drafts').delete([owner, id])
-  tx.objectStore('attachments').delete([owner, id])
+async function remove(tx: IDBTransaction, row: Stored) {
+  await account(tx, row.owner, row.size)
+  tx.objectStore('drafts').delete([row.owner, row.id])
+  if (row.image) tx.objectStore('attachments').delete([row.owner, row.id])
+}
+
+// Attachment timestamps may predate a renewed draft. The parent controls retention.
+export function maintain(db: IDBDatabase, owner: string) {
+  return atomic(db, async tx => {
+    const drafts = tx.objectStore('drafts')
+    const cutoff = IDBKeyRange.upperBound(Date.now())
+    for (const key of await read(drafts.index('expires').getAllKeys(cutoff))) {
+      const row: Stored = await read(drafts.get(key))
+      await remove(tx, row)
+    }
+    for (const name of ['attachments', 'pendingRequests']) {
+      const store = tx.objectStore(name)
+      for (const key of await read(store.index('expires').getAllKeys(cutoff))) {
+        if (name === 'attachments' && (await read(drafts.get(key)))?.image) continue
+        store.delete(key)
+      }
+    }
+    await account(tx, owner, 0, 0, true)
+  })
 }
 
 export function hasContent(draft: Draft) {
-  return Boolean(draft.question || draft.image || draft.documentScope?.mode === 'selected')
+  return Boolean(draft.question || draft.image || draft.attachmentId || draft.documentScope?.mode === 'selected')
 }
 
-export function loadDrafts(db: IDBDatabase, owner: string) {
-  return atomic(db, async tx => {
-    for (const name of stores) {
-      const store = tx.objectStore(name)
-      for (const key of await read(store.index('expires').getAllKeys(IDBKeyRange.upperBound(Date.now())))) store.delete(key)
-    }
-    const pending: Pending[] = await read(tx.objectStore('pendingRequests').index('owner').getAll(owner))
-    const rows: Stored[] = await read(tx.objectStore('drafts').index('owner').getAll(owner))
-    const drafts: Record<string, Draft> = {}
-    for (const row of rows.sort((a, b) => b.updated - a.updated)) {
-      const image = row.image ? (await read(tx.objectStore('attachments').get([owner, row.id])))?.file : undefined
-      if (row.image && !(image instanceof File)) throw new Error('草稿图片丢失，请重新选择')
-      drafts[row.id] = { question: row.question, documentScope: row.documentScope, revision: row.revision, image }
-    }
-    return { drafts, pending }
+export function loadPending(db: IDBDatabase, owner: string) {
+  return transaction(db, ['pendingRequests'], 'readonly', async tx => {
+    const rows = await read(tx.objectStore('pendingRequests').index('owner').getAll(owner))
+    return rows.filter(row => row.expires > Date.now()) as Pending[]
   })
+}
+
+export async function loadDrafts(db: IDBDatabase, owner: string) {
+  const rows: Stored[] = await transaction(db, ['drafts'], 'readonly', tx =>
+    read(tx.objectStore('drafts').index('owner').getAll(owner)))
+  const drafts: Record<string, Draft> = {}
+  for (const row of rows.sort((a, b) => b.updated - a.updated)) {
+    if (row.expires <= Date.now()) continue
+    const draft = storedDraft(row)
+    if (compatibility && draft.attachmentId) Object.assign(draft, await loadImage(db, owner, row.id, draft.attachmentId))
+    drafts[row.id] = draft
+  }
+  return { drafts }
 }
 
 // Compare and save in one transaction. A stale tab cannot erase the other tab's edit.
 export function saveDraft(db: IDBDatabase, owner: string, key: string, draft: Draft, expected?: string) {
-  return atomic(db, async tx => {
+  return transaction(db, ['drafts', 'draftUsage', 'attachments'], 'readwrite', async tx => {
     const store = tx.objectStore('drafts')
-    const rows: Stored[] = await read(store.index('owner').getAll(owner))
-    const current = rows.find(row => row.id === key)
+    const current: Stored | undefined = await read(store.get([owner, key]))
     const conflict = current?.revision !== expected && current?.revision !== draft.revision
     if (!hasContent(draft)) {
-      if (!conflict) remove(tx, owner, key)
-      return { id: key, conflict }
+      if (!conflict && current) await remove(tx, current)
+      return { id: key, conflict, original: current }
     }
     const id = conflict ? 'draft:' + crypto.randomUUID() : key
-    let scope = draft.documentScope
-    if (!key.startsWith('draft:')) {
-      // The conflict copy opens as a new conversation and must not inherit all files silently.
-      scope = conflict ? { mode: 'selected', documents: [] } : undefined
+    const copy = conflict ? conflictCopy(key, draft) : draft
+    const scope = id.startsWith('draft:') ? copy.documentScope : undefined
+    const target = conflict ? undefined : current
+    const attachmentId = draft.attachmentId ?? (draft.image ? crypto.randomUUID() : undefined)
+    const imageSize = attachmentId ? draft.image?.size ?? draft.imageSize ?? 0 : 0
+    const size = contentBytes({ question: draft.question, documentScope: scope }) + imageSize
+    await account(tx, owner, target?.size, size)
+    const updated = Date.now()
+    const base = { owner, id, updated, expires: updated + ttl }
+    const row: Stored = { ...base, scopeState: copy.scopeState, sourceSessionId: copy.sourceSessionId,
+      question: draft.question, documentScope: scope, revision: draft.revision,
+      size, attachmentId, imageSize, image: Boolean(attachmentId) }
+    store.put(row)
+    const files = tx.objectStore('attachments')
+    const oldId = target?.image ? target.attachmentId ?? legacyAttachment : undefined
+    if (attachmentId && draft.image && (attachmentId !== oldId || compatibility)) {
+      files.put({ ...base, attachmentId, file: draft.image })
+    } else if (!attachmentId && target?.image) {
+      files.delete([owner, id])
+    } else if (conflict && attachmentId && !draft.image) {
+      // The original may already have a different file. Never copy that file.
+      const source = await read(files.get([owner, key]))
+      if (source?.file instanceof File && (source.attachmentId ?? legacyAttachment) === attachmentId) {
+        files.put({ ...base, attachmentId, file: source.file })
+      }
     }
-    const size = new Blob([draft.question, JSON.stringify(scope) ?? '']).size + (draft.image?.size ?? 0)
-    if (rows.reduce((sum, row) => sum + (row.id === id ? 0 : row.size), size) > quota) throw new Error('草稿容量不足')
-    const base = { owner, id, updated: Date.now(), expires: Date.now() + ttl }
-    store.put({ ...base, question: draft.question, documentScope: scope, revision: draft.revision, size, image: !!draft.image })
-    if (draft.image) tx.objectStore('attachments').put({ ...base, file: draft.image })
-    else tx.objectStore('attachments').delete([owner, id])
-    return { id, conflict }
+    return { id, conflict, original: current }
   })
 }
 
-export function remember(db: IDBDatabase, owner: string, item: Pending) {
-  return atomic(db, async tx => {
+export function matchesRevision(db: IDBDatabase, owner: string, key: string, expected?: string) {
+  return transaction(db, ['drafts'], 'readonly', async tx =>
+    (await read(tx.objectStore('drafts').get([owner, key])))?.revision === expected)
+}
+
+export function remember(db: IDBDatabase, owner: string, item: Pending, expected?: string) {
+  return transaction(db, ['drafts', 'pendingRequests'], 'readwrite', async tx => {
+    if (item.draftRevision) {
+      const current = await read(tx.objectStore('drafts').get([owner, item.sessionKey]))
+      if (current?.revision !== expected) return false
+    }
     tx.objectStore('pendingRequests').put({ owner, id: item.requestId, ...item, updated: Date.now(), expires: Date.now() + ttl })
+    return true
   })
 }
 
@@ -147,12 +129,13 @@ export function settle(db: IDBDatabase, owner: string, item: Pending, accepted: 
     if (!accepted || !item.draftRevision) return
     const key = item.storageKey ?? item.sessionKey
     const current = await read(tx.objectStore('drafts').get([owner, key]))
-    if (canClearDraft(item, current?.revision)) remove(tx, owner, key)
+    if (current && canClearDraft(item, current.revision)) await remove(tx, current)
   })
 }
 
 export function forgetOwner(db: IDBDatabase, owner: string) {
   return atomic(db, async tx => {
+    tx.objectStore('draftUsage').delete(owner)
     for (const name of stores) {
       const store = tx.objectStore(name)
       for (const key of await read(store.index('owner').getAllKeys(owner))) store.delete(key)

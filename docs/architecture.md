@@ -1,5 +1,15 @@
 # GopherAI V2 架构
 
+## v2.3.4 草稿与任务恢复
+
+2026-12-26，前端在 v2.3.3 的会话索引上收紧两条状态变更路径。服务端继续负责鉴权、问答持久化、并发限额与资料归属。
+
+1. [草稿状态](../GopherAI-v2/react-frontend/src/features/chat/drafts/store.ts)按站点和账号隔离。保存时比较原版本，冲突副本与原稿使用独立编号。编辑过程中到达的旧事务结果不能覆盖最新输入。正式会话分出的副本先选资料，再允许准备发送。
+2. [浏览器事务](../GopherAI-v2/react-frontend/src/features/chat/drafts/database.ts)管理正文、附件、待确认请求和容量。初始化时先读待确认请求，再按更新时间恢复元数据。选中后独立读取图片。附件保留期以所属草稿为准。
+3. [发送](../GopherAI-v2/react-frontend/src/features/chat/hooks/useChatSend.ts)与[恢复](../GopherAI-v2/react-frontend/src/features/chat/hooks/useChatRecovery.ts)复用同一个任务对象。轻量进度结束后停止轮询，保留会话占用。完整回答按原问题编号合并，确认失败则显示检查入口。已提交的对应版本可以清除，待确认记录保留到最终状态核实。
+
+[实现细节](technical-overview.md#v234-本地事务与交付) · [升级与回退](implementation-plan.md#v234-本地草稿升级)
+
 ## v2.3.3 会话与执行
 
 2026-12-26，将页面状态按会话分开，进度、停止及恢复按执行编号校验。复用既有模型、工具、问答租约和文档切分。[接口和调度](technical-overview.md#v233-聊天接口) · [性能对照](performance-acceptance.md#v233-进度与引用)

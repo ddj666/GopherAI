@@ -1,3 +1,4 @@
+import { isFinal, resultLabels } from '../utils/recoveryResult'
 import { useChatRecovery } from './useChatRecovery'
 import type { DraftStore } from '../drafts/store'
 import { watchProgress } from './chatProgress'
@@ -34,8 +35,8 @@ interface SendCallbacks {
 export function useChatSend({ storage, ready, activeId, isSyncing, bindSession, writeTurn, restoreTurn }: SendCallbacks) {
   const { index, tasks, active, refresh, markRead, notify, unread, stop, canStop, stopping } = useChatTasks(activeId)
   const [errors, setErrors] = useState<Record<string, SendNotice | undefined>>({})
-  const { invalidate, checkLater } = useChatRecovery({
-    storage, ready, index, active, refresh, bindSession, restoreTurn, writeTurn,
+  const { invalidate, checkLater, transferToRecovery } = useChatRecovery({
+    storage, ready, notify, index, active, refresh, bindSession, restoreTurn, writeTurn,
   })
 
   function setError(sessionId: string, text: string, kind?: SendNotice['kind']) {
@@ -68,6 +69,7 @@ export function useChatSend({ storage, ready, activeId, isSyncing, bindSession, 
     let destination = origin
     let stoppingAttempt = false
     let settled = false
+    let transferred = false
     let stopPolling: (() => void) | undefined
     // 停止接口可能先确认终态。届时只结束本轮传输和轮询，仍由 finally 释放发送锁。
     const delivery = new AbortController()
@@ -129,11 +131,11 @@ export function useChatSend({ storage, ready, activeId, isSyncing, bindSession, 
         refresh()
       }
       bindSession(origin, result)
-      storage.finish(requestId, 'accepted', result.status !== 'processing', result.executionId)
+      if (result.status === 'processing') storage.finish(requestId, 'accepted', false, result.executionId)
     }
 
     function showUnconfirmed(status: 'unknown' | 'unsaved', error?: string) {
-      storage.finish(requestId, status)
+      storage.finish(requestId, status, true, request.executionId)
       const messages: ChatMessage[] = [{ ...userMessage, status, error }]
       if (reply.content) messages.push({ ...reply, pending: false, status })
       writeTurn(origin, requestId, messages)
@@ -141,11 +143,15 @@ export function useChatSend({ storage, ready, activeId, isSyncing, bindSession, 
 
     function applyResult(result: ChatResult, recovered: boolean) {
       if (settled) return
-      if (sent && result.executionId && result.executionId !== request.executionId) {
+      const unexpected = (sent && result.executionId && result.executionId !== request.executionId)
+        || (!isDraft(destination) && result.sessionId !== destination)
+      if (unexpected || (result.status !== 'processing' && !isFinal(result))) {
         delivery.abort()
-        checkLater(requestId)
+        showUnconfirmed('unknown')
+        rememberRequest(requestId, true)
         return
       }
+      register(result)
       settled = result.status !== 'processing'
       if (settled) {
         setError(destination, '')
@@ -153,16 +159,19 @@ export function useChatSend({ storage, ready, activeId, isSyncing, bindSession, 
         refresh()
       }
       delivery.abort()
-      register(result)
       const messages = turnMessages(result, recovered)
       if (!result.replyId && reply.content && result.status !== 'completed') {
         messages.push({ ...reply, taskPlan: messages[0]?.taskPlan, pending: false, status: result.status })
       }
       writeTurn(origin, requestId, messages)
-      if (!settled) checkLater(requestId)
-      else {
-        const labels = { completed: '已完成', stopped: '已停止', failed: '失败', processing: '执行中' }
-        notify(origin, destination, labels[result.status])
+      if (!settled) {
+        // A read before retry may discover an execution already running in another tab.
+        if (!sent && result.executionId) attempt.executionId = result.executionId
+        transferred = transferToRecovery(result, attempt, reply.content ? reply : undefined)
+        if (!transferred) showUnconfirmed('unknown')
+      } else {
+        storage.finish(requestId, 'accepted', true, result.executionId)
+        notify(origin, destination, resultLabels[result.status])
       }
       rememberRequest(requestId, result.status === 'processing')
     }
@@ -235,6 +244,7 @@ export function useChatSend({ storage, ready, activeId, isSyncing, bindSession, 
         }
       }
 
+      if (!await storage.prepareSend(origin, draftRevision) || !isCurrent()) return false
       publish()
       if (image) {
         const uploaded = await uploadChatImage(image, controller.signal)
@@ -244,7 +254,10 @@ export function useChatSend({ storage, ready, activeId, isSyncing, bindSession, 
         publish()
       }
 
-      await storage.start({ requestId, executionId: request.executionId, sessionKey: origin, draftRevision })
+      if (!await storage.start({ requestId, executionId: request.executionId, sessionKey: origin, draftRevision })) {
+        if (isCurrent() && !previous) writeTurn(origin, requestId, [])
+        return false
+      }
       if (!isCurrent()) return false
       rememberRequest(requestId, true)
       sent = true
@@ -361,7 +374,7 @@ export function useChatSend({ storage, ready, activeId, isSyncing, bindSession, 
       cancelFrame()
       delivery.abort()
       stopPolling?.()
-      if (isCurrent()) {
+      if (!transferred && isCurrent()) {
         index.release(attempt)
         refresh()
       }
@@ -373,7 +386,7 @@ export function useChatSend({ storage, ready, activeId, isSyncing, bindSession, 
   }, [])
 
   return {
-    tasks, markRead, unread, forgetErrors, canStop, stopping, stop,
+    checkResult: checkLater, tasks, markRead, unread, forgetErrors, canStop, stopping, stop,
     sendError: errors[activeId],
     clearError: (sessionId: string) => setError(sessionId, ''),
     send: (question: string, streaming: boolean, image?: File, scope?: DocumentScopeRequest, draftRevision?: string) =>

@@ -1,5 +1,13 @@
 # GopherAI V2 综合验收
 
+## v2.3.4 系统可靠性与体验
+
+2026-12-26。基于 v2.3.3 的 React 补丁。新增 32 项专项和原 48 项场景全部通过。React 37 项 Node 测试、lint、默认和兼容生产构建通过。Go 定向三包通过，独立 MySQL、Qdrant 和两实例验证使用隔离环境。Open Code Review 本地委托模式覆盖 18 个生产文件和 1 个浏览器测试文件。修复图片校验与交付顺序后完成复测。
+
+固定替身验证消息交付、并发、停止和恢复，未调用真实模型。使用隔离 Chrome 三种视口，未做真机、生产部署或整体版本回退。浏览器已执行 V1 升级、V2 兼容构建回退和再次切回。
+
+[逐项验收](reliability-v234-acceptance.md) · [性能实测](performance-acceptance.md#v234-草稿读写) · [升级说明](implementation-plan.md#v234-本地草稿升级)
+
 ## v2.3.3 体验与性能
 
 2026-12-26。对照[十二阶段计划](experience-v233-plan.md)与[逐项验收](experience-v233-acceptance.md)，多会话 14/14、进度 10/10、引用 10/10、草稿 14/14，另有真实 DeepSeek 6/6，天气使用模拟 MCP。受控 30 秒普通任务的进度请求从 29 次降至 9 次。见[测量方法和首字结果](performance-acceptance.md#v233-进度与引用)。

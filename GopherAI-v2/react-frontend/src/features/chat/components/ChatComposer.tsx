@@ -11,6 +11,7 @@ function ChatInput(props: GetProps<typeof Input.TextArea>) {
 interface Props {
   question: string
   image?: File
+  blocked?: boolean
   busy: boolean
   canStop: boolean
   stopping: boolean
@@ -23,7 +24,7 @@ interface Props {
 }
 
 export function ChatComposer({
-  question, image, busy, canStop, stopping, toolbar, notice, onQuestionChange, onImageChange, onSubmit, onStop,
+  question, image, blocked, busy, canStop, stopping, toolbar, notice, onQuestionChange, onImageChange, onSubmit, onStop,
 }: Props) {
   return (
     <div className="chat-composer">
@@ -54,7 +55,7 @@ export function ChatComposer({
           {toolbar}
           <Button htmlType="button" className={canStop ? 'chat-stop' : 'chat-send'}
             aria-label={canStop ? '停止生成' : '发送消息'}
-            disabled={canStop ? stopping : busy || !question.trim()}
+            disabled={canStop ? stopping : blocked || busy || !question.trim()}
             onClick={event => {
               if (!canStop) onSubmit(question)
               // 原位换成停止按钮后，双击发送的第二击不得误停请求。

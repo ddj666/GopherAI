@@ -17,7 +17,7 @@ interface Props {
 export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeChange, onDocumentsChange }: Props) {
   const titleId = useId()
   const [open, setOpen] = useState(false)
-  const [scope, setScope] = useState<DocumentScope>(() => draftScope ?? { mode: 'all', documents: [] })
+  const [savedScope, setScope] = useState<DocumentScope>(() => draftScope ?? { mode: 'all', documents: [] })
   const [known, setKnown] = useState(!sessionId)
   const initial = useRef<AbortController>(null)
 
@@ -36,9 +36,13 @@ export function DocumentLibrary({ trigger, sessionId, draftScope, onDraftScopeCh
     return () => controller.abort()
   }, [sessionId])
 
+  const scope = !sessionId && draftScope ? draftScope : savedScope
   const count = scope.documents.filter(doc => doc.available).length
   let label = known ? '全部资料' : '资料范围'
-  if (scope.mode === 'selected') label = count ? '已选 ' + count + ' 份' : '已选资料已删除，重新选择资料'
+  if (scope.mode === 'selected') {
+    label = sessionId ? '已选资料已删除，重新选择资料' : '请选择资料范围'
+    if (count) label = '已选 ' + count + ' 份'
+  }
 
   return (
     <div className="chat-document">

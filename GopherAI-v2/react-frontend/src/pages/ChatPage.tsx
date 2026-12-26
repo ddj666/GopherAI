@@ -252,7 +252,9 @@ function ChatContent() {
             documents={documents} hidden={Boolean(readingSearch)}
             live={sending && !chat.sendError && !readingSearch} busy={conversationBusy} onLoadOlder={(capture) => void chat.loadOlder(capture)}
             onRetry={(question, action, city) => {
-              if (action === 'newSession') startNewConversation()
+              if (action === 'check') {
+                if (question.requestId) chat.checkResult(question.requestId)
+              } else if (action === 'newSession') startNewConversation()
               else if (action === 'documents') documentTrigger.current?.click()
               else if (action === 'image') {
                 if (!draft.question) updateDraft({ question: question.content })
@@ -272,7 +274,7 @@ function ChatContent() {
           )}
         </div>
         <ChatComposer
-          question={draft.question} image={draft.image} busy={conversationBusy}
+          question={draft.question} image={draft.image} blocked={invalidScope || Boolean(draft.attachmentId && !draft.image)} busy={conversationBusy}
           canStop={sending && chat.canStop} stopping={chat.stopping} onStop={chat.stop}
           onQuestionChange={(question) => updateDraft({ question })}
           onImageChange={changeImage} onSubmit={(question) => {
@@ -284,7 +286,16 @@ function ChatContent() {
           }}
           notice={<>
             {chat.local.notice && <div className="chat-recovery" role="status">{chat.local.notice}</div>}
-            {invalidScope && <div className="chat-recovery" role="status">草稿中的资料已失效，请重新选择资料。</div>}
+            {draft.attachmentId && !draft.image && <div className="chat-recovery" role="status">
+              {draft.imageState === 'loading' ? '正在恢复图片…' : <>
+                图片无法恢复，请重新选择或移除图片。
+                {draft.imageState === 'error' && <Button size="small" disabled={conversationBusy}
+                  onClick={() => void chat.storage.restoreImage(activeId, true)}>重新加载</Button>}
+                <Button size="small" disabled={conversationBusy} onClick={() => imageTrigger.current?.click()}>重新选择</Button>
+                <Button size="small" disabled={conversationBusy} onClick={() => changeImage()}>移除图片</Button>
+              </>}
+            </div>}
+            {invalidScope && <div className="chat-recovery" role="status">{draft.scopeState === 'needsSelection' ? '独立副本需要重新选择资料范围。' : '草稿中的资料已失效，请重新选择资料。'}</div>}
             {chat.sendError && <div className="chat-recovery" role="status">
               {chat.sendError.text}
               {chat.sendError.kind === 'upload' && draft.image && (

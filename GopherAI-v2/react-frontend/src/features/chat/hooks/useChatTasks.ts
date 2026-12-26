@@ -18,11 +18,11 @@ export function useChatTasks(activeId: string) {
       return next
     })
   }
-  function notify(origin: string, id: string, status: string) {
+  const notify = useCallback((origin: string, id: string, status: string) => {
     if (active.current !== origin && active.current !== id) {
       setUnread(items => ({ ...items, [id]: status }))
     }
-  }
+  }, [active])
   const current = tasks.get(activeId)
   return { tasks, index, markRead, active, refresh, unread, notify,
     canStop: Boolean(current?.stop), stopping: Boolean(current?.stopping),

@@ -3,8 +3,8 @@ import { Button } from 'antd'
 import { useEffect, useId, useState, type RefObject } from 'react'
 import { getChatImage, type ImageDimensions } from './api/images'
 
-const imageLimit = 5 * 1024 * 1024
-const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp'])
+import { validImage } from './imagePolicy'
+
 const imageAccept = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp'
 const imageRule = '只能上传 JPEG、PNG 或 WebP 图片，且不超过 5 MiB'
 
@@ -36,8 +36,7 @@ export function ChatImagePicker({ trigger, file, disabled, onChange }: ImagePick
           event.currentTarget.value = ''
           if (!chosen) return
 
-          const supported = chosen.type ? imageTypes.has(chosen.type) : /\.(jpe?g|png|webp)$/i.test(chosen.name)
-          if (!supported || chosen.size === 0 || chosen.size > imageLimit) {
+          if (!validImage(chosen)) {
             setError(imageRule)
             return
           }

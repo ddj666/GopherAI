@@ -125,6 +125,10 @@ export function useChatSessions() {
     }
   }
 
+  const selectCopy = useCallback((origin: string, id: string) => {
+    setActive(current => current.id === origin ? { id } : current)
+  }, [])
+
   const restoreInitial = useCallback((id: string) => {
     setActive(selected => selected.id === firstDraft ? { id } : selected)
   }, [firstDraft])
@@ -167,7 +171,7 @@ export function useChatSessions() {
     sessions: list.sessions, activeId: active.id,
     activeSession: list.sessions.find(({ sessionId }) => sessionId === active.id) ?? active.fallback,
     loadingSessions, loadingMoreSessions, refreshingSessions, hasMoreSessions: Boolean(list.nextBefore), sessionError,
-    newSession, restoreInitial, refreshSessions, loadMoreSessions, registerSession, renameSession,
+    newSession, selectCopy, restoreInitial, refreshSessions, loadMoreSessions, registerSession, renameSession,
     openSession: (sessionId: string, fallback?: ChatSession) => {
       setActive({ id: sessionId, fallback: list.sessions.find((item) => item.sessionId === sessionId) ?? fallback })
     },
