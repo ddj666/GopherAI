@@ -1,5 +1,54 @@
 # GopherAI V2 运行、配置与部署说明
 
+## v2.3.2 系统可靠性
+
+2026-12-26。此补丁新增数据库字段和消费凭据。Go 与 React 使用同一版本。模型、MCP、资料格式和 Qdrant 索引版本不变。见[架构](architecture.md#v232-执行权与消息交付)、[专项验收](reliability-acceptance.md)。
+
+### 升级已有实例
+
+1. 核对目标库、备份可恢复性、图片卷与队列。保留 v2.3.1 的程序、静态资源和配置。暂停外部生产者和新请求，等待在途请求结束，停止所有旧 Go 进程与旧消费者。切换期间禁止旧进程自动拉起。旧启动逻辑可能误处理新实例的在途请求。
+2. 从 `GopherAI-v2` 使用 Go 1.24.10 构建，按下文合并本机配置。检查本次 DDL 所需权限和表锁窗口。新库可直接启动。已有库在维护窗口使用下方命令完成增量迁移并收尾旧问答。命令读取当前目录的 `config/config.toml`，执行应用常规迁移并写入目标数据库，不启动 HTTP 或消费者。
+3. 核对迁移。`chat_turns` 增加 `worker_id`、`lease_token`、`lease_until`、`heartbeat_at`、`stop_requested_at`、`error_code` 和 `idx_chat_turn_lease(status, lease_until)`。新增 `external_message_receipts` 和唯一键 `uk_external_event(source, user_name, event_id)`。无需删除旧数据、重建向量集合或执行记忆合并命令。
+4. 检查维护命令每批的恢复数量，重复执行应为零。只处理有效会话中未带令牌且无截止时间的旧 processing 记录。普通服务不会自动接管这类记录。如仍有遗留，核对会话归属、令牌及历史状态，暂停上线排查，禁止全表重置。
+5. 先启动新版后端检查数据库、图片目录和队列，再替换前端产物。恢复入口前验证普通发送、流式停止、原请求回查、刷新历史、带图及资料请求。有外部队列时使用合成事件检查消息与历史版本，再恢复生产者。多实例要共享 MySQL、签名配置及可读写的图片存储。SSE 代理保持无缓冲。
+
+```sh
+# 仅限已经备份并停掉全部应用实例的维护窗口
+go run . recover-legacy-turns
+```
+
+迁移后只读核对，首条查询在维护完成后应无有效旧问答。第二条用于上线后观察到期积压，连续多轮不下降时核查数据库可用性和回收日志。
+
+```sql
+SELECT COUNT(*) AS legacy_pending
+FROM chat_turns t JOIN sessions s ON s.id=t.session_id AND s.user_name=t.user_name
+WHERE s.deleted_at IS NULL AND t.status='processing'
+  AND t.lease_until IS NULL AND COALESCE(t.lease_token,'')='';
+SELECT COUNT(*) AS expired_pending FROM chat_turns
+WHERE status='processing' AND lease_until <= UTC_TIMESTAMP(3);
+```
+
+### 队列与故障处理
+
+在已有 `[rabbitmqConfig]` 段合并下列参数，保留连接字段，勿重复声明同名段。旧配置省略新字段时使用这些默认值。
+
+```toml
+[rabbitmqConfig]
+enabled = true
+required = false
+prefetchCount = 10
+maxRetries = 3
+```
+
+- `enabled = false` 关闭消费，须同时保持 `required = false`。默认首次连接失败时仍提供聊天并后台重连。`required = true` 要求首次连接成功。运行中掉线按约 1 到 30 秒指数退避，另有小幅随机延迟。预取范围 1 至 100，补试次数 0 至 8，默认在同一投递内等 0.5、2、5 秒。重新投递会重新计数。
+- 保留现有 `Message` 队列。不存在时声明持久队列。同时声明持久的 `Message.dead`，检查同名队列参数、读写和声明权限。为异常队列配置独立访问权限、容量告警与保留策略，其内容含原始数据。投递异常队列时需确认路由和发布结果。未确认则断开连接，原投递允许重投。
+- 新生产者提供 JSON `event_id` 或 AMQP `MessageId`，二者同时提供时须相同。使用非空、首尾无空白的 UTF-8 标识，最长 128 字节，同一账号及来源的不同事件不得复用。失败重投沿用原编号和相同载荷。无编号消息记录 `mq_legacy_without_id`，无法保证去重。避免在可能重投的时间窗内清理消费凭据。
+- 观察 `turn_lease_lost`、`turn_persist_unconfirmed`、`turn_recovered`、`mq_connect_failed`、`mq_retried`、`mq_dead_lettered` 和 `mq_quarantine_unconfirmed`。提交结果未知先用原请求查证。若异常投递积压，先恢复队列权限和路由，再核对凭据与原消息。不要直接批量重发。进程硬退出后只能恢复已提交的数据库结果。
+
+### 回退至 v2.3.1
+
+暂停入口和队列生产，排空并停止所有新版实例。确认没有在途生成或未核对的消费结果。保留增量列、索引、凭据表和异常队列，先在副本上核查旧版兼容性。成对恢复旧版 Go、React 和旧配置。旧消费者不识别新凭据，恢复前先隔离待重投的消息并核对是否已入库。旧版会失去跨实例停止与租约保护，避免多实例并行启动。若数据需要恢复，先评估备份时点之后的新增写入，再按维护审批执行。本轮仅在独立库验证升级和旧记录恢复，未执行生产回退。
+
 ## v2.3.1 聊天补丁
 
 2026-12-24 更新。基线为 v2.3.0。保留现有配置、业务库、图片卷、MCP、Qdrant 集合和索引代次。普通问答、模型开关和检索模式沿用原配置。
@@ -33,7 +82,7 @@
 
 ## 1. 环境要求
 
-推荐 Linux Go 1.24.10、CGO_ENABLED=1 和 C 编译器，Node.js 24.15.0、npm、MySQL 8.0 以上、RabbitMQ。会话编号查询使用 ROW_NUMBER 窗口函数。Windows 可在 WSL 或 Linux 容器运行 Go，PowerShell 启动 React。下文 npm 在 Windows 可用 npm.cmd。
+推荐 Linux Go 1.24.10、CGO_ENABLED=1 和 C 编译器，Node.js 24.15.0、npm、MySQL 8.0 以上。外部消息消费另需 RabbitMQ。会话编号查询使用 ROW_NUMBER 窗口函数。Windows 可在 WSL 或 Linux 容器运行 Go，PowerShell 启动 React。下文 npm 在 Windows 可用 npm.cmd。
 
 ## 2. 项目目录
 
@@ -70,7 +119,7 @@ Remove-Variable name,secret,encoded,bytes,hash
 
 ## 5. RabbitMQ 配置
 
-连接 AMQP 端口 5672。为专用用户授权对应 vhost 的配置、读写权限，核对防火墙与主机名。Go 初始化 Message 消费者，聊天正文通过 HTTP 或 SSE 返回。
+连接 AMQP 端口 5672。为专用用户授权对应 vhost 的配置、读写权限，核对防火墙与主机名。启用消费时 Go 初始化 Message 消费者。连接策略和异常队列见[队列与故障处理](#队列与故障处理)。聊天正文通过 HTTP 或 SSE 返回。
 
 ## 6. DeepSeek 模型配置
 

@@ -4,6 +4,7 @@ import (
 	"GopherAI/config"
 	"context"
 	"errors"
+	"net"
 	"slices"
 	"sync"
 	"time"
@@ -171,6 +172,7 @@ func (m *ManagedChatModel) Generate(ctx context.Context, msgs []*schema.Message,
 			return e
 		}
 		reply, e = m.base.Generate(ctx, msgs, options...)
+		e = providerFailure(ctx, e)
 		finish(ModelUsage(reply))
 		if reply == nil && transient(e) {
 			return retryError{e}
@@ -178,4 +180,14 @@ func (m *ManagedChatModel) Generate(ctx context.Context, msgs []*schema.Message,
 		return e
 	})
 	return reply, err
+}
+
+var ErrModelTimeout = errors.New("model response timeout")
+
+func providerFailure(ctx context.Context, err error) error {
+	var n net.Error
+	if err != nil && ctx.Err() == nil && (errors.Is(err, context.DeadlineExceeded) || errors.As(err, &n) && n.Timeout()) {
+		return errors.Join(ErrModelTimeout, err)
+	}
+	return err
 }

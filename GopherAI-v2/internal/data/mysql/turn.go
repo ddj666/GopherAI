@@ -17,6 +17,7 @@ import (
 )
 
 type PrepareTurnInput struct {
+	WorkerID      string
 	ExecutionID   string
 	RequestID     string
 	SessionID     string
@@ -40,20 +41,21 @@ func findTurn(db *gorm.DB, userName, requestID string) (model.ChatTurn, error) {
 }
 
 func (s *ChatStore) ReadTurn(ctx context.Context, userName, requestID string) (model.ChatTurn, error) {
-	return findTurn(metrics.GroupQueries(s.db.WithContext(ctx), metrics.DBTurn), userName, requestID)
+	t, e := findTurn(metrics.GroupQueries(s.db.WithContext(ctx), metrics.DBTurn), userName, requestID)
+	return t, classifyStorageError(e)
 }
 
 func (s *ChatStore) ReadTurnMessage(ctx context.Context, id uint) (model.Message, error) {
 	var message model.Message
 	err := metrics.GroupQueries(s.db.WithContext(ctx), metrics.DBTurn).Take(&message, id).Error
-	return message, err
+	return message, classifyStorageError(err)
 }
 
 func (s *ChatStore) ReadTurnSession(ctx context.Context, userName, sessionID string) (model.Session, error) {
 	var conversation model.Session
 	err := metrics.GroupQueries(s.db.WithContext(ctx), metrics.DBTitle).Select("title", "created_at", "updated_at").
 		Where("id = ? AND user_name = ?", sessionID, userName).Take(&conversation).Error
-	return conversation, err
+	return conversation, classifyStorageError(err)
 }
 
 func (s *ChatStore) PrepareTurn(ctx context.Context, userName string, req PrepareTurnInput, prepared *PreparedTurn, imageExists func(string, string) error) (model.ChatTurn, model.Message, bool, error) {
@@ -113,16 +115,20 @@ func (s *ChatStore) PrepareTurn(ctx context.Context, userName string, req Prepar
 			if req.Retry && turn.RequestID == "" {
 				return chat.ErrRetryNotFound
 			}
-			var processing int64
-			if err := tx.Model(&model.ChatTurn{}).
-				Where("session_id = ? AND status = ?", sessionID, model.ChatProcessing).Count(&processing).Error; err != nil {
+			var active []model.ChatTurn
+			if err := tx.Select("request_id,execution_id,lease_token").Where("session_id=? AND status=?", sessionID, model.ChatProcessing).Find(&active).Error; err != nil {
 				return err
 			}
-			if processing > 0 {
-				return chat.ErrSessionBusy
+			for _, old := range active {
+				ok, err := recoverLocked(tx, &conversation, old, false)
+				if err != nil {
+					return err
+				}
+				if !ok {
+					return chat.ErrSessionBusy
+				}
 			}
 		}
-
 		owner, err := AccountID(tx, userName, true)
 		if err != nil {
 			return err
@@ -196,17 +202,20 @@ func (s *ChatStore) PrepareTurn(ctx context.Context, userName string, req Prepar
 				return err
 			}
 		}
+		if err := claimTurn(tx, &turn, req.WorkerID); err != nil {
+			return err
+		}
 		prepared.Session, prepared.NewSession = conversation, newSession
 		run = true
 		return nil
 	}, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
-	return turn, question, run, classifyTurnWriteError(err)
+	return turn, question, run, classifyStorageError(classifyTurnWriteError(err))
 }
 
 func (s *ChatStore) SaveReply(ctx context.Context, userName, content string, status chat.TurnStatus, turn *model.ChatTurn, conversation *model.Session) error {
 	finishSave := metrics.From(ctx).Track(metrics.Save)
 	defer finishSave()
-	return metrics.GroupQueries(s.db.WithContext(ctx), metrics.DBTurn).Transaction(func(tx *gorm.DB) error {
+	err := metrics.GroupQueries(s.db.WithContext(ctx), metrics.DBTurn).Transaction(func(tx *gorm.DB) error {
 		row := tx.Model(&model.Session{}).Where("id = ?", turn.SessionID)
 		if err := row.UpdateColumns(map[string]any{
 			"history_version": gorm.Expr("history_version + 1"),
@@ -227,8 +236,14 @@ func (s *ChatStore) SaveReply(ctx context.Context, userName, content string, sta
 			turn.ReplyID = &reply.ID
 		}
 		turn.Status = status
-		update := tx.Model(turn).Where("status = ? AND execution_id = ?", model.ChatProcessing, turn.ExecutionID).
-			Select("ReplyID", "Status", "Citations", "ContextDocumentIDs", "TrackedDocuments", "PromptTokens", "Steps", "TaskPlan", "ExecutionMetrics", "UpdatedAt", "HistoryVersion").Updates(turn)
+		owned := activeTurn(tx, turnLease(turn))
+		if status != chat.Stopped {
+			owned = owned.Where("stop_requested_at IS NULL")
+		}
+		stored := *turn
+		clearLease(&stored)
+		update := owned.
+			Select("WorkerID", "LeaseToken", "LeaseUntil", "HeartbeatAt", "StopRequestedAt", "ReplyID", "Status", "Citations", "ContextDocumentIDs", "TrackedDocuments", "PromptTokens", "Steps", "TaskPlan", "ExecutionMetrics", "UpdatedAt", "HistoryVersion").Updates(&stored)
 		if update.Error != nil {
 			return update.Error
 		}
@@ -237,6 +252,7 @@ func (s *ChatStore) SaveReply(ctx context.Context, userName, content string, sta
 		}
 		return nil
 	})
+	return classifyStorageError(err)
 }
 
 func (s *ChatStore) FailTurn(ctx context.Context, turn *model.ChatTurn, message string) error {
@@ -244,14 +260,17 @@ func (s *ChatStore) FailTurn(ctx context.Context, turn *model.ChatTurn, message 
 	defer finishSave()
 	turn.Status = model.ChatFailed
 	turn.ErrorMessage = message
-	return metrics.GroupQueries(s.db.WithContext(ctx), metrics.DBTurn).Transaction(func(tx *gorm.DB) error {
+	err := metrics.GroupQueries(s.db.WithContext(ctx), metrics.DBTurn).Transaction(func(tx *gorm.DB) error {
 		version, err := AdvanceHistoryVersion(tx, turn.SessionID)
 		if err != nil {
 			return err
 		}
 		turn.HistoryVersion = version
-		update := tx.Model(turn).Where("status = ? AND execution_id = ?", model.ChatProcessing, turn.ExecutionID).
-			Select("Status", "ErrorMessage", "Steps", "TaskPlan", "ExecutionMetrics", "HistoryVersion").Updates(turn)
+		owned := activeTurn(tx, turnLease(turn)).Where("stop_requested_at IS NULL")
+		stored := *turn
+		clearLease(&stored)
+		update := owned.
+			Select("WorkerID", "LeaseToken", "LeaseUntil", "HeartbeatAt", "StopRequestedAt", "Status", "ErrorMessage", "ErrorCode", "Steps", "TaskPlan", "ExecutionMetrics", "HistoryVersion").Updates(&stored)
 		if update.Error != nil {
 			return update.Error
 		}
@@ -260,4 +279,5 @@ func (s *ChatStore) FailTurn(ctx context.Context, turn *model.ChatTurn, message 
 		}
 		return nil
 	})
+	return classifyStorageError(err)
 }

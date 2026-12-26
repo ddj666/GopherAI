@@ -5,6 +5,7 @@ import (
 	"database/sql/driver"
 	"errors"
 	"fmt"
+	"net"
 
 	"GopherAI/internal/domain/chat"
 	"GopherAI/internal/domain/storage"
@@ -28,7 +29,8 @@ func classifyStorageError(err error) error {
 			return fmt.Errorf("%w: %w", storage.ErrTemporary, err)
 		}
 	}
-	if errors.Is(err, driver.ErrBadConn) || errors.Is(err, mysqlDriver.ErrInvalidConn) {
+	var network *net.OpError
+	if errors.As(err, &network) || errors.Is(err, driver.ErrBadConn) || errors.Is(err, mysqlDriver.ErrInvalidConn) {
 		return fmt.Errorf("%w: %w", storage.ErrTemporary, err)
 	}
 	return err

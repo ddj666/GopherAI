@@ -30,6 +30,10 @@ type JwtConfig struct {
 }
 
 type Rabbitmq struct {
+	Enabled          bool   `toml:"enabled"`
+	Required         bool   `toml:"required"`
+	PrefetchCount    int    `toml:"prefetchCount"`
+	MaxRetries       int    `toml:"maxRetries"`
 	RabbitmqPort     int    `toml:"port"`
 	RabbitmqHost     string `toml:"host"`
 	RabbitmqUsername string `toml:"username"`
@@ -115,6 +119,9 @@ func InitConfig() error {
 	loaded := new(Config)
 	meta, err := toml.DecodeFile("config/config.toml", loaded)
 	if err != nil {
+		return err
+	}
+	if err := loaded.Rabbitmq.defaults(meta); err != nil {
 		return err
 	}
 	if err := validateAgent(loaded.Agent, meta); err != nil {

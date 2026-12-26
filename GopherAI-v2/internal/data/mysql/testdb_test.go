@@ -36,11 +36,21 @@ func openTestDB(t *testing.T) *gorm.DB {
 	if err != nil {
 		t.Fatalf("连接测试数据库失败：%v", err)
 	}
+	pool, err := db.DB()
+	if err != nil {
+		t.Fatalf("获取测试连接池失败：%v", err)
+	}
+	// 后登记的清理先执行，确保删除测试数据后再释放连接。
+	t.Cleanup(func() {
+		if err := pool.Close(); err != nil {
+			t.Errorf("关闭测试连接池失败：%v", err)
+		}
+	})
 	if err := db.AutoMigrate(
 		new(model.Session),
 		new(model.SessionMemory),
 		new(model.SessionSummary),
-		new(model.ChatTurn),
+		new(model.ChatTurn), new(model.ExternalMessageReceipt),
 		new(model.Message),
 		new(model.MemorySnapshotCleanupJob),
 	); err != nil {
@@ -119,6 +129,9 @@ func insertProcessingTurn(t *testing.T, db *gorm.DB, owner, session string) mode
 	}
 	if err := db.Create(&turn).Error; err != nil {
 		t.Fatalf("写入测试问答失败：%v", err)
+	}
+	if err := claimTurn(db, &turn, "fixture"); err != nil {
+		t.Fatal(err)
 	}
 	return turn
 }

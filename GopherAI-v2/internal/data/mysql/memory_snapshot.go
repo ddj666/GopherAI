@@ -64,9 +64,7 @@ func (s *ChatStore) prepareTurnMemory(ctx context.Context, turn *model.ChatTurn,
 		if !persist {
 			return nil
 		}
-		update := metrics.GroupQueries(tx, metrics.DBTurn).Model(&model.ChatTurn{}).
-			Where("user_name = ? AND request_id = ? AND execution_id = ? AND status = ?",
-				turn.UserName, turn.RequestID, turn.ExecutionID, model.ChatProcessing).
+		update := activeTurn(metrics.GroupQueries(tx, metrics.DBTurn), turnLease(turn)).Where("stop_requested_at IS NULL").
 			UpdateColumns(map[string]any{"memory_snapshot": snapshot, "memory_snapshot_version": version})
 		if update.Error != nil {
 			return update.Error
@@ -75,9 +73,7 @@ func (s *ChatStore) prepareTurnMemory(ctx context.Context, turn *model.ChatTurn,
 			// 第一次写入可能已经成功但客户端没收到确认：快照一致且仍在处理中时视为成功，
 			// 不能仅凭影响行数判定冲突。
 			var current model.ChatTurn
-			err := tx.Select("status", "memory_snapshot", "memory_snapshot_version").
-				Where("user_name = ? AND request_id = ? AND execution_id = ?", turn.UserName, turn.RequestID, turn.ExecutionID).
-				Take(&current).Error
+			err := activeTurn(tx, turnLease(turn)).Where("stop_requested_at IS NULL").Select("status", "memory_snapshot", "memory_snapshot_version").Take(&current).Error
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return chat.ErrTurnConflict
 			}

@@ -5,6 +5,7 @@ import (
 	"GopherAI/common/mysql"
 	"GopherAI/common/rabbitmq"
 	"GopherAI/config"
+	"GopherAI/internal/application/externalmessage"
 
 	memoryapp "GopherAI/internal/application/memory"
 	sessionapp "GopherAI/internal/application/session"
@@ -12,11 +13,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"net"
 	"net/http"
 	"strconv"
-	"time"
 )
 
 func Run(ctx context.Context, migrateTitles bool) (err error) {
@@ -35,7 +34,7 @@ func Run(ctx context.Context, migrateTitles bool) (err error) {
 		return nil
 	}
 
-	db, initErr := mysql.InitMysql()
+	db, initErr := mysql.OpenMigrated()
 	if db != nil {
 		defer func() { err = errors.Join(err, closeDatabase(db)) }()
 	}
@@ -47,12 +46,8 @@ func Run(ctx context.Context, migrateTitles bool) (err error) {
 		return err
 	}
 	defer stopIndex()
-	purgeCtx, cancelPurge := context.WithTimeout(ctx, 30*time.Second)
-
-	if err := documents.PurgeAfterRestart(purgeCtx); err != nil {
-		log.Printf("purge deleted documents: %v", err)
-	}
-	cancelPurge()
+	stopRecovery := startRecovery(ctx, mysqlstore.NewChatStore(db), documents)
+	defer stopRecovery()
 	if ctx.Err() != nil {
 		return nil
 	}
@@ -72,7 +67,13 @@ func Run(ctx context.Context, migrateTitles bool) (err error) {
 	}()
 
 	conf := config.GetConfig()
-	closeQueue, err := rabbitmq.Start(conf.Rabbitmq, db)
+	closeQueue, err := rabbitmq.Start(conf.Rabbitmq, externalmessage.New(mysqlstore.NewChatStore(db), func(owner, id string) error {
+		f, _, e := chatimage.Open(owner, id)
+		if e != nil {
+			return e
+		}
+		return f.Close()
+	}))
 	if err != nil {
 		return err
 	}

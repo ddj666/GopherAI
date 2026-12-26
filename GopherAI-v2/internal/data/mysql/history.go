@@ -164,7 +164,7 @@ func makeHistoryEntries(tx *gorm.DB, userName, sessionID string, messages []hist
 		}
 		if message.IsUser {
 			entry.Error = turn.ErrorMessage
-			entry.ErrorCode = chat.StoredFailureCode(turn.ErrorMessage)
+			entry.ErrorCode = chat.FailureCode(turn.ErrorCode, turn.ErrorMessage)
 			if turn.ReplyID == nil {
 				entry.ExecutionID = turn.ExecutionID
 				entry.TaskPlan = turn.VisiblePlan()
@@ -200,7 +200,7 @@ func historyTurns(tx *gorm.DB, userName, sessionID string, messages []historyRow
 			continue
 		}
 		var turns []model.ChatTurn
-		if err := tx.Select("request_id, user_message_id, reply_id, status, error_message, sources, citations, steps, execution_id, task_plan").
+		if err := tx.Select("request_id, user_message_id, reply_id, status, error_message, error_code, sources, citations, steps, execution_id, task_plan").
 			Where("session_id = ? AND user_name = ?", sessionID, userName).
 			Where(lookup.column+" IN ?", lookup.ids).Find(&turns).Error; err != nil {
 			return nil, err

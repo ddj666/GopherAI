@@ -6,6 +6,12 @@ import (
 )
 
 type ChatTurn struct {
+	WorkerID           string             `gorm:"size:64" json:"-"`
+	LeaseToken         string             `gorm:"size:36" json:"-"`
+	LeaseUntil         *time.Time         `gorm:"type:datetime(3);index:idx_chat_turn_lease,priority:2" json:"-"`
+	HeartbeatAt        *time.Time         `gorm:"type:datetime(3)" json:"-"`
+	StopRequestedAt    *time.Time         `gorm:"type:datetime(3)" json:"-"`
+	ErrorCode          string             `gorm:"size:64" json:"-"`
 	TaskPlan           *chat.Plan         `gorm:"type:mediumtext;serializer:json"`
 	ExecutionMetrics   *string            `gorm:"type:text"`
 	ExecutionID        string             `gorm:"size:36;not null;default:''"`
@@ -20,7 +26,7 @@ type ChatTurn struct {
 	SessionID          string             `gorm:"size:36;not null;index:idx_chat_turn_session_status,priority:1;index:idx_chat_turn_history,priority:1;index:idx_chat_turn_snapshot,priority:1"`
 	UserMessageID      uint               `gorm:"not null;uniqueIndex;index:idx_chat_turn_snapshot,priority:2"`
 	ReplyID            *uint              `gorm:"uniqueIndex"`
-	Status             chat.TurnStatus    `gorm:"size:16;not null;index:idx_chat_turn_session_status,priority:2"`
+	Status             chat.TurnStatus    `gorm:"size:16;not null;index:idx_chat_turn_session_status,priority:2;index:idx_chat_turn_lease,priority:1"`
 	ErrorMessage       string             `gorm:"size:256;not null"`
 	Sources            []string           `gorm:"type:text;serializer:json"`
 	Citations          []DocumentCitation `gorm:"type:mediumtext;serializer:json"`

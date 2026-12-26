@@ -38,7 +38,7 @@ func autoResult(turn model.ChatTurn, question model.Message, conversation model.
 		UserMessageID: turn.UserMessageID,
 		ReplyID:       turn.ReplyID, Status: turn.Status, Question: question.Content, ImageID: question.ImageID,
 		ImageDimensions: question.ImageDimensions,
-		Sources:         turn.Sources, Citations: turn.Citations, Steps: turn.Steps, Error: turn.ErrorMessage, ErrorCode: chat.StoredFailureCode(turn.ErrorMessage),
+		Sources:         turn.Sources, Citations: turn.Citations, Steps: turn.Steps, Error: turn.ErrorMessage, ErrorCode: chat.FailureCode(turn.ErrorCode, turn.ErrorMessage),
 	}
 }
 
@@ -54,7 +54,11 @@ func (service *Service) GetAutoResult(ctx context.Context, userName, requestID s
 	if err != nil {
 		return AutoResult{}, err
 	}
-	result := autoResult(turn, question, service.autoSession(ctx, userName, turn.SessionID))
+	session, err := service.store.ReadTurnSession(ctx, userName, turn.SessionID)
+	if err != nil {
+		return AutoResult{}, err
+	}
+	result := autoResult(turn, question, session)
 	if result.Status == model.ChatProcessing {
 		key := Execution{Owner: userName, RequestID: requestID, ExecutionID: turn.ExecutionID}
 		if run, found := service.generations.Get(key); found {
@@ -72,9 +76,4 @@ func (service *Service) GetAutoResult(ctx context.Context, userName, requestID s
 		result.Content = reply.Content
 	}
 	return result, nil
-}
-
-func (service *Service) autoSession(ctx context.Context, userName, sessionID string) model.Session {
-	conversation, _ := service.store.ReadTurnSession(ctx, userName, sessionID)
-	return conversation
 }

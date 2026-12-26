@@ -2,44 +2,39 @@ package chat
 
 import (
 	"GopherAI/common/metrics"
-	"GopherAI/internal/agent/budget"
 	"GopherAI/internal/domain/chat"
+	"GopherAI/internal/domain/storage"
 	"GopherAI/model"
 	"context"
 	"errors"
 	"log"
-	"os"
 	"time"
 )
+
+var ErrUnconfirmed = errors.New("保存结果待确认，请检查发送结果。")
 
 const replyFailed = "回复未完成，请重试此条消息。"
 
 func (service *Service) finalizeTurn(ctx context.Context, generation *Generation, turn *model.ChatTurn, conversation *model.Session, result *AutoResult, cause error, hasImage bool) bool {
-	failed := Outcome{Status: chat.Failed, Message: replyFailed}
+
 	outcome := Outcome{Status: chat.Completed, Content: result.Content}
 	if cause != nil {
-		if errors.Is(cause, budget.ErrLimit) {
-			failed.Message = budget.ErrLimit.Error()
-		}
-		if hasImage && errors.Is(cause, os.ErrNotExist) {
-			failed.Message = chat.ErrImageNotFound.Error()
-		}
+		outcome = failure(ctx, cause, hasImage)
 		if !errors.Is(cause, ErrStopped) {
-			log.Printf("auto chat request=%s generation failed: %v", turn.RequestID, cause)
+			log.Printf("auto chat request=%s failure=%s", turn.RequestID, outcome.Code)
 		}
-		outcome = failed
 	}
+	// Bound all attempts together, including reconciliation after a lost commit response.
+	total, closeTotal := context.WithTimeout(context.WithoutCancel(ctx), 12*time.Second)
+	defer closeTotal()
 	persist := func(outcome Outcome) error {
-		saveCtx := ctx
-		if outcome.Status != chat.Completed {
-			var cancel context.CancelFunc
-			saveCtx, cancel = context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-			defer cancel()
-		}
+		saveCtx, cancel := context.WithTimeout(total, 5*time.Second)
+		defer cancel()
 		// Keep the last committed IDs and state if this transaction rolls back.
 		pending := *turn
 		session := *conversation
 		pending.Steps = outcome.Steps
+		pending.ErrorCode = outcome.Code
 		pending.TaskPlan = generation.plan.Copy()
 		terminal := string(outcome.Status)
 		if outcome.Status == chat.Stopped {
@@ -75,19 +70,57 @@ func (service *Service) finalizeTurn(ctx context.Context, generation *Generation
 		}
 		return err
 	}
-	outcome, err := generation.Finish(outcome, persist)
-	if err != nil {
-		log.Printf("auto chat request=%s save %s status: %v", turn.RequestID, outcome.Status, err)
-		outcome, err = generation.Finish(failed, persist)
+	var err error
+	for attempt := 0; attempt < 3; attempt++ {
+		outcome, err = generation.Finish(outcome, persist)
+		if err == nil {
+			break
+		}
+		// No reply is retried until we can verify the current execution. Never call the model here.
+		check, end := context.WithTimeout(total, 2*time.Second)
+		current, readErr := service.store.ReadTurn(check, turn.UserName, turn.RequestID)
+		if readErr == nil && current.ExecutionID == turn.ExecutionID && current.Status != chat.Processing {
+			saved, e := service.GetAutoResult(check, turn.UserName, turn.RequestID)
+			end()
+			if e != nil || saved.ExecutionID != turn.ExecutionID || saved.Status == chat.Processing {
+				return false
+			}
+			*result = saved
+			log.Printf("turn_persist_reconciled execution=%s", turn.ExecutionID)
+			return true
+		}
+		end()
+		if readErr != nil || current.ExecutionID != turn.ExecutionID || current.LeaseToken != turn.LeaseToken || current.WorkerID != turn.WorkerID {
+			break
+		}
+		if current.StopRequestedAt != nil && outcome.Status != chat.Stopped {
+			generation.stop()
+			continue
+		}
+		if errors.Is(err, chat.ErrTurnConflict) {
+			break
+		}
+		if !errors.Is(err, storage.ErrTemporary) && !errors.Is(err, context.DeadlineExceeded) {
+			if outcome.Status != chat.Completed {
+				break
+			}
+			outcome = Outcome{Status: chat.Failed, Message: replyFailed, Code: chat.PersistenceFailed}
+		}
+		if attempt < 2 {
+			select {
+			case <-total.Done():
+				return false
+			case <-time.After(time.Duration(attempt+1) * 100 * time.Millisecond):
+			}
+		}
 	}
-	result.Steps = outcome.Steps
 	if err != nil {
-		log.Printf("auto chat request=%s save %s fallback: %v", turn.RequestID, outcome.Status, err)
-		result.Status, result.Content, result.Error = chat.Failed, "", failed.Message
+		log.Printf("turn_persist_unconfirmed execution=%s", turn.ExecutionID)
 		return false
 	}
+	result.Steps = outcome.Steps
 	result.Status, result.Content, result.Error = outcome.Status, outcome.Content, outcome.Message
-	result.ErrorCode = chat.StoredFailureCode(outcome.Message)
+	result.ErrorCode = outcome.Code
 	if outcome.Status != chat.Failed {
 		result.SessionTitle, result.SessionUpdatedAt = conversation.Title, conversation.UpdatedAt
 		result.ReplyID, result.Citations = turn.ReplyID, turn.Citations

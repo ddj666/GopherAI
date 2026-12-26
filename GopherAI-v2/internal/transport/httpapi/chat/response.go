@@ -14,7 +14,7 @@ func writeResult(c *gin.Context, started bool, result chatapp.AutoResult, deltaC
 			_ = writeAutoEvent(c, "stopped", result)
 		} else if result.Status == model.ChatFailed {
 			_ = writeAutoEvent(c, "error", result)
-		} else {
+		} else if result.Status == model.ChatCompleted && result.ReplyID != nil {
 			_ = writeAutoEvent(c, "done", gin.H{
 				"sessionId": result.SessionID, "sessionTitle": result.SessionTitle, "requestId": result.RequestID,
 				"sessionUpdatedAt": result.SessionUpdatedAt,

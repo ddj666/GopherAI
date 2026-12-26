@@ -107,7 +107,10 @@ func (h *Handler) sendAuto(c *gin.Context, streaming bool) {
 		return
 	}
 	if err != nil {
-		response.ChatError(c, err)
+		// Once the stream is open an unconfirmed commit is an interrupted stream.
+		if !started {
+			response.ChatError(c, err)
+		}
 		return
 	}
 	status = result.Status

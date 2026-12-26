@@ -80,6 +80,7 @@ func (service *Service) SendAuto(ctx context.Context, userName string, req AutoR
 		return service.GetAutoResult(ctx, userName, req.RequestID)
 	}
 	defer service.generations.Release(generation)
+	defer service.watchLease(generation, turn)()
 	conversation := prepared.Session
 	result := autoResult(turn, question, conversation)
 	startStream := func() error {
@@ -114,19 +115,20 @@ func (service *Service) SendAuto(ctx context.Context, userName string, req AutoR
 		}
 		return step(value)
 	}
-	settled := false
+	finalizing := false
 	defer func() {
 		cleanupCtx, cleanup := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cleanup()
-		if !settled {
+		if !finalizing {
 			turn.Steps = result.Steps
+			turn.ErrorCode = chat.GenerationFailed
 			if err := service.failAutoTurn(cleanupCtx, &turn, replyFailed); err != nil {
-				log.Printf("auto chat request=%s save failure status: %v", req.RequestID, err)
+				log.Printf("auto chat request=%s save failure status unavailable", req.RequestID)
 			}
 		}
 		if len(turn.DocumentIDs) > 0 {
 			if err := service.documents.PurgeReleased(cleanupCtx, userName); err != nil {
-				log.Printf("auto chat request=%s purge deleted documents: %v", req.RequestID, err)
+				log.Printf("auto chat request=%s document cleanup deferred", req.RequestID)
 			}
 		}
 	}()
@@ -159,12 +161,16 @@ func (service *Service) SendAuto(ctx context.Context, userName string, req AutoR
 				return progress(Progress{RequestID: req.RequestID, ExecutionID: req.ExecutionID, Type: kind, Status: "running", StepID: "plan-" + strconv.Itoa(p.Sequence), Message: "正在处理任务", Plan: p})
 			}, Progress: update, Step: recordStep, Delta: sendDelta})
 	}
-	settled = service.finalizeTurn(ctx, generation, &turn, &conversation, &result, err, question.ImageID != "")
+	finalizing = true
+	if !service.finalizeTurn(ctx, generation, &turn, &conversation, &result, err, question.ImageID != "") {
+		return AutoResult{}, ErrUnconfirmed
+	}
 	return result, nil
 }
 
 func (service *Service) prepareAutoTurn(ctx context.Context, userName string, req AutoRequest, prepared *PreparedTurn) (model.ChatTurn, model.Message, bool, error) {
 	input := mysqlstore.PrepareTurnInput{
+		WorkerID:    service.generations.worker,
 		ExecutionID: req.ExecutionID, RequestID: req.RequestID, SessionID: req.SessionID,
 		Question: req.Question, ImageID: req.ImageID, Retry: req.Retry, DocumentScope: req.DocumentScope,
 	}

@@ -13,6 +13,8 @@ type PreparedTurn = mysqlstore.PreparedTurn
 // TurnStore 是问答事务的数据接口：准备问答、保存回答和记忆快照。
 // 实现由数据层提供（`internal/data/mysql.ChatStore`），问答服务不直接持有数据库连接。
 type TurnStore interface {
+	RequestStop(context.Context, string, string, string) error
+	MaintainTurn(context.Context, chat.Lease, bool) (bool, error)
 	PrepareTurn(ctx context.Context, userName string, req PrepareTurnInput, prepared *PreparedTurn, imageExists func(owner, id string) error) (model.ChatTurn, model.Message, bool, error)
 	ReadTurn(ctx context.Context, userName, requestID string) (model.ChatTurn, error)
 	ReadTurnMessage(ctx context.Context, id uint) (model.Message, error)

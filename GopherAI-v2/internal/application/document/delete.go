@@ -16,7 +16,7 @@ func (s *Service) PurgeReleased(ctx context.Context, username string) error {
 	return s.repo.PurgeReleased(ctx, username)
 }
 
-// PurgeAfterRestart 在启动时清理上次进程遗留的删除资料。
+// PurgeAfterRestart 在启动及后台扫描时仅清理没有在途问答引用的资料。
 func (s *Service) PurgeAfterRestart(ctx context.Context) error {
 	return s.repo.PurgeAfterRestart(ctx)
 }

@@ -15,7 +15,7 @@ func TestDocumentSearchRetryAndCitations(t *testing.T) {
 	references := citation.New([]uint{1, 2})
 	lookup := Search{
 		ids:   []uint{1, 2},
-		names: []tool.DocumentName{{1, "活动.md"}, {2, "交通.txt"}},
+		names: []tool.DocumentName{{ID: 1, FileName: "活动.md"}, {ID: 2, FileName: "交通.txt"}},
 		snapshots: map[uint]rag.Snapshot{
 			1: {Document: model.Document{ID: 1, FileName: "活动.md"}, Sections: rag.Split(text, true)},
 			2: {Document: model.Document{ID: 2, FileName: "交通.txt"}, Sections: rag.Split("最近车站是西门站。", false)},
@@ -96,7 +96,7 @@ func TestCompareIdenticalSources(t *testing.T) {
 		for id := uint(1); id <= 2; id++ {
 			lookup.snapshots[id] = rag.Snapshot{Document: model.Document{ID: id, FileName: "通知.md"}, Sections: rag.Split("签到时间为上午九点。\n\n签到时间为上午九点。", true)}
 		}
-		lookup.names = []tool.DocumentName{{1, "通知.md"}, {2, "通知.md"}}
+		lookup.names = []tool.DocumentName{{ID: 1, FileName: "通知.md"}, {ID: 2, FileName: "通知.md"}}
 		lookup.Entry(tc.q)
 		query := Query{Text: "签到时间", Strategy: rag.Coverage}
 		r := lookup.candidates(t.Context(), query)

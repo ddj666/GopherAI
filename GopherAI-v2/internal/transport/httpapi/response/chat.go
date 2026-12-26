@@ -6,6 +6,7 @@ import (
 	sessionapp "GopherAI/internal/application/session"
 	"GopherAI/internal/domain/chat"
 	memorypolicy "GopherAI/internal/domain/memory"
+	"GopherAI/internal/domain/storage"
 	"errors"
 	"net/http"
 
@@ -17,6 +18,15 @@ func ChatError(c *gin.Context, err error) {
 	status := http.StatusInternalServerError
 	message := "聊天服务暂时不可用，请稍后重试。"
 	switch {
+	case errors.Is(err, storage.ErrTemporary):
+		c.JSON(http.StatusServiceUnavailable, gin.H{"status_msg": message, "errorCode": "storage_unavailable"})
+		return
+	case errors.Is(err, chat.ErrExecutionConflict):
+		c.JSON(http.StatusConflict, gin.H{"status_msg": err.Error(), "errorCode": "execution_conflict"})
+		return
+	case errors.Is(err, chatapp.ErrUnconfirmed):
+		c.JSON(http.StatusServiceUnavailable, gin.H{"status_msg": err.Error(), "errorCode": chat.ResultUnconfirmed})
+		return
 	case errors.Is(err, memorypolicy.ErrInvalidMemory), errors.Is(err, historyapp.ErrInvalidHistorySearch),
 		errors.Is(err, chatapp.ErrInvalidAutoRequest), errors.Is(err, sessionapp.ErrInvalidDocumentScope),
 		errors.Is(err, historyapp.ErrInvalidHistoryCursor), errors.Is(err, sessionapp.ErrInvalidSessionCursor),
@@ -37,6 +47,12 @@ func ChatError(c *gin.Context, err error) {
 		body["errorCode"] = "session_busy"
 	case errors.Is(err, sessionapp.ErrInvalidDocumentScope):
 		body["errorCode"] = "invalid_document_scope"
+	case errors.Is(err, chatapp.ErrTurnConflict):
+		body["errorCode"] = "turn_conflict"
+	case errors.Is(err, chatapp.ErrInvalidAutoRequest):
+		body["errorCode"] = "invalid_request"
+	case errors.Is(err, gorm.ErrRecordNotFound), errors.Is(err, chatapp.ErrRetryNotFound):
+		body["errorCode"] = "request_not_found"
 	}
 	c.JSON(status, body)
 }

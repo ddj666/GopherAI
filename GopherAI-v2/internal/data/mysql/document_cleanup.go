@@ -49,15 +49,25 @@ func (d *Documents) purgeDeleted(ctx context.Context, username string, owner int
 	return d.purgeContent(ctx, released)
 }
 
-// PurgeAfterRestart 在启动时清理上次进程遗留的删除资料，此时没有在途问答。
+// PurgeAfterRestart also runs periodically. A different instance may still be reading a deleted file.
 func (d *Documents) PurgeAfterRestart(ctx context.Context) error {
-	return d.WithTx(ctx, func(tx *Documents) error {
-		var ids []uint
-		if err := tx.deleted(ctx).Pluck("id", &ids).Error; err != nil {
+	var after int64
+	for {
+		var users []model.User
+		pending := d.deleted(ctx).Select("user_id")
+		if err := d.with(ctx).Where("id > ? AND id IN (?)", after, pending).Select("id,username").Order("id").Limit(50).Find(&users).Error; err != nil {
 			return err
 		}
-		return tx.purgeContent(ctx, ids)
-	})
+		for _, user := range users {
+			if err := d.PurgeReleased(ctx, user.Username); err != nil {
+				return err
+			}
+			after = user.ID
+		}
+		if len(users) < 50 {
+			return nil
+		}
+	}
 }
 
 func (d *Documents) purgeContent(ctx context.Context, ids []uint) error {

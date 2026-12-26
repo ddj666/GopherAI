@@ -67,31 +67,6 @@ func OpenMigrated() (*gorm.DB, error) {
 	return db, migration(db)
 }
 
-func InitMysql() (*gorm.DB, error) {
-	db, err := OpenMigrated()
-	if err != nil {
-		return db, err
-	}
-	err = db.Transaction(func(tx *gorm.DB) error {
-		var sessions []string
-		if err := tx.Model(&model.ChatTurn{}).Where("status = ?", model.ChatProcessing).Distinct("session_id").Order("session_id").Pluck("session_id", &sessions).Error; err != nil {
-			return err
-		}
-		for _, id := range sessions {
-			version, err := mysqlstore.AdvanceHistoryVersion(tx, id)
-			if err != nil {
-				return err
-			}
-			if err := tx.Model(&model.ChatTurn{}).Where("session_id = ? AND status = ?", id, model.ChatProcessing).
-				Updates(map[string]any{"status": model.ChatFailed, "error_message": "服务已重启，请重试此条消息。", "history_version": version}).Error; err != nil {
-				return err
-			}
-		}
-		return nil
-	})
-	return db, err
-}
-
 func migration(db *gorm.DB) error {
 	// attempt_revision 为本轮新增字段：升级前的失败时间没有版本信息，迁移后不再作为退避依据。
 	upgradingSummaryAttempt := !db.Migrator().HasColumn(&model.SessionSummary{}, "attempt_revision")
@@ -99,7 +74,7 @@ func migration(db *gorm.DB) error {
 		new(model.User),
 		new(model.Session),
 		new(model.Message),
-		new(model.ChatTurn),
+		new(model.ChatTurn), new(model.ExternalMessageReceipt),
 		new(model.ChatImage),
 		new(model.ImageAsset),
 		new(model.Document),

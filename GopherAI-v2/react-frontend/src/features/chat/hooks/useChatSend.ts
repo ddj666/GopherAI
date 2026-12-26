@@ -3,6 +3,7 @@ import {
   getChatResult, sendChat, sendStreamingChat, stopChat, type ChatRequest, type ChatResult,
 } from '../api/chat'
 import { uploadChatImage } from '../../images/api/images'
+import { confirmStop } from '../utils/confirmStop'
 import { apiIssue } from '../../../shared/api/client'
 import type { DocumentScopeRequest } from '../../documents/api/documents'
 import { validTasks, turnMessages, type ChatMessage } from '../utils/chatMessages'
@@ -73,7 +74,7 @@ async function recoverResult(id: string, signal: AbortSignal) {
 
 interface SendNotice {
   text: string
-  kind?: 'upload' | 'documents' | 'image' | 'busy'
+  kind?: 'upload' | 'documents' | 'image' | 'busy' | 'uncertain'
 }
 
 interface SendCallbacks {
@@ -284,26 +285,22 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
       flushFrame()
       stoppingAttempt = true
       setStopping(true)
-      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)])
+      const signal = AbortSignal.any([controller.signal, delivery.signal, AbortSignal.timeout(12000)])
       try {
-        for (let i = 0; i < 5 && isCurrent(); i++) {
-          const result = await stopChat(requestId, request.executionId, signal)
-          if (!isCurrent()) return
-          if (result && result.status !== 'processing') {
-            applyResult(result, Boolean(previous))
-            return
-          }
-          await new Promise<void>((resolve) => setTimeout(resolve, 200))
+        const result = await confirmStop(request.executionId,
+          () => stopChat(requestId, request.executionId, signal),
+          () => getChatResult(requestId, signal), signal, waitForNetwork)
+        if (!isCurrent() || settled || delivery.signal.aborted) return
+        if (result) {
+          applyResult(result, Boolean(previous))
+          return
         }
-        if (isCurrent()) setError(destination, '暂未确认停止，请再试一次')
-      } catch {
-        try {
-          const result = await getChatResult(requestId, controller.signal)
-          if (isCurrent() && result && result.status !== 'processing') applyResult(result, true)
-          else if (isCurrent()) setError(destination, '暂未确认停止，请再试一次')
-        } catch {
-          if (isCurrent()) setError(destination, '暂未确认停止，请再试一次')
-        }
+        settled = true
+        if (isDraft(destination)) pendingDrafts.current.set(requestId, destination)
+        delivery.abort()
+        showUnconfirmed('unknown', '停止结果待确认，请检查发送结果。')
+        rememberRequest(requestId, true)
+        setError(destination, '停止结果待确认，请检查发送结果。')
       } finally {
         if (isCurrent()) {
           stoppingAttempt = false
@@ -405,7 +402,7 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
       const issue = apiIssue(failure)
       if (!issue) setError(destination, '网络连接中断，正在恢复回答…')
       try {
-        const saved = issue
+        const saved = issue && issue.kind !== 'uncertain'
           ? await getChatResult(requestId, controller.signal)
           : await recoverResult(requestId, controller.signal)
         if (!isCurrent() || settled) return true
@@ -413,6 +410,11 @@ export function useChatSend({ activeId, isSyncing, bindSession, writeTurn, resto
         if (saved) {
           applyResult(saved.status === 'failed' && request.imageId && issue?.kind === 'image'
             ? { ...saved, errorCode: 'image_missing', message: issue.text } : saved, true)
+          return true
+        }
+        if (issue?.kind === 'uncertain') {
+          if (isDraft(destination)) pendingDrafts.current.set(requestId, destination)
+          showUnconfirmed('unknown', issue.text)
           return true
         }
         rememberRequest(requestId, false)

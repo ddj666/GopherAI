@@ -13,6 +13,11 @@ databaseName = "GopherAI"
 charset = "utf8mb4"
 
 [rabbitmqConfig]
+# 外部 Message 消费者。required 只影响首次启动连接。
+enabled = true
+required = false
+prefetchCount = 10
+maxRetries = 3
 host = "127.0.0.1"
 port = 5672
 username = ""

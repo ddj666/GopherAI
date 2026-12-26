@@ -13,6 +13,12 @@ import (
 	"GopherAI/model"
 )
 
+func (f *fakeTurnStore) MaintainTurn(context.Context, chat.Lease, bool) (bool, error) {
+	return false, nil
+}
+
+func (f *fakeTurnStore) RequestStop(context.Context, string, string, string) error { return nil }
+
 // fakeTurnStore 只记录快照写入，其余问答接口返回零值。
 type fakeTurnStore struct {
 	snapshot string

@@ -1,6 +1,6 @@
 import type { ChatMessage, Turn } from './chatMessages'
 
-export type RecoveryAction = 'retry' | 'check' | 'weather' | 'documents' | 'image'
+export type RecoveryAction = 'retry' | 'check' | 'weather' | 'documents' | 'image' | 'newSession'
 export type RecoveryHandler = (message: ChatMessage, action: RecoveryAction, city?: string) => void
 
 interface Recovery {
@@ -21,9 +21,17 @@ export function recoveryFor({ question, answer }: Turn): Recovery | undefined {
         (question?.errorCode === undefined && question?.error === '找不到这张图片，请重新上传后发送。')) {
       return { text: '原图片已失效，请重新上传后发送。', action: 'image', label: '重新上传' }
     }
-    return status === 'failed'
-      ? { text: '回答生成失败，请稍后重试。', action: 'retry', label: '重新生成' }
-      : { text: '服务器未保存这条消息。', action: 'retry', label: '重新发送' }
+    if (status === 'failed') {
+      if (question?.errorCode === 'budget_exceeded') {
+        return { text: '当前对话内容过长，请缩短问题或新建会话。', action: 'newSession', label: '新建会话' }
+      }
+      const reasons = new Map([
+        ['generation_interrupted', '回答生成中断。'], ['model_timeout', '模型响应超时。'],
+        ['request_timeout', '回答生成超时。'], ['persistence_failed', '回答保存失败。'],
+      ])
+      return { text: reasons.get(question?.errorCode ?? '') ?? '回答生成失败，请稍后重试。', action: 'retry', label: '重新生成' }
+    }
+    return { text: '服务器未保存这条消息。', action: 'retry', label: '重新发送' }
   }
   if (status !== 'completed') return
   const steps = answer?.steps ?? question?.steps ?? []

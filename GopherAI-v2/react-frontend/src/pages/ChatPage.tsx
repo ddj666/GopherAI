@@ -235,7 +235,8 @@ function ChatContent() {
             documents={documents} hidden={Boolean(readingSearch)}
             live={sending && !chat.sendError && !readingSearch} busy={conversationBusy} onLoadOlder={(capture) => void chat.loadOlder(capture)}
             onRetry={(question, action, city) => {
-              if (action === 'documents') documentTrigger.current?.click()
+              if (action === 'newSession') startNewConversation()
+              else if (action === 'documents') documentTrigger.current?.click()
               else if (action === 'image') {
                 if (!draft.question) updateDraft({ question: question.content })
                 imageTrigger.current?.click()

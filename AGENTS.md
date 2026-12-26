@@ -1,5 +1,9 @@
 # GopherAI 项目入口
 
+2026-12-26 发布稳定版 v2.3.2。按[开发计划](docs/reliability-v232-plan.md)和[可靠性验收](docs/reliability-acceptance.md)复测。新旧 Go 实例不可共用同一库并行启动。只在备份、排空全部服务并明确授权的维护窗口运行 `go run . recover-legacy-turns`。普通启动只回收过期租约。见[部署与回退](docs/implementation-plan.md#v232-系统可靠性)。
+
+重点看 `internal/application/chat`、`internal/data/mysql/turn_lease.go`、`internal/data/mysql/turn_recovery.go`、`internal/application/externalmessage` 和 `common/rabbitmq`。测试使用专属 MySQL、Qdrant 与 RabbitMQ，完整环境变量和命令见[复测方法](docs/reliability-acceptance.md#复测方法)。前端停止只提交一次，查原请求确认终态。不要把失败待确认当成已停止或重新发送。
+
 2026-12-25 发布稳定版 v2.3.1。对照[真实模型专项](docs/acceptance.md#v231-真实模型专项)和[部署说明](docs/implementation-plan.md#v231-聊天补丁)。复测聊天交付时在 React 目录执行 `node --test tests/*.mts`、lint 和构建。在 V2 执行 `go test -count=1 ./internal/agent/loop ./internal/agent/planner ./internal/agent/runtime ./internal/tools/document ./internal/data/rag ./internal/transport/httpapi/chat ./internal/application/chat`。核对持久化另用独立 MySQL 和 Qdrant。默认开关、数据库结构和索引版本不变。
 
 2026-12-24 v2.3.0 界面及智能体基线。按[前端验收](docs/design/frontend-v23-acceptance.md#交付判定)和[智能体证据专项](docs/agent-consistency-acceptance.md)核对。React 目录执行 `node --test tests/taskGraph.test.mts`、lint、生产构建。V2 目录执行 `go test -count=1 -run ^TestV230 ./internal/agent/... ./internal/domain/location`。默认开关不变，真实规划需在隔离环境启用。

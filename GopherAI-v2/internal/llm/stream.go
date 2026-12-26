@@ -38,6 +38,7 @@ func (m *ManagedChatModel) Stream(ctx context.Context, msgs []*schema.Message, o
 		}
 		finish = settle
 		up, e = m.base.Stream(child, msgs, options...)
+		e = providerFailure(child, e)
 		if e != nil {
 			finish(nil)
 			if up == nil && transient(e) {
@@ -75,7 +76,7 @@ func (m *ManagedChatModel) Stream(ctx context.Context, msgs []*schema.Message, o
 			msg, e := up.Recv()
 			if e != nil {
 				if e != io.EOF {
-					terminal = e
+					terminal = providerFailure(child, e)
 				} else if ctx.Err() != nil {
 					terminal = ctx.Err()
 				}

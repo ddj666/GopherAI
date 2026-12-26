@@ -1,8 +1,8 @@
 # GopherAI
 
-**v2.3.1 稳定版 · 2026-12-25**　[版本记录](CHANGELOG.md) · [验收与限制](docs/acceptance.md#v231-真实模型专项) · [部署与回退](docs/implementation-plan.md#v231-聊天补丁)
+**v2.3.2 稳定版 · 2026-12-26**　[版本记录](CHANGELOG.md) · [可靠性验收](docs/reliability-acceptance.md) · [升级与回退](docs/implementation-plan.md#v232-系统可靠性)
 
-[发布说明与源码](https://github.com/ddj666/GopherAI/releases/tag/v2.3.1) · [前端验收](docs/design/frontend-v23-acceptance.md) · [任务与恢复](docs/design/agent-tasks.md)
+[发布说明与源码](https://github.com/ddj666/GopherAI/releases/tag/v2.3.2) · [前端验收](docs/design/frontend-v23-acceptance.md) · [任务与恢复](docs/design/agent-tasks.md)
 
 上传日程和交通指南后，可以在一个会话里核对举办城市、签到时间和最近的地铁站，再查当地天气。任务图展示真实依赖。一次检索可以完成三项资料核对，天气只使用已核实的举办城市。若资料只写了出发地，回答保留其他已确认信息，并说明天气无法确认。
 
@@ -17,7 +17,8 @@ GopherAI 是基于 Go、React 和 DeepSeek 的多工具 AI 助手。模型决策
 | 上下文预算 | 预留最终回答额度，按轮压缩历史和工具结果 |
 | 混合检索 RAG | MySQL 关键词与 Qdrant 向量候选融合、规则重排 |
 | 长对话记忆 | 摘要、结构化记忆和按问答保存的快照 |
-| SSE 交互 | 分开发送任务进度和正文，支持停止及断线后查询 |
+| SSE 交互 | 分开发送任务进度和正文，支持跨实例停止及断线后查询 |
+| 故障恢复 | 生成实例退出后回收过期问答，外部消息按稳定事件编号去重 |
 
 例如，先从两份通知找出举办城市，再比较当地天气。两座城市可独立查询，每个结果保留自己的来源。
 
@@ -57,6 +58,8 @@ retryEnabled = true
 上传《活动安排》和《交通指南》，问“几点开始，离会场最近的车站是哪一站？”回答中的编号可展开查看原文。接着问“活动城市现在天气如何？”系统从资料确认城市，再调用独立天气服务。整个过程使用同一个聊天输入框。
 
 ## 项目演示
+
+**v2.3.2 系统可靠性 · 2026-12-26**　生成进程意外退出后，会话可以在执行权过期后恢复。停止或保存结果不确定时，用原请求编号检查结果。升级已有数据库前请先备份、排空旧服务，按[升级说明](docs/implementation-plan.md#v232-系统可靠性)处理旧问答。无需重建向量索引。
 
 **v2.3.1 聊天修复 · 2026-12-24**　对比两份通知的签到时间时，即使原文相同也能查看两份出处。只有一份提供时间时，回答会说明无法确认两份是否一致。流式回复缺片或收到旧执行的完成事件时，页面通过原请求编号查询保存结果，避免重复发送。天气、资料和图片异常会提供相应的恢复操作。
 
@@ -129,13 +132,13 @@ React 19、TypeScript、Vite、Ant Design X、Go、Gin、GORM、MySQL 8+、Rabbi
 
 ## 快速启动
 
-准备 Linux Go 1.24.10、CGO_ENABLED=1、C 编译器、Node.js 24.15.0、MySQL 8+ 和 RabbitMQ。先按[部署说明](docs/implementation-plan.md)建库、授权。以下命令在 GopherAI-v2 下执行，已有配置请保留。
+准备 Linux Go 1.24.10、CGO_ENABLED=1、C 编译器、Node.js 24.15.0、MySQL 8+。外部消息消费使用 RabbitMQ。先按[部署说明](docs/implementation-plan.md)建库、授权。以下命令在 GopherAI-v2 下执行，已有配置请保留。
 
 ```sh
 cp -n config/config.example.toml config/config.toml
 ```
 
-填好本机数据库、队列和 JWT 密钥，注入 DEEPSEEK_API_KEY。三个终端分别执行以下三行。
+填好本机数据库和 JWT 密钥，注入 DEEPSEEK_API_KEY。使用外部消息时配置 RabbitMQ。无需消费时在 `[rabbitmqConfig]` 设置 `enabled = false`。三个终端分别执行以下三行。
 
 ```sh
 (cd common/mcp && go run . -mode server -http-addr 127.0.0.1:8081)

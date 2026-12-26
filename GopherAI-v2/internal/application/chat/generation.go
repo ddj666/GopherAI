@@ -4,6 +4,7 @@ import (
 	"GopherAI/internal/domain/chat"
 	"context"
 	"errors"
+	"github.com/google/uuid"
 	"slices"
 	"strings"
 	"sync"
@@ -18,10 +19,11 @@ type Execution struct {
 }
 
 type GenerationManager struct {
-	runs sync.Map
+	worker string
+	runs   sync.Map
 }
 
-func NewGenerationManager() *GenerationManager { return &GenerationManager{} }
+func NewGenerationManager() *GenerationManager { return &GenerationManager{worker: uuid.NewString()} }
 
 func (m *GenerationManager) Register(ctx context.Context, key Execution) (*Generation, bool) {
 	ctx, cancel := context.WithCancel(ctx)
@@ -63,6 +65,7 @@ func (m *GenerationManager) Release(run *Generation) {
 }
 
 type Outcome struct {
+	Code    string
 	Status  chat.TurnStatus
 	Content string
 	Message string
@@ -70,20 +73,19 @@ type Outcome struct {
 }
 
 type Generation struct {
-	plan           *chat.Plan
-	key            Execution
-	ctx            context.Context
-	cancel         context.CancelFunc
-	done           chan struct{}
-	mu             sync.Mutex
-	stopped        bool
-	finalized      bool
-	stopSaveFailed bool
-	text           strings.Builder
-	progress       chat.Progress
-	toolInput      string
-	stepSequence   int
-	steps          []chat.ToolStep
+	plan         *chat.Plan
+	key          Execution
+	ctx          context.Context
+	cancel       context.CancelFunc
+	done         chan struct{}
+	mu           sync.Mutex
+	stopped      bool
+	finalized    bool
+	text         strings.Builder
+	progress     chat.Progress
+	toolInput    string
+	stepSequence int
+	steps        []chat.ToolStep
 }
 
 func (g *Generation) Context() context.Context { return g.ctx }
@@ -107,7 +109,7 @@ func (g *Generation) stop() {
 	}
 }
 
-// Finish serializes stop with persistence. A failed stop save may still persist failure.
+// Finish serializes stop with each persistence attempt.
 func (g *Generation) Finish(outcome Outcome, save func(Outcome) error) (Outcome, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -119,15 +121,14 @@ func (g *Generation) Finish(outcome Outcome, save func(Outcome) error) (Outcome,
 		if step := g.stoppedStep(); step != nil {
 			outcome.Steps = append(outcome.Steps, *step)
 		}
-		if !g.stopSaveFailed {
-			outcome.Status = chat.Stopped
-			outcome.Content = g.text.String()
-			outcome.Message = ""
-		}
+		outcome.Status = chat.Stopped
+		outcome.Content = g.text.String()
+		outcome.Message = ""
+		outcome.Code = ""
 	}
 	err := save(outcome)
 	g.finalized = err == nil
-	g.stopSaveFailed = err != nil && outcome.Status == chat.Stopped
+
 	return outcome, err
 }
 

@@ -24,3 +24,24 @@ func TestSavedFailureRecovery(t *testing.T) {
 		t.Fatal("saved history lost recovery codes")
 	}
 }
+
+func TestV232FailureRoundTrip(t *testing.T) {
+	db := openTestDB(t)
+	s := NewChatStore(db)
+	f := newTestSession(t, db)
+	tr := insertProcessingTurn(t, db, f.owner, f.session)
+	tr.ErrorCode = chat.ModelTimeout
+	// Deliberately use the old image text. The structured code takes precedence.
+	if err := s.FailTurn(t.Context(), &tr, chat.ErrImageNotFound.Error()); err != nil {
+		t.Fatal(err)
+	}
+	saved, e := s.ReadTurn(t.Context(), f.owner, tr.RequestID)
+	if e != nil || saved.ErrorCode != chat.ModelTimeout {
+		t.Fatal(e, saved.ErrorCode)
+	}
+	rows := []historyRow{{Message: model.Message{ID: tr.UserMessageID, IsUser: true}}}
+	got, e := makeHistoryEntries(db, f.owner, f.session, rows)
+	if e != nil || len(got) != 1 || got[0].ErrorCode != chat.ModelTimeout {
+		t.Fatal(e, got)
+	}
+}
