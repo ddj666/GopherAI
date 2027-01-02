@@ -1,6 +1,6 @@
 # GopherAI
 
-**v2.8.2** · Go / React / Eino · [系统架构](docs/architecture.md) · [部署指南](docs/deployment.md) · [GPL-3.0](LICENSE)
+**当前源码版本 v2.8.2** · Go / React / Eino · [系统架构](docs/architecture.md) · [部署指南](docs/deployment.md) · [GPL-3.0](LICENSE)
 
 GopherAI 把普通聊天、文档查阅、图片问答和工具调用放在同一个对话窗口里。
 你可以选择本轮允许访问的资料，查看工具执行过程，再从回答中的引用返回原文。
@@ -78,12 +78,12 @@ Go 负责授权、参数检查、执行预算、证据核验、存储和交付�
 
 ### 1. 获取项目
 
-以下命令二选一，克隆后执行 `cd GopherAI/GopherAI-v2`。
+```bash
+git clone https://github.com/ddj666/GopherAI.git
+cd GopherAI/GopherAI-v2
+```
 
-- 获取 `main` 的最新源码和文档：`git clone https://github.com/ddj666/GopherAI.git`
-- 获取固定版本：`git clone --branch v2.8.2 https://github.com/ddj666/GopherAI.git`
-
-标签和对应 Release 源码包中的文档随版本冻结，后续修订请查阅[最新版部署指南](https://github.com/ddj666/GopherAI/blob/main/docs/deployment.md)。使用源码包时，解压后进入 `GopherAI-v2` 目录。
+也可以在 GitHub 选择 **Code → Download ZIP** 下载源码，解压后进入 `GopherAI-v2` 目录。
 
 ### 2. 初始化数据库
 
@@ -173,7 +173,6 @@ GopherAI-v2/
 
 - [系统架构](docs/architecture.md)介绍一次请求的执行、证据和恢复边界。
 - [部署指南](docs/deployment.md)说明运行环境、账号、可选服务和数据维护。
-- [版本发布](https://github.com/ddj666/GopherAI/releases)提供各版本说明与源码包。
 
 ## 致谢与开源协议
 
