@@ -1,0 +1,139 @@
+# 2026-12-15 · 本地运行模板，复制到 config.toml 后填写
+[mainConfig]
+host = "127.0.0.1"
+port = 9090
+appName = "GopherAI"
+
+# 2026-12-26 · 同一账号跨会话、跨实例的生成上限
+[chatConcurrency]
+maxConcurrentTurnsPerUser = 3
+
+[mysqlConfig]
+host = "127.0.0.1"
+port = 3306
+user = ""
+password = ""
+databaseName = "GopherAI"
+charset = "utf8mb4"
+
+[rabbitmqConfig]
+# 外部 Message 消费者。required 只影响首次启动连接。
+enabled = true
+required = false
+prefetchCount = 10
+maxRetries = 3
+host = "127.0.0.1"
+port = 5672
+username = ""
+password = ""
+vhost = "/"
+
+[jwtConfig]
+expire_duration = 24
+issuer = "GopherAI"
+subject = "chat"
+key = "" # 必填，独立随机密钥
+
+[deepSeekConfig]
+apiKey = "" # 优先使用 DEEPSEEK_API_KEY
+
+# 2026-12-18 · 宿主机通过回环端口接入。Compose 网络内使用 qdrant。
+[rag]
+# hybrid 和 hybrid-ranked（规则重排与证据过滤）会将检索词发送给百炼，仅就绪文档参与向量检索。
+mode = "lexical"
+# 2026-12-18 · 仅用于混合检索的关键词候选，纯关键词模式保留原上限。
+lexical_top_k = 20
+lexical_per_file = 8
+# 2026-12-18 · 启用后新资料会分批发送到百炼。
+index_enabled = false
+embedding_timeout_ms = 700
+
+[rag.embedding]
+provider = "bailian"
+model = "qwen3.7-text-embedding-flash"
+dimension = 1024
+batch_size = 16
+
+[rag.qdrant]
+host = "127.0.0.1"
+grpc_port = 6334
+collection = "gopherai_document_sections_qwen_flash_v1"
+index_version = "qwen37-embedding-flash-v1"
+
+[agent]
+# 2026-12-28 仅核实成功的单城实时天气可省略模型补充。
+weatherDirectReplyEnabled = false
+budgetEnabled = true
+planningEnabled = false
+parallelEnabled = false
+documentParallelEnabled = false
+toolRetryEnabled = false
+maxRounds = 5
+maxExecutions = 3
+maxHistoryExecutions = 3
+maxCallsPerRound = 4
+requestTimeoutSeconds = 120
+finalReserveSeconds = 20
+
+# 2026-12-27 · 本地策略只影响消息组织，不控制上游缓存。
+[agent.prefixCache]
+enabled = false
+observeUsage = true
+# 新部署仍需显式启用总开关。以下三项为推荐组合，记忆排序及诊断按需开启。
+stableTools = true
+stableInstructions = true
+appendStageContext = true
+stableMemoryOrder = false
+diagnostics = false
+
+[agent.budget]
+contextTokens = 32000
+outputReserve = 3500
+safetyReserve = 1500
+normalInputTokens = 96000
+normalOutputTokens = 12000
+longOutputTokens = 6000
+summaryOutputTokens = 3500
+plannedInputTokens = 160000
+plannedOutputTokens = 20000
+
+[agent.model]
+retryEnabled = false
+maxAttempts = 2
+maxConcurrency = 6
+imageConcurrency = 2
+summaryConcurrency = 1
+retryBaseDelayMs = 200
+retryMaxDelayMs = 2000
+retryJitter = 0.2
+
+[agent.executor]
+requestConcurrency = 3
+globalConcurrency = 12
+weatherPoolSize = 3
+documentConcurrency = 2
+maxNormalAttempts = 12
+maxPlannedAttempts = 22
+
+[agent.planner]
+maxTasks = 8
+maxRounds = 8
+maxExecutions = 8
+maxReplans = 2
+maxNoProgressRounds = 2
+
+# 允许完整、可独立确认的文档陈述提前交付。关闭后等整行。
+[stream]
+incremental_verified_delivery = true
+
+# 仅用于估算。单价是每百万 Token 的十进制金额，最多六位小数。
+# 启用前填写实际模型、价格版本及三档价格。修改后重启服务。
+[llm.pricing]
+enabled = false
+currency = "CNY"
+# [[llm.pricing.models]]
+# name = "deepseek-flash"
+# version = ""
+# cache_hit_per_million = ""
+# cache_miss_per_million = ""
+# output_per_million = ""

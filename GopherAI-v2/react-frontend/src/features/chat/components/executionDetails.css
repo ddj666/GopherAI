@@ -1,0 +1,40 @@
+.execution {
+  container-type: inline-size;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.execution-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0;
+}
+.execution-toggle:is(:hover, [aria-expanded=true]), .execution-panel button { color: var(--ink); }
+.execution-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+.execution button:focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
+.execution-panel { padding: 16px; background: rgb(255 255 255 / 4%); border-radius: 14px; }
+.execution-stats, .execution-marks, .execution-rows { display: grid; list-style: none; margin: 0; padding: 0; }
+.execution-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.execution-stats dd { margin: 0; color: var(--ink); font-size: 15px; font-weight: 500; }
+.execution-marks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.execution-marks li { border-inline-start: 2px solid var(--volt); padding-inline: 8px; }
+.execution-marks b { color: var(--ink); display: block; font-weight: 500; }
+.execution-panel :is(.execution-marks, .execution-rows) { margin-top: 16px; }
+.execution-rows { gap: 8px; }
+.execution-rows li { display: grid; gap: 8px; grid-template-columns: 1fr 1.5fr auto; }
+.execution-rows li span:last-child { color: var(--ink); }
+.execution-panel p { margin: 8px 0 0; line-height: 1.6; }
+@container (width < 520px) {
+  .execution-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .execution-rows li { grid-template-columns: 1fr auto; }
+  .execution-rows li span:nth-child(2):not(:empty) { grid-row: 2; grid-column: 1 / -1; }
+  .execution-rows li span:empty { display: none; }
+  .execution-marks { grid-template-columns: 1fr; gap: 8px; }
+  .execution-marks li { display: flex; justify-content: space-between; }
+}
+
+.execution-panel p { text-wrap: pretty; }
+.execution-panel .execution-stat { display: inline-block; margin-inline-end: 12px; }

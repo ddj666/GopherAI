@@ -1,0 +1,18 @@
+.ant-tooltip-inner, .ant-tooltip-container { color: var(--ink) !important; }
+.ant-app .ant-btn { box-shadow: none; }
+.ant-modal .ant-modal-container { border-radius: 16px; padding: 20px; }
+.ant-modal .ant-modal-content, .ant-modal .ant-modal-container { color: var(--ink); background: var(--panel); }
+.ant-modal-mask { background: var(--mask) !important; }
+.ant-modal .ant-modal-title { font-weight: 700; }
+.ant-modal .ant-input::placeholder { color: var(--ink-3); }
+.ant-app, .ant-modal, .ant-btn, .ant-alert, input, textarea, table, time, button {
+  font-variant-numeric: tabular-nums !important;
+}
+@media (pointer: coarse), (width <= 860px) {
+  .ant-app .ant-btn, .ant-modal .ant-btn { min-height: 40px; }
+}
+
+[data-reduced] :is(.ant-tooltip, .ant-message-notice, .ant-modal, .ant-select-dropdown) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.ant-tooltip, .ant-message-notice, .ant-modal, .ant-select-dropdown) { animation: none !important; }
+}
